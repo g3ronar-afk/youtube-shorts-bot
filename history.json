@@ -218,5 +218,27 @@
     "voice": "en-US-GuyNeural",
     "theme": "cyan",
     "duration": 18.0
+  },
+  {
+    "date": "2026-11-28T22:45:22+00:00",
+    "video_id": "G7_HEeIrJ3I",
+    "format": "uncomfortable_truth",
+    "ending": "mic_drop",
+    "title": "Manufactured Crises Only Work If You Answer",
+    "hook": "They will fake an emergency the second you pull away.",
+    "script": "They will fake an emergency the second you pull away. Suddenly, a late-night crisis demands your rescue. You drop your boundaries and run back. Here is the uncomfortable truth. You are not addicted to saving them. You are addicted to feeling needed. Guilt feels safer than peace.",
+    "next_teaser": "The secret motive behind their sudden warmth",
+    "funnel": false,
+    "voice": "en-US-AndrewNeural",
+    "theme": "red",
+    "duration": 14.7,
+    "clips": [
+      "pb233390",
+      "pb263961",
+      "pb206294",
+      "pb258796",
+      "pb224387",
+      "pb175495"
+    ]
   }
 ]

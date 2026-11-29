@@ -2,8 +2,9 @@ name: Auto YouTube Short
 
 on:
   schedule:
-    - cron: "0 17 * * *"    # 12:00 PM ET (1:00 PM in summer) - lunch scroll
-    - cron: "30 0 * * *"    # 7:30 PM ET (8:30 PM in summer) - evening prime time
+    # No Shorts on Sundays (Philippine time) - Sunday night is reserved for the weekly long-form video.
+    - cron: "0 17 * * 0-5"   # 1:00 AM Manila, Mon-Sat (12:00 PM ET lunch scroll). Skips Sunday 1:00 AM.
+    - cron: "30 0 * * 1-6"   # 8:30 AM Manila, Mon-Sat (7:30 PM ET evening prime time). Skips Sunday 8:30 AM.
   workflow_dispatch:
     inputs:
       dry_run:
@@ -35,6 +36,12 @@ jobs:
           python-version: "3.11"
           cache: pip
 
+      # The code falls back to the ffmpeg bundled in imageio-ffmpeg, so this step may fail safely.
+      - name: Install ffmpeg (optional)
+        continue-on-error: true
+        run: |
+          command -v ffmpeg >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+
       - name: Install Python deps
         run: pip install -r requirements.txt
 
@@ -42,6 +49,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}      # optional secret
           YOUTUBE_CREDENTIALS: ${{ secrets.YOUTUBE_CREDENTIALS }}
         run: python main.py
 
@@ -51,6 +59,15 @@ jobs:
         with:
           name: preview-short
           path: final_output.mp4
+          retention-days: 3
+
+      - name: Attach logs if the run failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failure-logs
+          path: work/*.log
+          if-no-files-found: ignore
           retention-days: 3
 
       - name: Save post history

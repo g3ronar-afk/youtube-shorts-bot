@@ -240,5 +240,27 @@
       "pb224387",
       "pb175495"
     ]
+  },
+  {
+    "date": "2026-11-29T23:02:07+00:00",
+    "video_id": "5rbEP-3LWDc",
+    "format": "red_flags",
+    "ending": "mic_drop",
+    "title": "What Sudden Kindness Actually Means",
+    "hook": "They suddenly brought you flowers after a week of silence.",
+    "script": "They suddenly brought you flowers after a week of silence. This sudden warmth hides three motives. One: it lowers your guard instantly. Two: it erases their past cruelty. Three: it buys your silence cheap. Warmth without change is just bait.",
+    "next_teaser": "The three word phrase that ends gaslighting",
+    "funnel": false,
+    "voice": "en-US-BrianNeural",
+    "theme": "red",
+    "duration": 13.6,
+    "clips": [
+      "pb258794",
+      "pb160973",
+      "pb224387",
+      "pb130213",
+      "pb245932",
+      "pb283431"
+    ]
   }
 ]

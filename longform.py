@@ -31,6 +31,7 @@ Environment (all optional except the first three, which main.py already uses)
   MY_TAKE             1-3 sentences of YOUR opinion/story; woven into the script as the point of view
   TTS_ENGINE          auto (default) | kokoro | edge
   KOKORO_VOICE        default am_michael
+  GEMINI_MIN_INTERVAL seconds between Gemini calls (default 10; protects the free-tier rate limit)
 """
 import os
 import re
@@ -131,6 +132,68 @@ def save_long_history(history, entry):
     history.append(entry)
     LONGFORM_FILE.write_text(json.dumps(history[-100:], indent=2, ensure_ascii=False),
                              encoding="utf-8")
+
+
+# ============================================================
+# 1b. GEMINI PACING (free-tier friendly)
+# ============================================================
+GEMINI_GAP = float(os.environ.get("GEMINI_MIN_INTERVAL", "10"))     # seconds between calls
+_last_gemini = [0.0]
+
+
+class QuotaExhausted(RuntimeError):
+    """Gemini says the quota for the whole day is used up; waiting a minute will not help."""
+
+
+def is_quota_error(e):
+    s = str(e)
+    return getattr(e, "code", None) == 429 or "RESOURCE_EXHAUSTED" in s or s.lstrip().startswith("429")
+
+
+def retry_delay(msg):
+    """Seconds Gemini asks us to wait ('Please retry in 41.5s' / retryDelay '41s'), else None."""
+    for pat in (r"retry in (\d+(?:\.\d+)?)\s*s", r"retryDelay['\"]?\s*:\s*['\"]?(\d+(?:\.\d+)?)s"):
+        m = re.search(pat, msg, re.I)
+        if m:
+            return float(m.group(1))
+    return None
+
+
+def install_gemini_pacing():
+    """Wrap core.call_gemini: one call every GEMINI_GAP seconds, patient retries on 429."""
+    if getattr(core.call_gemini, "_paced", False):
+        return
+    raw = core.call_gemini
+
+    def paced(prompt, temperature=1.0):
+        waits = 0
+        while True:
+            gap = GEMINI_GAP - (time.time() - _last_gemini[0])
+            if gap > 0:
+                time.sleep(gap)
+            try:
+                out = raw(prompt, temperature)
+                _last_gemini[0] = time.time()
+                return out
+            except Exception as e:
+                _last_gemini[0] = time.time()
+                if not is_quota_error(e):
+                    raise
+                msg = str(e)
+                if re.search(r"per ?day", msg, re.I):
+                    raise QuotaExhausted(
+                        "Gemini's DAILY free quota is used up. Nothing was uploaded. Try again "
+                        "tomorrow, check usage at aistudio.google.com, or enable billing / use "
+                        "another model (GEMINI_MODEL).") from e
+                waits += 1
+                if waits > 6:
+                    raise
+                wait = min(120.0, retry_delay(msg) or 65.0) + 2.0
+                log(f"[Gemini] rate limit hit; waiting {wait:.0f}s (attempt {waits}/6)")
+                time.sleep(wait)
+
+    paced._paced = True
+    core.call_gemini = paced
 
 
 # ============================================================
@@ -347,6 +410,8 @@ def write_chapter(title, structure, ch, idx, n, prev_tail, earlier, take):
             data = core.extract_json(core.call_gemini(
                 prompt_chapter(title, structure, ch, idx, n, prev_tail, earlier, take, extra), 0.9))
             text = core.clean_text(core._strip_hashtags(str((data or {}).get("narration", ""))))
+        except QuotaExhausted:
+            raise
         except Exception as e:
             log(f"[Script] chapter {idx} attempt {attempt}: unusable ({str(e)[:70]})")
             continue
@@ -379,6 +444,8 @@ def generate_plan(history):
     try:
         cands = ideate_titles(collect_suggestions(), recent_titles, TOPIC)
         title = pick_best_title(cands)
+    except QuotaExhausted:
+        raise
     except Exception as e:
         log(f"[Topic] title tournament skipped ({str(e)[:80]})")
     if not title:
@@ -392,6 +459,8 @@ def generate_plan(history):
                 prompt_outline(title, structure, n_ch, MY_TAKE), 0.9))
             outline = normalize_outline(data, n_ch)
             break
+        except QuotaExhausted:
+            raise
         except Exception as e:
             log(f"[Script] outline attempt {attempt}: {str(e)[:90]}")
     if not outline:
@@ -1087,6 +1156,7 @@ def set_thumbnail(youtube, video_id, jpg):
 def main():
     core.ffmpeg_bin()
     core.VOICE_RATE = EDGE_RATE                       # slightly calmer pace than the Shorts
+    install_gemini_pacing()
     history = load_long_history()
     cfg = core.load_monetization()
 

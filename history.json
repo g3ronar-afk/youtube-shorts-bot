@@ -262,5 +262,27 @@
       "pb245932",
       "pb283431"
     ]
+  },
+  {
+    "date": "2026-11-30T08:50:20+00:00",
+    "video_id": "NCgDdpFY5HA",
+    "format": "say_this",
+    "ending": "mic_drop",
+    "title": "Stop Defending Your Memory to a Manipulator",
+    "hook": "They just claimed it never happened.",
+    "script": "They just claimed it never happened. Say three words. Say three words. I remember clearly. They want an argument about reality. This phrase shuts down debate instantly. Without it, you end up defending your own sanity. You do not need their permission to remember.",
+    "next_teaser": "Why manipulators mock your emotional reactions",
+    "funnel": false,
+    "voice": "en-US-GuyNeural",
+    "theme": "red",
+    "duration": 19.7,
+    "clips": [
+      "pb81162",
+      "pb14476",
+      "pb217105",
+      "pb4975",
+      "pb258792",
+      "pb384849"
+    ]
   }
 ]

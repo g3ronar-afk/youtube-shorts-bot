@@ -284,5 +284,26 @@
       "pb258792",
       "pb384849"
     ]
+  },
+  {
+    "date": "2026-12-01T07:35:49+00:00",
+    "video_id": "39YB7BOl5Cc",
+    "format": "reframe",
+    "ending": "mic_drop",
+    "title": "The Hidden Purpose Behind Their Smirk",
+    "hook": "They smirked while you cried because your breakdown feeds them.",
+    "script": "They smirked while you cried because your breakdown feeds them. You raised your voice to defend your truth. They mocked your tears because your reaction surrendered your power. Silence starves a manipulator every time.",
+    "next_teaser": "Why manipulators hate when you stay neutral",
+    "funnel": false,
+    "voice": "en-US-ChristopherNeural",
+    "theme": "gold",
+    "duration": 12.9,
+    "clips": [
+      "pb35590",
+      "pb245932",
+      "pb253998",
+      "pb258796",
+      "pb224387"
+    ]
   }
 ]

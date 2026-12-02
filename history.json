@@ -305,5 +305,27 @@
       "pb258796",
       "pb224387"
     ]
+  },
+  {
+    "date": "2026-12-02T21:57:00+00:00",
+    "video_id": "oRZzAqIki6w",
+    "format": "decode_tactic",
+    "ending": "comment",
+    "title": "Neutrality Destroys This Manipulation Tactic",
+    "hook": "They use triangulation to provoke an emotional outburst.",
+    "script": "They use triangulation to provoke an emotional outburst. They say, \"Even my ex understood me better.\" They want jealousy, but your neutrality starves them. Respond with a flat, indifferent nod. Without your emotional fuel, their game dies. Have you experienced this tactic? Comment yes or no.",
+    "next_teaser": "The three-word phrase that ends gaslighting",
+    "funnel": false,
+    "voice": "en-US-BrianNeural",
+    "theme": "green",
+    "duration": 15.7,
+    "clips": [
+      "pb245932",
+      "pb258794",
+      "pb172686",
+      "pb258799",
+      "pb283431",
+      "pb160976"
+    ]
   }
 ]

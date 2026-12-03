@@ -327,5 +327,27 @@
       "pb283431",
       "pb160976"
     ]
+  },
+  {
+    "date": "2026-12-03T18:45:41+00:00",
+    "video_id": "gTVribZ6dEQ",
+    "format": "say_this",
+    "ending": "mic_drop",
+    "title": "End Gaslighting With This Three-Word Phrase",
+    "hook": "They know they lied.",
+    "script": "They know they lied. They want your desperate explanation. They want your desperate explanation. When they rewrite reality, say: I remember clearly. Defending your memory gives them control. Stating truth without defending ends their game. You do not need to prove reality.",
+    "next_teaser": "Why narcissists hate when you agree",
+    "funnel": false,
+    "voice": "en-US-ChristopherNeural",
+    "theme": "cyan",
+    "duration": 18.8,
+    "clips": [
+      "pb81162",
+      "pb224387",
+      "pb177092",
+      "pb283431",
+      "pb229128",
+      "pb153507"
+    ]
   }
 ]

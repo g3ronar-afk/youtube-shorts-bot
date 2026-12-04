@@ -349,5 +349,27 @@
       "pb229128",
       "pb153507"
     ]
+  },
+  {
+    "date": "2026-12-04T01:21:56+00:00",
+    "video_id": "tUto00atkOk",
+    "format": "red_flags",
+    "ending": "comment",
+    "title": "What Happens When You Agree With A Manipulator",
+    "hook": "You just agreed with them, so why are they furious?",
+    "script": "You just agreed with them, so why are they furious? One: They switch topics to find a fight. Two: They accuse you of being sarcastic. Three: They rage because your calm steals their control. Which sign hit home? Comment one, two, or three.",
+    "next_teaser": "Why they fake emergency situations",
+    "funnel": false,
+    "voice": "en-US-ChristopherNeural",
+    "theme": "gold",
+    "duration": 18.2,
+    "clips": [
+      "pb10822",
+      "pb11284",
+      "pb253998",
+      "pb153507",
+      "pb4852",
+      "pb160972"
+    ]
   }
 ]

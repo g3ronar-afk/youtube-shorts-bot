@@ -371,5 +371,27 @@
       "pb4852",
       "pb160972"
     ]
+  },
+  {
+    "date": "2026-12-04T23:42:47+00:00",
+    "video_id": "95i6wVnG_Kk",
+    "format": "exact_words",
+    "ending": "comment",
+    "title": "The Cold Response To A Fake Emergency",
+    "hook": "They just texted 'It's an emergency.' Send this cold response.",
+    "script": "They just texted 'It's an emergency.' Send this cold response. Text back: Call emergency services if you need help. Manipulators fake crises to break your silence. Panic gives them instant control over your focus. A Stoic never reacts to manufactured urgency. Have you dealt with this tactic? Comment yes or no.",
+    "next_teaser": "The subtle sign someone is guilt-tripping you",
+    "funnel": false,
+    "voice": "en-US-GuyNeural",
+    "theme": "red",
+    "duration": 22.8,
+    "clips": [
+      "pb233390",
+      "pb202987",
+      "pb126179",
+      "pb205283",
+      "pb178472",
+      "pb283431"
+    ]
   }
 ]

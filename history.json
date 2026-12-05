@@ -393,5 +393,25 @@
       "pb178472",
       "pb283431"
     ]
+  },
+  {
+    "date": "2026-12-05T08:10:09+00:00",
+    "video_id": "YZOmyTG6skk",
+    "format": "say_this",
+    "ending": "comment",
+    "title": "Recognize This Subtle Guilt Trip Tactic",
+    "hook": "They just said, 'I guess my best wasn't enough.'.",
+    "script": "They just said, 'I guess my best wasn't enough.'. If you comfort them, you validate their guilt-trip. Stoics measure actions, not emotional theater. Have you heard this line before?",
+    "next_teaser": "The hidden reason manipulators project",
+    "funnel": false,
+    "voice": "en-US-AndrewNeural",
+    "theme": "gold",
+    "duration": 9.5,
+    "clips": [
+      "pb217105",
+      "pb224387",
+      "pb81162",
+      "pb160975"
+    ]
   }
 ]

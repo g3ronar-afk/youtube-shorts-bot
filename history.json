@@ -413,5 +413,27 @@
       "pb81162",
       "pb160975"
     ]
+  },
+  {
+    "date": "2026-12-06T23:19:04+00:00",
+    "video_id": "DraU5GSSt_0",
+    "format": "scenario",
+    "ending": "comment",
+    "title": "Projection Is Their Accidental Confession",
+    "hook": "They will call you crazy right before you catch them.",
+    "script": "They will call you crazy right before you catch them. You ask about a missed call. They instantly scream that you are hiding secrets. This fierce projection is not random defense. It is their own hidden guilt spilling out early. They accuse you of what they are doing. Have you experienced this projection before?",
+    "next_teaser": "Why silent treatment always backfires on them",
+    "funnel": false,
+    "voice": "en-US-BrianNeural",
+    "theme": "gold",
+    "duration": 15.7,
+    "clips": [
+      "pb159306",
+      "pb245932",
+      "pb253997",
+      "pb16160",
+      "pb283431",
+      "pb83875"
+    ]
   }
 ]

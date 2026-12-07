@@ -1,6 +1,7 @@
 name: Auto Long-Form Video
 
-# One 6-8 minute chaptered video per week. It uploads as PRIVATE by default:
+# One 3-4 minute chaptered video per week (shorter = a higher % watched on a small channel).
+# It uploads as PRIVATE by default:
 # watch it in YouTube Studio, then switch it to Public (this is the "human review" step that keeps
 # the channel safe from YouTube's inauthentic-content rules).
 on:
@@ -20,6 +21,10 @@ on:
         description: "Optional: 1-3 sentences of YOUR opinion or story. The script is built around it."
         type: string
         default: ""
+      minutes:
+        description: "Target length in minutes (2.5 to 8). Default 3.5"
+        type: string
+        default: "3.5"
 
 permissions:
   contents: write             # lets the job commit longform.json back to the repo
@@ -36,6 +41,8 @@ jobs:
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
       LONGFORM_PRIVACY: ${{ vars.LONGFORM_PRIVACY || 'private' }}     # repo Variable: private | unlisted | public
       TTS_ENGINE: ${{ vars.TTS_ENGINE || 'auto' }}                    # auto | edge | kokoro
+      # Length: manual runs use the "minutes" input; scheduled runs use the repo Variable LONG_TARGET_MIN (default 3.5)
+      LONG_TARGET_MIN: ${{ github.event_name == 'workflow_dispatch' && inputs.minutes || vars.LONG_TARGET_MIN || '3.5' }}
 
     steps:
       - name: Checkout code
@@ -90,10 +97,20 @@ jobs:
           name: preview-longform
           path: |
             longform_output.mp4
-            thumbnail.jpg
+            thumbnail*.jpg
             longform_description.txt
           if-no-files-found: ignore
           retention-days: 3
+
+      # Real runs: keep the 3 thumbnail versions (upload by hand / A-B test them in Studio)
+      - name: Attach thumbnail (real runs)
+        if: ${{ env.DRY_RUN != 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: thumbnail
+          path: thumbnail*.jpg
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Attach logs if the run failed
         if: failure()

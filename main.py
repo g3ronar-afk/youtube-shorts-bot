@@ -1,13 +1,19 @@
 """
-Auto YouTube Shorts pipeline - v3.
+Auto YouTube Shorts pipeline - v4.
 
-v3 adds (on top of everything in v2 below):
-  * Topic priors taken from this channel's own top Shorts ("say this phrase...", signs,
-    boundaries) until real view data exists, plus a new "say_this" format.
-  * Shorts -> long-form funnel: the description links to your latest public long-form video
-    (made by longform.py) and some Shorts show "watch the full breakdown" on screen.
-  * Monetization block read from monetization.json: free guide link and affiliate links
-    (with a disclosure line). Empty URLs are skipped, so nothing broken is ever posted.
+v4 (from the channel's own Studio data: the 55-87 s numbered-list Shorts - "4 Stages of Narcissistic
+Abuse", "7 Ways Narcissists Punish You" - brought the most subscribers and watch time):
+  * New "numbered_list" format: a 55-80 s countdown ("Number one ... Number five"), now the most
+    likely format. On screen: item counter badge (1/5, 2/5 ...), a progress bar, a forced cut at
+    every item, and the call-to-action at the very end.
+  * The old 10-20 s formats stay (they still earn views); the bot keeps measuring which wins.
+  * REMOVED: links in Shorts descriptions and the "LINK IN DESCRIPTION" overlay. YouTube makes URLs
+    in Shorts descriptions/comments NON-clickable. The only working Shorts -> long-form bridge is the
+    "Related video" setting in Studio (manual); the Actions run summary lists the Shorts to do it on.
+
+Earlier versions (still included below):
+  * v3: topic priors from the channel's own top Shorts, "say_this" format.
+  * v2: swipe-away work.
 
 Swipe-away is decided in the first ~2 seconds, so v2 puts its effort there:
 
@@ -34,6 +40,7 @@ Environment variables
   PEXELS_API_KEY   optional - portrait stock footage (free key at pexels.com/api)
   GEMINI_MODEL     optional - defaults to the model your old script used
   DRY_RUN          "true" = render the video but do NOT upload
+  FORCE_FORMAT     optional - force one format (e.g. numbered_list) when testing by hand
 """
 import os
 import re
@@ -73,6 +80,7 @@ PEXELS_API_KEY = os.environ.get("PEXELS_API_KEY")
 YOUTUBE_CREDENTIALS_JSON = os.environ.get("YOUTUBE_CREDENTIALS")
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.6-flash")
 DRY_RUN = os.environ.get("DRY_RUN", "").strip().lower() in ("1", "true", "yes")
+FORCE_FORMAT = os.environ.get("FORCE_FORMAT", "").strip()     # test a specific format, e.g. numbered_list
 
 W, H, FPS = 1080, 1920, 30
 HISTORY_FILE = Path("history.json")
@@ -98,15 +106,24 @@ LONGFORM_FILE = Path("longform.json")
 # This channel's own best Shorts (Studio, last 28 days). Used as style references until the
 # bot has enough of its own view data to learn from.
 WINNING_SHORTS = [
+    "4 Stages of Narcissistic Abuse",
+    "7 Ways Narcissists Punish You",
+    "6 Phrases Narcissists Use to Control You",
     "3 Hidden Signs Someone Is Mind Gaming You",
+    "5 Signs of a Narcissist",
+    "6 Phrases Narcissists Use When You Set Boundaries",
     "How manipulators turn your boundaries against you",
     "Say these four words to end their game",
-    "Say this phrase when they force you to defend yourself",
-    "When their apology turns into your guilt",
 ]
 # Until real data exists, lean toward formats that match those winners (1.0 = neutral).
-FORMAT_PRIOR = {"say_this": 2.5, "exact_words": 2.0, "red_flags": 1.5,
+FORMAT_PRIOR = {"numbered_list": 14.0, "say_this": 2.5, "exact_words": 2.0, "red_flags": 1.0,
                 "decode_tactic": 1.5, "reframe": 1.2}
+
+# Long numbered-list Shorts (about 55-80 s of narration).
+LONG_WORDS = (150, 225)             # words the script should aim for
+LONG_HARD_WORDS = (110, 260)        # absolute limits (outside = rejected)
+LONG_ENDING_WEIGHTS = {"comment": 5, "mic_drop": 4}
+ORDINALS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7}
 
 _rng = random.Random()
 _ffmpeg = None
@@ -211,9 +228,10 @@ def format_performance(history):
 
 def winners_notes():
     return (
-        "PROVEN WINNERS on this channel (its most-viewed Shorts so far). Match their directness "
-        "and the 'say this exact phrase' / 'hidden signs' / 'boundaries' angles, but write "
-        "something NEW, never a copy:\n"
+        "PROVEN WINNERS on this channel (its most-viewed Shorts so far). The numbered lists "
+        "(stages, ways, phrases, signs) won the most subscribers; the 'say this exact phrase' "
+        "ones won views. Match their directness and angles, but write something NEW, never a "
+        "copy:\n"
         + "\n".join(f"- {t}" for t in WINNING_SHORTS) + "\n\n"
     )
 
@@ -253,6 +271,13 @@ def pending_teaser(history):
 # 2. SCRIPT GENERATION (hook tournament)
 # ============================================================
 FORMATS = [
+    {"name": "numbered_list", "long": True,
+     "brief": "A NUMBERED COUNTDOWN of 5 to 7 items about ONE of: the stages of narcissistic abuse, "
+              "ways narcissists punish or control you, phrases narcissists use, signs someone is "
+              "manipulating you, or phrases to say back. This is the channel's best-converting "
+              "kind of video. Every item gets a 2-4 word label, one real-life example (what they "
+              "say or do) and one short insight. Save the most painful or most useful item for "
+              "last."},
     {"name": "red_flags",
      "brief": "Reveal 3 specific, uncomfortable signs of narcissistic manipulation. Number them "
               "out loud (one, two, three). Save the sharpest sign for last."},
@@ -404,7 +429,11 @@ def prompt_hooks(fmt, history, teaser, notes):
         "Each line must make a specific claim or name a specific situation. No generic advice, "
         "no preaching.\n"
         "Never start with: 'Stop forgiving', 'You need to', 'Most people', 'Have you ever', "
-        "'Did you know', 'Imagine', 'Are you', 'Here's the thing'.\n\n"
+        "'Did you know', 'Imagine', 'Are you', 'Here's the thing'.\n"
+        + ("EVERY line must name the NUMBER of items as a word and the topic, e.g. 'Five stages "
+           "every narcissistic relationship goes through.' or 'Seven ways narcissists punish "
+           "you for leaving.'\n" if fmt.get("long") else "")
+        + "\n"
         + notes
         + "RECENT VIDEOS - do not repeat or paraphrase these:\n" + recent_block + "\n\n"
         'Return ONLY valid JSON: {"hooks": ["...", "...", ...]}'
@@ -469,21 +498,63 @@ def pick_best_hook(hooks):
 
 
 # ---- stage C: write the full package ----------------------------------------
+def word_limits(fmt):
+    return LONG_HARD_WORDS if fmt.get("long") else (SCRIPT_MIN_WORDS, SCRIPT_MAX_WORDS)
+
+
 def prompt_script(fmt, ending, target, hook, history, teaser, notes):
     recent = [(h.get("title") or "").strip() for h in history[-25:]]
     recent_block = "\n".join(f"- {r}" for r in recent if r) or "- (none yet)"
-    lo, hi = max(SCRIPT_MIN_WORDS, target - 8), min(SCRIPT_MAX_WORDS, target + 8)
+    is_long = bool(fmt.get("long"))
+    abs_lo, abs_hi = word_limits(fmt)
+    spread = 18 if is_long else 8
+    lo, hi = max(abs_lo, target - spread), min(abs_hi, target + spread)
     if hook:
         hook_rule = f'The FIRST sentence must be EXACTLY: "{hook}"'
+    elif is_long:
+        hook_rule = ("The FIRST sentence is the hook (12 words max): promise the NUMBER of items "
+                     "and the topic, e.g. 'Five stages every narcissistic relationship goes "
+                     "through.' It must make them NEED the next sentence.")
     else:
         hook_rule = ("The FIRST sentence is the hook (9 words max): name a painfully specific "
                      "situation, promise a number plus a payoff, or contradict a belief the "
                      "viewer holds. It must make them NEED the next sentence.")
+    if is_long:
+        sentence_rule = "Short sentences, average 8 words, none over 16. Speak directly to 'you'."
+        structure_rule = (
+            "Structure: the hook; then ONE sentence that teases the LAST item ('The last one is "
+            "the one nobody warns you about.'); then the items in order. EVERY item starts with "
+            "the exact words 'Number one.' 'Number two.' and so on (spelled as words, never "
+            "digits). Never use the word 'number' anywhere else. Each item = a 2-4 word label, one real-life example (what they say or do) "
+            "and one short insight, about 25-35 words in total. Choose the number of items (5 to "
+            "7) so the whole script fits the word count. Then the ending.")
+        loop_rule = ("Keep the open loop alive: the LAST item is the most painful or most useful "
+                     "one and it pays off the tease. No filler intro, no recap.")
+    else:
+        sentence_rule = "Short sentences, average 7 words, none over 14. Speak directly to 'you'."
+        structure_rule = ("Structure: hook, then ONE concrete moment (a short scene, exact phrase "
+                          "or specific example, never abstract advice), then the insight that "
+                          "reframes it, then the ending.")
+        loop_rule = ("Keep an open loop: hold the sharpest payoff for the second half. No filler "
+                     "intro, no 'let me explain', no recap.")
+    if is_long:
+        title_rule = ("max 60 characters, MUST start with the number of items and name the topic, "
+                      "like '4 Stages of Narcissistic Abuse', '7 Ways Narcissists Punish You' or "
+                      "'6 Phrases Narcissists Use to Control You'. No hashtags, no quotation marks.")
+        banner_rule = ("the number and the topic in 3 to 7 words, e.g. '4 STAGES OF NARCISSISTIC "
+                       "ABUSE'. Readable in one second with the SOUND OFF.")
+    else:
+        title_rule = ("max 60 characters, curiosity or a direct challenge, no hashtags, no "
+                      "quotation marks, different opening words from the recent titles below.")
+        banner_rule = ("3 to 7 words shown on screen during the first 3 seconds. Must make sense "
+                       "with the SOUND OFF and be readable in one second. Complement the spoken "
+                       "hook, do not copy it.")
+    n_queries = 10 if is_long else 6
     return (
         "You write viral YouTube Shorts for a US audience in the niche of narcissistic "
         "manipulation and Stoic resilience.\n"
         "GOAL: the viewer must not swipe in the first 2 seconds, must watch to the end, and "
-        "should want to replay.\n\n"
+        "should want to replay" + (" and to subscribe for the next list" if is_long else "") + ".\n\n"
         f"FORMAT: {fmt['name']} - {fmt['brief']}\n"
         + (f"TOPIC LOCK: deliver on this promise made in the last video: '{teaser}'.\n"
            if teaser else "")
@@ -491,30 +562,25 @@ def prompt_script(fmt, ending, target, hook, history, teaser, notes):
         f"1. About {target} words (between {lo} and {hi}). English only, plain spoken words, no "
         "emojis, hashtags or stage directions.\n"
         f"2. {hook_rule}\n"
-        "3. Short sentences, average 7 words, none over 14. Speak directly to 'you'.\n"
-        "4. Structure: hook, then ONE concrete moment (a short scene, exact phrase or specific "
-        "example, never abstract advice), then the insight that reframes it, then the ending.\n"
-        "5. Keep an open loop: hold the sharpest payoff for the second half. No filler intro, "
-        "no 'let me explain', no recap.\n"
+        f"3. {sentence_rule}\n"
+        f"4. {structure_rule}\n"
+        f"5. {loop_rule}\n"
         f"6. {ENDINGS[ending]}\n"
         "7. No fake quotes. If you mention a Stoic, paraphrase the idea; never invent words and "
-        "attribute them to a real person.\n"
+        "attribute them to a real person. No invented statistics or studies.\n"
         "8. Never diagnose real people. Never encourage revenge, harassment or self-harm.\n"
         "9. Avoid AI filler: journey, tapestry, unlock, delve, in today's world.\n\n"
         "OTHER FIELDS:\n"
-        "- \"on_screen_hook\": 3 to 7 words shown on screen during the first 3 seconds. Must "
-        "make sense with the SOUND OFF and be readable in one second. Complement the spoken "
-        "hook, do not copy it.\n"
-        "- \"title\": max 60 characters, curiosity or a direct challenge, no hashtags, no "
-        "quotation marks, different opening words from the recent titles below.\n"
+        f"- \"on_screen_hook\": {banner_rule}\n"
+        f"- \"title\": {title_rule}\n"
         "- \"description\": 1-2 sentences with natural keywords (narcissist, manipulation, "
-        "Stoicism, boundaries). No hashtags.\n"
+        "Stoicism, boundaries). No hashtags, no links.\n"
         "- \"hashtags\": array of 4 single-word lowercase hashtags WITHOUT the # symbol.\n"
-        "- \"visual_queries\": array of 6 stock-footage search terms (2-4 plain words) in the "
-        "order of the story. Prefer PEOPLE and emotion: person alone at night window, hands "
-        "gripping a table, silhouette walking in fog, couple arguing seen from behind, shattered "
-        "mirror, storm clouds, chess pieces. Concrete things that exist as stock video, no "
-        "abstract words. All different.\n"
+        f"- \"visual_queries\": array of {n_queries} stock-footage search terms (2-4 plain words) "
+        "in the order of the story. Prefer PEOPLE and emotion: person alone at night window, "
+        "hands gripping a table, silhouette walking in fog, couple arguing seen from behind, "
+        "shattered mirror, storm clouds, chess pieces. Concrete things that exist as stock "
+        "video, no abstract words. All different.\n"
         "- \"next_teaser\": 3 to 7 words promising the NEXT video's topic, e.g. 'The three-word "
         "phrase that ends gaslighting'. It must be a different topic from this video.\n\n"
         + notes
@@ -590,7 +656,7 @@ def normalize_post(data, fmt_name, ending="mic_drop", hook=None):
         "title": title,
         "description": clean_text(_strip_hashtags(str(data.get("description", "")))),
         "hashtags": tags[:5],
-        "visual_queries": queries[:6],
+        "visual_queries": queries[:10],
         "next_teaser": teaser,
         "cta_lines": cta_lines,
     }
@@ -615,6 +681,15 @@ def validate_post(post, history, lo=SCRIPT_MIN_WORDS, hi=SCRIPT_MAX_WORDS):
         soft.append("a sentence is too long")
     if post.get("ending") == "comment" and "comment" not in " ".join(sents[-2:]).lower():
         soft.append("comment ending missing")
+    if any(f["name"] == post.get("format") and f.get("long") for f in FORMATS):
+        expect = 1
+        for m_ in re.findall(r"(?i)\bnumber (one|two|three|four|five|six|seven)\b", post["script"]):
+            if ORDINALS[m_.lower()] == expect:
+                expect += 1
+        if expect - 1 < 4:
+            soft.append("items must start 'Number one.' 'Number two.' ... in order")
+        if not re.match(r"\d", post["title"]):
+            soft.append("title must start with the number of items")
     key = " ".join(low.split()[:5])
     for h in history[-40:]:
         if " ".join(str(h.get("script", "")).lower().split()[:5]) == key:
@@ -624,8 +699,15 @@ def validate_post(post, history, lo=SCRIPT_MIN_WORDS, hi=SCRIPT_MAX_WORDS):
 
 
 def pick_format(history):
+    forced = [f for f in FORMATS if f["name"] == FORCE_FORMAT]
+    if forced:
+        log(f"[Script] format forced: {FORCE_FORMAT}")
+        return forced[0]
     recent = [h.get("format") for h in history[-2:]]
-    pool = [f for f in FORMATS if f["name"] not in recent] or FORMATS
+    last = recent[-1] if recent else None
+    # variety: no format twice in a row; short formats also skip the one before that
+    # (the long list may come back every other video - it is the channel's best converter)
+    pool = [f for f in FORMATS if f["name"] != last and (f.get("long") or f["name"] not in recent)] or FORMATS
     perf = format_performance(history)
     in_pool = [(perf[f["name"]], f) for f in pool if f["name"] in perf]
     if len(in_pool) >= 3 and _rng.random() < 0.6:
@@ -638,8 +720,10 @@ def pick_format(history):
 
 def generate_post(history):
     fmt = pick_format(history)
-    ending = _rng.choices(list(ENDING_WEIGHTS), weights=list(ENDING_WEIGHTS.values()))[0]
-    target = _rng.randint(34, 56)
+    is_long = bool(fmt.get("long"))
+    ew = LONG_ENDING_WEIGHTS if is_long else ENDING_WEIGHTS
+    ending = _rng.choices(list(ew), weights=list(ew.values()))[0]
+    target = _rng.randint(*LONG_WORDS) if is_long else _rng.randint(34, 56)
     teaser = pending_teaser(history)
     notes = performance_notes(history)
     log(f"[Script] format={fmt['name']} ending={ending} target={target} words"
@@ -664,7 +748,7 @@ def generate_post(history):
             log(f"[Script] attempt {attempt}: unusable response ({e})")
             continue
         post = normalize_post(data, fmt["name"], ending, hook)
-        hard, soft = validate_post(post, history)     # only the absolute 28-70 word range is hard
+        hard, soft = validate_post(post, history, *word_limits(fmt))   # only the absolute word range is hard
         if hard:
             log(f"[Script] attempt {attempt}: rejected - {', '.join(hard)}")
             continue
@@ -1198,6 +1282,20 @@ def render_cta(lines, font_path, theme):
     return img
 
 
+def render_badge(n, count, font_path, theme):
+    """Small pill with the item counter ('3/6'), shown while item n is being spoken."""
+    text = f"{n}/{count}"
+    font = load_font(font_path, 78)
+    pad_x, pad_y = 30, 10
+    asc, desc = font.getmetrics()
+    w, h = int(font.getlength(text) + 2 * pad_x), asc + desc + 2 * pad_y
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([0, 0, w - 1, h - 1], radius=h // 2, fill=theme["hook_bg"])
+    d.text((pad_x, pad_y), text, font=font, fill=theme["hook_fg"])
+    return img
+
+
 def build_shade():
     """Darkening + vignette + cool tint as one multiply layer."""
     y = np.linspace(-1, 1, H)[:, None]
@@ -1212,8 +1310,9 @@ def build_shade():
 # ============================================================
 # 7. EDIT PLAN (cuts + which part of which clip)
 # ============================================================
-def plan_spans(total, timings, rng):
-    """Fast cuts early (1.6-2.2 s), slower later (2.3-3.1 s), snapped to word starts."""
+def plan_spans(total, timings, rng, force=()):
+    """Fast cuts early (1.6-2.2 s), slower later (2.3-3.1 s), snapped to word starts.
+    `force` = times that must be a cut (the start of each numbered item)."""
     word_starts = [w["start"] for w in timings]
     starts, t, i = [0.0], 0.0, 0
     while True:
@@ -1226,8 +1325,34 @@ def plan_spans(total, timings, rng):
             snapped = nxt
         starts.append(snapped)
         t, i = snapped, i + 1
+    forced = sorted({f for f in force if 0.8 < f < total - 1.2})
+    if forced:
+        starts = [x for x in starts if x == 0.0 or all(abs(x - f) >= 1.3 for f in forced)] + forced
+        starts = sorted(set(starts))
+        cleaned = [starts[0]]
+        for x in starts[1:]:
+            if x - cleaned[-1] >= 1.1:
+                cleaned.append(x)
+        starts = cleaned
     ends = starts[1:] + [total]
     return list(zip(starts, ends))
+
+
+def item_markers(timings):
+    """[(start_seconds, n)] for each spoken 'Number one' ... 'Number seven'. Empty unless the
+    numbers count up cleanly from one (so a stray 'number' in a sentence never makes a badge)."""
+    out = []
+    for i in range(len(timings) - 1):
+        a = re.sub(r"[^a-z]", "", timings[i]["word"].lower())
+        b = re.sub(r"[^a-z]", "", timings[i + 1]["word"].lower())
+        if a == "number" and b in ORDINALS:
+            out.append((timings[i]["start"], ORDINALS[b]))
+    seq, expect = [], 1                       # keep only the clean 1, 2, 3 ... run (ignores strays)
+    for t, n in out:
+        if n == expect:
+            seq.append((t, n))
+            expect += 1
+    return seq if len(seq) >= 3 else []
 
 
 def _overlaps(a0, a1, taken):
@@ -1336,7 +1461,7 @@ def segment_frames(clip, seg, n_frames):
             proc.wait()
 
 
-def build_composer(timings, post, theme, font_path, total):
+def build_composer(timings, post, theme, font_path, total, markers=()):
     shade = build_shade()
     hook_img = render_hook(post["on_screen_hook"], font_path, theme)
     hook_y = int(H * 0.12)
@@ -1350,6 +1475,15 @@ def build_composer(timings, post, theme, font_path, total):
     cta_y = int(H * 0.64)                                 # above YouTube's bottom UI zone
     cta_t0 = max(HOOK_SECONDS + 1.0, total * 0.60)
     cta_t1 = min(total - 0.3, cta_t0 + 3.0)
+    if total > 40:                                        # long list: ask at the very end, after the payoff
+        cta_t0 = total - 7.5
+        cta_t1 = min(total - 0.3, cta_t0 + 5.0)
+    count = max((n for _, n in markers), default=0)
+    badges = {n: render_badge(n, count, font_path, theme) for n in {n for _, n in markers}}
+    marker_t = [t for t, _ in markers]
+    badge_y = int(H * 0.205)
+    bar_x0, bar_x1, bar_y = 96, W - 96, int(H * 0.775)    # progress bar, above YouTube's bottom UI
+    show_bar = total > 35
     white = Image.new("RGB", (W, H), (255, 255, 255))
     pop_cache = {}
 
@@ -1385,6 +1519,20 @@ def build_composer(timings, post, theme, font_path, total):
         if age < 0.07:                                    # pop-in for each new word
             cap = popped(cap, ci, 0.86 if age < 0.034 else 0.94)
         img.paste(cap, ((W - cap.width) // 2, cap_cy - cap.height // 2), cap)
+
+        if markers and t >= HOOK_SECONDS:
+            mi = bisect.bisect_right(marker_t, t) - 1
+            if mi >= 0:
+                n = markers[mi][1]
+                b = badges[n]
+                if t - marker_t[mi] < 0.12:
+                    b = popped(b, ("badge", n), 0.85)
+                img.paste(b, (56, badge_y), b)
+        if show_bar:
+            d = ImageDraw.Draw(img)
+            d.rounded_rectangle([bar_x0, bar_y, bar_x1, bar_y + 10], radius=5, fill=(60, 60, 60))
+            fill_to = bar_x0 + max(10, int((bar_x1 - bar_x0) * min(t / total, 1.0)))
+            d.rounded_rectangle([bar_x0, bar_y, fill_to, bar_y + 10], radius=5, fill=theme["hook_bg"])
 
         if cta_t0 <= t < cta_t1:
             img.paste(cta_img, (0, cta_y), cta_img)
@@ -1460,8 +1608,12 @@ def create_video(post, output_path="final_output.mp4"):
     timings = finalize_timings(raw, lead, total)
     log(f"[Video] duration={total:.1f}s, trimmed {lead:.2f}s lead-in, {len(timings)} caption words")
 
-    spans = plan_spans(total, timings, _rng)
-    clips = fetch_clips(post["visual_queries"], want=min(6, len(spans)))
+    markers = item_markers(timings)
+    spans = plan_spans(total, timings, _rng, force=[t for t, _ in markers])
+    clips = fetch_clips(post["visual_queries"], want=min(10 if total > 40 else 6, len(spans)))
+    if markers:
+        log(f"[Video] numbered list: {len(markers)} items at "
+            + ", ".join(f"{t:.0f}s" for t, _ in markers))
     segments = assign_segments(spans, clips, _rng)
     log(f"[Video] {len(segments)} cuts over {len(clips)} clips; opening shot motion score "
         f"{segments[0]['score']:.1f}")
@@ -1470,7 +1622,7 @@ def create_video(post, output_path="final_output.mp4"):
     mix_path = WORK_DIR / "mix.wav"
     mix_audio(voice_path, lead, music_path, total, mix_path)
 
-    compose = build_composer(timings, post, theme, font_path, total)
+    compose = build_composer(timings, post, theme, font_path, total, markers)
     log("[Video] Rendering 1080x1920 ...")
     t0 = time.time()
     render_video(segments, clips, compose, total, mix_path, output_path)
@@ -1501,11 +1653,10 @@ def clean_url(u):
     return u if u.startswith(("http://", "https://")) else ""
 
 
-def monetization_block(cfg, funnel_url=""):
-    """Funnel link + free guide + affiliate links (with disclosure). Empty URLs are skipped."""
+def monetization_block(cfg):
+    """Free guide + affiliate links (with disclosure) for LONG-FORM descriptions, where links are
+    clickable. Shorts descriptions do not use it. Empty URLs are skipped."""
     lines = []
-    if funnel_url:
-        lines.append(f"Full breakdown: {funnel_url}")
     g = cfg.get("free_guide") or {}
     if clean_url(g.get("url")):
         lines.append(f"FREE GUIDE - {g.get('title') or 'Free guide'}: {g['url'].strip()}")
@@ -1519,42 +1670,17 @@ def monetization_block(cfg, funnel_url=""):
     return "\n".join(lines)
 
 
-def find_funnel_url(youtube, cfg):
-    """Latest PUBLIC/unlisted long-form video made by longform.py (or a manual override)."""
-    manual = clean_url(cfg.get("funnel_url"))
-    if manual:
-        return manual
-    try:
-        entries = json.loads(LONGFORM_FILE.read_text(encoding="utf-8"))
-        entries = [e for e in entries if isinstance(e, dict) and e.get("video_id")][-5:]
-    except Exception:
-        return ""
-    for e in reversed(entries):
-        if e.get("privacy") in ("public", "unlisted"):
-            return f"https://youtu.be/{e['video_id']}"
-    if youtube and entries:          # uploaded private -> has it been published since? (needs read access)
-        try:
-            resp = youtube.videos().list(
-                part="status", id=",".join(e["video_id"] for e in entries)).execute()
-            live = {it["id"] for it in resp.get("items", [])
-                    if it.get("status", {}).get("privacyStatus") in ("public", "unlisted")}
-            for e in reversed(entries):
-                if e["video_id"] in live:
-                    return f"https://youtu.be/{e['video_id']}"
-        except Exception as ex:
-            log(f"[Funnel] could not check long-form status ({str(ex)[:80]}); "
-                "set funnel_url in monetization.json to link it manually")
-    return ""
 
 
-def build_description(post, cfg=None, funnel_url=""):
+
+def build_description(post):
+    """No URLs: they are not clickable in Shorts descriptions (the 'Related video' setting is)."""
     ordered = list(post["hashtags"])[:4]
     if "shorts" not in ordered:
         ordered.append("shorts")
     hashtags = " ".join("#" + h for h in ordered)
     parts = [post["description"],
              f"Next: {post['next_teaser']}" if post.get("next_teaser") else "",
-             monetization_block(cfg or {}, funnel_url),
              f"{CHANNEL_CTA}.", hashtags]
     return "\n\n".join(p for p in parts if p).replace("<", "").replace(">", "")[:4800]
 
@@ -1654,6 +1780,23 @@ def upload_to_youtube(youtube, video_file_path, title, description, tags):
 # ============================================================
 # MAIN
 # ============================================================
+def summary_note(post, video_id):
+    """GitHub 'run summary': the Shorts worth attaching a Related video to (manual, Studio only)."""
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not path:
+        return
+    try:
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(f"### Uploaded: {post['title']}\n"
+                    f"- Format: `{post['format']}`\n"
+                    f"- Edit in Studio: https://studio.youtube.com/video/{video_id}/edit\n")
+            if post.get("format") == "numbered_list":
+                f.write("- Optional: set **Related video** to your long-form video here "
+                        "(Studio > Content > this Short > Related video).\n")
+    except OSError:
+        pass
+
+
 def main():
     ffmpeg_bin()                                           # fail fast if ffmpeg is missing
     history = load_history()
@@ -1671,14 +1814,8 @@ def main():
     if youtube:
         refresh_stats(youtube, history)
 
-    cfg = load_monetization()
-    funnel_url = find_funnel_url(youtube, cfg)
-    log(f"[Funnel] long-form link: {funnel_url or '(none yet)'}")
-
     log("=== 1) Generating script ===")
     post = generate_post(history)
-    if funnel_url and _rng.random() < 0.35:      # on-screen nudge on roughly 1 in 3 Shorts
-        post["cta_lines"] = ["WATCH THE FULL BREAKDOWN", "LINK IN DESCRIPTION"]
     log(f"Format : {post['format']} / ending: {post['ending']}")
     log(f"Title  : {post['title']}")
     log(f"Banner : {post['on_screen_hook']}")
@@ -1694,8 +1831,7 @@ def main():
 
     log("=== 3) Uploading to YouTube ===")
     video_id = upload_to_youtube(
-        youtube, video_path, post["title"], build_description(post, cfg, funnel_url),
-        build_tags(post))
+        youtube, video_path, post["title"], build_description(post), build_tags(post))
     save_history(history, {
         "date": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         "video_id": video_id,
@@ -1705,9 +1841,9 @@ def main():
         "hook": post["hook"],
         "script": post["script"],
         "next_teaser": post["next_teaser"],
-        "funnel": bool(funnel_url),
         **meta,
     })
+    summary_note(post, video_id)
     log("=== DONE ===")
 
 

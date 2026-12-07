@@ -435,5 +435,26 @@
       "pb283431",
       "pb83875"
     ]
+  },
+  {
+    "date": "2026-12-07T09:01:59+00:00",
+    "video_id": "dFajQdrS5wc",
+    "format": "decode_tactic",
+    "ending": "comment",
+    "title": "Turn Their Silent Treatment Into Your Strength",
+    "hook": "One response makes their silent treatment completely backfire.",
+    "script": "One response makes their silent treatment completely backfire. They go cold expecting a panicked text. Enjoy the peace and focus on yourself. Your calm leaves them with zero leverage. Has this happened to you? Comment below.",
+    "next_teaser": "The hidden danger of over explaining yourself",
+    "funnel": false,
+    "voice": "en-US-BrianNeural",
+    "theme": "red",
+    "duration": 12.2,
+    "clips": [
+      "pb263659",
+      "pb160975",
+      "pb185728",
+      "pb73847",
+      "pb47221"
+    ]
   }
 ]

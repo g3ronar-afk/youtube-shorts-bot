@@ -33,6 +33,7 @@ Environment (all optional except the first three, which main.py already uses)
   TOPIC               force a topic (otherwise chosen automatically)
   MY_TAKE             1-3 sentences of YOUR opinion/story; woven into the script as the point of view
   LONG_TARGET_MIN     target length in minutes (default 3.5, allowed 2.5-8)
+  MUSIC_DIR / MUSIC_RMS / CLIP_RERANK   see main.py (real music under the voice; footage matching)
   TTS_ENGINE         auto (default) | kokoro | edge
   KOKORO_VOICE        default am_michael
   GEMINI_MIN_INTERVAL seconds between Gemini calls (default 10; protects the free-tier rate limit)
@@ -727,7 +728,7 @@ def search_pexels_landscape(query):
             f = min(files, key=lambda x: abs(int(x["width"]) - 1920))
             out.append({"id": f"px{v['id']}", "url": f["link"], "w": int(f["width"]),
                         "h": int(f["height"]), "dur": float(v["duration"]),
-                        "portrait": False, "src": "pexels"})
+                        "portrait": False, "src": "pexels", "preview": v.get("image")})
         return out
     except Exception as e:
         log(f"[Pexels] '{query}' failed: {str(e)[:60]}")
@@ -739,7 +740,7 @@ def search_stock(query):
     cands += [c for c in core.search_pixabay(query) if not c["portrait"] and c["dur"] >= 6]
     # prefer longer clips (more distinct windows) but keep it random so videos differ
     cands.sort(key=lambda c: -min(c["dur"], 30) * _rng.uniform(0.6, 1.0))
-    return cands
+    return core.relevance_order(cands, query, top=10)      # no-op unless CLIP_RERANK is on
 
 
 def motion_profile_wide(path):
@@ -1261,7 +1262,8 @@ def build_long_video(plan, cfg, output_path="longform_output.mp4"):
     scenes = assign_scenes(scenes, pools, allc, _rng)
     log(f"[Video] {len(scenes)} scenes over {len(allc)} clips")
 
-    music = long_soundtrack(seg_starts, total, WORK / "music.wav")
+    music = core.build_soundtrack(total, list(seg_starts[1:]), WORK / "music.wav", seed=11, rng=_rng,
+                                  fallback=lambda: long_soundtrack(seg_starts, total, WORK / "music.wav"))
     mix_path = WORK / "mix.wav"
     core.mix_audio(str(WORK / "voice.wav"), 0.0, music, total, mix_path)
 

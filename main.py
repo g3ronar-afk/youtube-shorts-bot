@@ -41,6 +41,11 @@ Environment variables
   GEMINI_MODEL     optional - defaults to the model your old script used
   DRY_RUN          "true" = render the video but do NOT upload
   FORCE_FORMAT     optional - force one format (e.g. numbered_list) when testing by hand
+  MUSIC_DIR        optional - folder of royalty-free tracks (default "music"). If it has audio files,
+                   a real track plays under the voice instead of the synthesised drone.
+  MUSIC_RMS        optional - loudness of that track before ducking (default 0.05; try 0.03-0.09)
+  CLIP_RERANK      optional - "true" = pick stock footage by how well its preview image matches the
+                   scene text (OpenAI CLIP via transformers, CPU). Off by default.
 """
 import os
 import re
@@ -787,7 +792,7 @@ def search_pexels(query):
             f = min(files, key=lambda x: abs(int(x["height"]) - 1920))
             out.append({"id": f"px{v['id']}", "url": f["link"], "w": int(f["width"]),
                         "h": int(f["height"]), "dur": float(v["duration"]),
-                        "portrait": True, "src": "pexels"})
+                        "portrait": True, "src": "pexels", "preview": v.get("image")})
         return out
     except Exception as e:
         log(f"[Pexels] '{query}' failed: {e}")
@@ -819,7 +824,7 @@ def search_pixabay(query):
                     w, h = int(v.get("width", 0) or 0), int(v.get("height", 0) or 0)
                     out.append({"id": f"pb{hit['id']}", "url": v["url"], "w": w, "h": h,
                                 "dur": float(hit["duration"]), "portrait": h > w,
-                                "src": "pixabay"})
+                                "src": "pixabay", "preview": v.get("thumbnail")})
                     break
         return out
     except Exception as e:
@@ -827,12 +832,13 @@ def search_pixabay(query):
         return []
 
 
-def rank_candidates(cands):
+def rank_candidates(cands, query=None):
     portrait = [c for c in cands if c["portrait"]]
     landscape = [c for c in cands if not c["portrait"]]
     _rng.shuffle(portrait)
     _rng.shuffle(landscape)
-    return portrait + landscape
+    # optional: the clips whose preview image best matches the search text come first
+    return relevance_order(portrait, query) + relevance_order(landscape, query)
 
 
 def download_file(url, dest):
@@ -866,7 +872,7 @@ def fetch_clips(queries, want):
     for q in candidates:
         if len(clips) >= want:
             break
-        pool = rank_candidates(search_pexels(q) + search_pixabay(q))
+        pool = rank_candidates(search_pexels(q) + search_pixabay(q), q)
         for c in pool[:6]:
             if c["id"] in used:
                 continue
@@ -1020,7 +1026,8 @@ def finalize_timings(raw, lead, total):
 # ============================================================
 # 5. SYNTHESISED SOUNDTRACK (impact on frame 0, whoosh on cuts)
 # ============================================================
-def synth_soundtrack(total, cut_times, out_path, seed=None):
+def synth_soundtrack(total, cut_times, out_path, seed=None, fx_only=False):
+    """fx_only=True: just the opening impact and the whooshes (to layer over a real music track)."""
     rng = np.random.default_rng(seed)
     sr = 44100
     length = total + 0.6
@@ -1037,7 +1044,7 @@ def synth_soundtrack(total, cut_times, out_path, seed=None):
     pad /= (np.max(np.abs(pad)) + 1e-9)
     pad *= np.minimum(1.0, t / 0.05)
     pad *= np.clip((length - t) / 0.6, 0, 1)
-    out = pad * 0.25
+    out = pad * (0.0 if fx_only else 0.25)
 
     def place(sig, at):
         i0 = int(at * sr)
@@ -1056,7 +1063,7 @@ def synth_soundtrack(total, cut_times, out_path, seed=None):
     ht = np.arange(int(0.25 * sr)) / sr
     thump = np.sin(2 * np.pi * 52 * ht) * np.exp(-ht * 22)
     beat = 1.0
-    while beat < length:
+    while beat < length and not fx_only:
         place(thump * 0.30, beat)
         place(thump * 0.18, beat + 0.17)
         beat += period
@@ -1066,7 +1073,7 @@ def synth_soundtrack(total, cut_times, out_path, seed=None):
         low = np.convolve(rng.standard_normal(m), np.ones(40) / 40, mode="same")
         place(low * np.sin(np.linspace(0, np.pi, m)) ** 2 * 2.0, c - 0.20)
 
-    out = out / (np.max(np.abs(out)) + 1e-9) * 0.40
+    out = out / (np.max(np.abs(out)) + 1e-9) * (0.30 if fx_only else 0.40)
     stereo = np.stack([out, np.roll(out, 31)], axis=1)
     pcm = (np.clip(stereo, -1, 1) * 32767).astype("<i2")
     with wave.open(str(out_path), "wb") as wf:
@@ -1105,6 +1112,182 @@ def mix_audio(voice_path, lead, music_path, total, out_path):
         except Exception as e:
             log(f"[Audio] '{name}' failed: {str(e)[-200:]}")
     raise RuntimeError("audio mixing failed")
+
+
+# ============================================================
+# 5b. REAL MUSIC + FOOTAGE RELEVANCE (both optional, both fail soft)
+# ============================================================
+MUSIC_DIR = Path(os.environ.get("MUSIC_DIR", "music"))
+MUSIC_EXTS = {".mp3", ".wav", ".m4a", ".ogg", ".flac", ".aac"}
+
+
+def _music_rms():
+    try:
+        return min(max(float(os.environ.get("MUSIC_RMS", "").strip() or 0.05), 0.01), 0.2)
+    except ValueError:
+        return 0.05
+
+
+def list_music_tracks():
+    try:
+        return sorted(p for p in MUSIC_DIR.iterdir()
+                      if p.is_file() and p.suffix.lower() in MUSIC_EXTS and p.stat().st_size < 40_000_000)
+    except OSError:
+        return []
+
+
+def _decode_stereo(path, sr=44100):
+    r = subprocess.run([ffmpeg_bin(), "-hide_banner", "-loglevel", "error", "-i", str(path),
+                        "-f", "f32le", "-ac", "2", "-ar", str(sr), "-"], capture_output=True)
+    if r.returncode != 0 or len(r.stdout) < 8:
+        raise RuntimeError("could not decode the music file")
+    return np.frombuffer(r.stdout, np.float32).reshape(-1, 2).copy()
+
+
+def music_bed(length, tracks, rng, sr=44100):
+    """One real track as an (n, 2) float array exactly `length` s long: looped with equal-power
+    crossfades if it is shorter, faded in and out, scaled to MUSIC_RMS. Returns (array, file name)."""
+    track = rng.choice(tracks)
+    arr = _decode_stereo(track, sr)
+    xf = int(1.5 * sr)
+    if len(arr) < 8 * sr:
+        raise RuntimeError(f"{track.name} is shorter than 8 s")
+    n = int(length * sr)
+    spare = len(arr) / sr - length - 2.0
+    off = int(rng.uniform(0, min(30.0, spare)) * sr) if spare > 1.0 else 0
+    out = arr[off:]
+    t = np.linspace(0, np.pi / 2, xf)[:, None]
+    while len(out) < n:                                   # loop with a crossfade, no click at the seam
+        head = arr[:xf]
+        out = np.concatenate([out[:-xf], out[-xf:] * np.cos(t) + head * np.sin(t), arr[xf:]])
+    seg = out[:n].astype(np.float32)
+    fin, fout = min(int(0.8 * sr), n // 4), min(int(1.5 * sr), n // 4)
+    seg[:fin] *= np.linspace(0, 1, fin)[:, None]
+    seg[-fout:] *= np.linspace(1, 0, fout)[:, None]
+    rms = float(np.sqrt(np.mean(seg ** 2)))
+    if rms < 1e-4:
+        raise RuntimeError(f"{track.name} is silent")
+    seg *= min(_music_rms() / rms, 8.0)
+    peak = float(np.max(np.abs(seg)))
+    if peak > 0.9:
+        seg *= 0.9 / peak
+    return seg, track.name
+
+
+def _write_wav_stereo(path, arr, sr=44100):
+    pcm = (np.clip(arr, -1, 1) * 32767).astype("<i2")
+    with wave.open(str(path), "wb") as wf:
+        wf.setnchannels(2)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        wf.writeframes(pcm.tobytes())
+
+
+def build_soundtrack(total, cut_times, out_path, seed=None, rng=None, fallback=None):
+    """A real track from music/ under the usual opening impact and cut whooshes. With no tracks (or
+    on any problem) it returns the synthesised soundtrack, so a run never fails because of music."""
+    rng = rng or _rng
+    tracks = list_music_tracks()
+    if tracks:
+        try:
+            sr = 44100
+            bed, name, order = None, "", list(tracks)
+            rng.shuffle(order)
+            for t in order[:4]:                       # a bad file just means: try the next track
+                try:
+                    bed, name = music_bed(total + 0.6, [t], rng, sr)
+                    break
+                except Exception as e:
+                    log(f"[Music] {t.name} skipped ({str(e)[:70]})")
+            if bed is None:
+                raise RuntimeError("no usable track")
+            fx_path = synth_soundtrack(total, cut_times, Path(str(out_path) + ".fx.wav"), seed=seed,
+                                       fx_only=True)
+            with wave.open(str(fx_path), "rb") as wf:
+                fx = np.frombuffer(wf.readframes(wf.getnframes()), dtype="<i2").reshape(-1, 2) / 32768.0
+            k = min(len(bed), len(fx))
+            mix = bed.copy()
+            mix[:k] += fx[:k].astype(np.float32)
+            _write_wav_stereo(out_path, mix, sr)
+            log(f"[Music] real track: {name} ({len(tracks)} in {MUSIC_DIR}/)")
+            return str(out_path)
+        except Exception as e:
+            log(f"[Music] real track skipped ({str(e)[:100]}); using the synthesised soundtrack")
+    if fallback:
+        return fallback()
+    return synth_soundtrack(total, cut_times, out_path, seed=seed)
+
+
+CLIP_RERANK = os.environ.get("CLIP_RERANK", "").strip().lower() in ("1", "true", "yes", "on")
+CLIP_MODEL = os.environ.get("CLIP_MODEL", "openai/clip-vit-base-patch32")
+_CLIP = {"tried": False, "model": None, "proc": None}
+
+
+def _clip_load():
+    if not _CLIP["tried"]:
+        _CLIP["tried"] = True
+        try:
+            from transformers import CLIPModel, CLIPProcessor
+            _CLIP["model"] = CLIPModel.from_pretrained(CLIP_MODEL).eval()
+            _CLIP["proc"] = CLIPProcessor.from_pretrained(CLIP_MODEL)
+            log("[CLIP] footage relevance scoring is on")
+        except Exception as e:
+            log(f"[CLIP] unavailable ({str(e)[:90]}); keeping the normal footage order")
+    return _CLIP["model"] is not None
+
+
+def clip_scores(text, urls):
+    """Cosine similarity x100 between `text` and each preview image (None where one failed)."""
+    import io
+    import torch
+    images, where = [], []
+    for i, u in enumerate(urls):
+        try:
+            r = requests.get(u, timeout=10)
+            r.raise_for_status()
+            im = Image.open(io.BytesIO(r.content)).convert("RGB")
+            im.thumbnail((320, 320))
+            images.append(im)
+            where.append(i)
+        except Exception:
+            continue
+    scores = [None] * len(urls)
+    if not images:
+        return scores
+    with torch.no_grad():
+        inp = _CLIP["proc"](text=[text], images=images, return_tensors="pt", padding=True,
+                            truncation=True)
+        out = _CLIP["model"](**inp)
+        img = out.image_embeds / out.image_embeds.norm(dim=-1, keepdim=True)
+        txt = out.text_embeds / out.text_embeds.norm(dim=-1, keepdim=True)
+        sims = (img @ txt.T).squeeze(-1) * 100.0
+    for i, s in zip(where, sims.tolist()):
+        scores[i] = float(s)
+    return scores
+
+
+def relevance_order(cands, query, top=8):
+    """With CLIP_RERANK on: the candidates whose preview image best matches `query` come first.
+    The first `top` previews are scored; the rest keep their place after them. Never raises."""
+    if not (CLIP_RERANK and query and cands):
+        return cands
+    try:
+        if not _clip_load():
+            return cands
+        head = [c for c in cands if c.get("preview")][:top]
+        if len(head) < 2:
+            return cands
+        sc = clip_scores(f"a cinematic photo of {query}", [c["preview"] for c in head])
+        scored = sorted([(s, c) for s, c in zip(sc, head) if s is not None], key=lambda x: -x[0])
+        if len(scored) < 2:
+            return cands
+        first = [c for _, c in scored]
+        taken = {id(c) for c in first}
+        log(f"[CLIP] '{query}': best {scored[0][0]:.1f}, worst of {len(scored)} {scored[-1][0]:.1f}")
+        return first + [c for c in cands if id(c) not in taken]
+    except Exception as e:
+        log(f"[CLIP] skipped for '{query}' ({str(e)[:80]})")
+        return cands
 
 
 # ============================================================
@@ -1618,7 +1801,7 @@ def create_video(post, output_path="final_output.mp4"):
     log(f"[Video] {len(segments)} cuts over {len(clips)} clips; opening shot motion score "
         f"{segments[0]['score']:.1f}")
 
-    music_path = synth_soundtrack(total, [s[0] for s in spans[1:]], WORK_DIR / "soundtrack.wav")
+    music_path = build_soundtrack(total, [s[0] for s in spans[1:]], WORK_DIR / "soundtrack.wav")
     mix_path = WORK_DIR / "mix.wav"
     mix_audio(voice_path, lead, music_path, total, mix_path)
 

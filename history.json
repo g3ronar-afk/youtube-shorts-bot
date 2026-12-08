@@ -481,5 +481,26 @@
       "pb178472",
       "pb43633"
     ]
+  },
+  {
+    "date": "2026-12-08T11:07:30+00:00",
+    "video_id": "HYNfOBK7BnM",
+    "format": "say_this",
+    "ending": "loop",
+    "title": "The 3 Words That Shut Down Gaslighting",
+    "hook": "They rewrote history again.",
+    "script": "They rewrote history again. Reply with these three words. Reply with these three words. When they deny past promises, say, 'That's your version.' It protects your reality without wasting energy. Debating them only grants them power. Their entire trick relies on this:",
+    "next_teaser": "The Stoic defense against praise tactics",
+    "voice": "en-US-BrianNeural",
+    "theme": "green",
+    "duration": 14.5,
+    "clips": [
+      "pb202753",
+      "pb301635",
+      "pb10024",
+      "pb160975",
+      "pb283431",
+      "pb342229"
+    ]
   }
 ]

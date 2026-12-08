@@ -165,8 +165,7 @@ GEMINI_GAP = float(os.environ.get("GEMINI_MIN_INTERVAL", "10"))     # seconds be
 _last_gemini = [0.0]
 
 
-class QuotaExhausted(RuntimeError):
-    """Gemini says the quota for the whole day is used up; waiting a minute will not help."""
+QuotaExhausted = core.QuotaExhausted      # one class for both pipelines (raised when no Gemini model is left)
 
 
 def is_quota_error(e):

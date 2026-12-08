@@ -50,12 +50,31 @@ jobs:
       - name: Install Python deps
         run: pip install -r requirements.txt
 
+      # OPTIONAL: footage picked by how well its preview image matches the scene (OpenAI CLIP, CPU).
+      # Turn on with a repo Variable  CLIP_RERANK = true  (Settings > Secrets and variables > Actions > Variables).
+      # Adds roughly 2-4 minutes per run; if the install fails the run simply uses the normal footage order.
+      - name: Cache CLIP model
+        if: ${{ vars.CLIP_RERANK == 'true' }}
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: clip-vit-b32-v1
+
+      - name: Install CLIP (optional)
+        if: ${{ vars.CLIP_RERANK == 'true' }}
+        continue-on-error: true
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install "transformers>=4.40"
+
       - name: Generate video (and upload unless dry run)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}      # optional secret
           YOUTUBE_CREDENTIALS: ${{ secrets.YOUTUBE_CREDENTIALS }}
+          CLIP_RERANK: ${{ vars.CLIP_RERANK || '' }}          # optional repo Variable: true
+          MUSIC_RMS: ${{ vars.MUSIC_RMS || '' }}              # optional repo Variable: music loudness, 0.03-0.09
         run: python main.py
 
       - name: Attach preview video (dry run only)

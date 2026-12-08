@@ -39,6 +39,10 @@ Environment variables
   GEMINI_API_KEY, PIXABAY_API_KEY, YOUTUBE_CREDENTIALS   (same as before)
   PEXELS_API_KEY   optional - portrait stock footage (free key at pexels.com/api)
   GEMINI_MODEL     optional - defaults to the model your old script used
+  GEMINI_FALLBACK_MODELS  optional - comma list tried when GEMINI_MODEL is out of free daily quota or
+                   overloaded (default: gemini-3.8-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite).
+                   Free-tier quota is per model, so each fallback adds its own daily allowance.
+  GEMINI_MIN_INTERVAL  optional - seconds between Gemini calls (default 6; protects the free RPM limit)
   DRY_RUN          "true" = render the video but do NOT upload
   FORCE_FORMAT     optional - force one format (e.g. numbered_list) when testing by hand
   MUSIC_DIR        optional - folder of royalty-free tracks (default "music"). If it has audio files,
@@ -84,6 +88,10 @@ PIXABAY_API_KEY = os.environ.get("PIXABAY_API_KEY")
 PEXELS_API_KEY = os.environ.get("PEXELS_API_KEY")
 YOUTUBE_CREDENTIALS_JSON = os.environ.get("YOUTUBE_CREDENTIALS")
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.6-flash")
+GEMINI_MODELS = list(dict.fromkeys([GEMINI_MODEL] + [
+    x.strip() for x in os.environ.get(
+        "GEMINI_FALLBACK_MODELS", "gemini-3.8-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite"
+    ).split(",") if x.strip()]))
 DRY_RUN = os.environ.get("DRY_RUN", "").strip().lower() in ("1", "true", "yes")
 FORCE_FORMAT = os.environ.get("FORCE_FORMAT", "").strip()     # test a specific format, e.g. numbered_list
 
@@ -378,26 +386,103 @@ def get_client():
     return _client
 
 
+class QuotaExhausted(RuntimeError):
+    """Every Gemini model we may use is out of free daily quota; waiting a few minutes will not help."""
+
+
+GEMINI_GAP = float(os.environ.get("GEMINI_MIN_INTERVAL", "6") or 6)
+_GEMINI_SKIP = {}                  # model -> time.time() until which it is skipped (inf = rest of the run)
+_GEMINI_LAST = [0.0]
+_GEMINI_NOTED = set()
+
+
+def gemini_retry_delay(msg):
+    """Seconds Gemini asks us to wait ('Please retry in 41.5s' / retryDelay '41s'), else None."""
+    for pat in (r"retry in (\d+(?:\.\d+)?)\s*s", r"retryDelay['\"]?\s*:\s*['\"]?(\d+(?:\.\d+)?)s"):
+        mt = re.search(pat, msg, re.I)
+        if mt:
+            return float(mt.group(1))
+    return None
+
+
+def gemini_error_kind(e):
+    """daily (quota for the day is gone) | rate (per-minute limit) | overload (503 etc) |
+    missing (model not available to this key) | other."""
+    msg, code = str(e), getattr(e, "code", None)
+    if code == 429 or "RESOURCE_EXHAUSTED" in msg:
+        return "daily" if re.search(r"per ?day|PerDay|limit:\s*0\b", msg, re.I) else "rate"
+    if code in (500, 502, 503, 504) or "UNAVAILABLE" in msg:
+        return "overload"
+    if code == 404 or "NOT_FOUND" in msg:
+        return "missing"
+    return "other"
+
+
 def call_gemini(prompt, temperature=1.0):
-    max_retries = 5
-    for attempt in range(max_retries):
-        try:
-            resp = get_client().models.generate_content(
-                model=GEMINI_MODEL,
-                contents=prompt,
-                config=genai_types.GenerateContentConfig(
-                    temperature=temperature, response_mime_type="application/json"
-                ),
-            )
-            return (resp.text or "").strip()
-        except genai_errors.APIError as e:
-            if getattr(e, "code", None) in (429, 500, 503) and attempt < max_retries - 1:
-                delay = 2 * (2 ** attempt) + random.uniform(0, 1)
-                log(f"[Gemini] {e.code} - retrying in {delay:.1f}s")
-                time.sleep(delay)
+    """One Gemini call that survives the free tier: when a model has used its DAILY quota it is
+    dropped for the rest of the run and the next model in GEMINI_MODELS answers instead (quota is per
+    model); 503 'high demand' gets two short retries, then the next model; per-minute 429s wait for
+    the delay Gemini asks for. Raises QuotaExhausted only when no model is left."""
+    last = None
+    for rnd in range(2):
+        for model in GEMINI_MODELS:
+            if _GEMINI_SKIP.get(model, 0) > time.time():
                 continue
-            raise
-    return ""
+            overloaded = limited = 0
+            while True:
+                gap = GEMINI_GAP - (time.time() - _GEMINI_LAST[0])
+                if gap > 0:
+                    time.sleep(gap)
+                try:
+                    resp = get_client().models.generate_content(
+                        model=model,
+                        contents=prompt,
+                        config=genai_types.GenerateContentConfig(
+                            temperature=temperature, response_mime_type="application/json"),
+                    )
+                    _GEMINI_LAST[0] = time.time()
+                    if model != GEMINI_MODELS[0] and model not in _GEMINI_NOTED:
+                        _GEMINI_NOTED.add(model)
+                        log(f"[Gemini] answering with fallback model {model}")
+                    return (resp.text or "").strip()
+                except genai_errors.APIError as e:
+                    _GEMINI_LAST[0] = time.time()
+                    last, kind = e, gemini_error_kind(e)
+                    if kind in ("daily", "missing"):
+                        _GEMINI_SKIP[model] = float("inf")
+                        why = "daily free quota used up" if kind == "daily" else "not available for this key"
+                        log(f"[Gemini] {model}: {why} - trying the next model")
+                        break
+                    if kind == "rate" and limited < 3:
+                        limited += 1
+                        wait = min(60.0, gemini_retry_delay(str(e)) or 20.0) + 1.0
+                        log(f"[Gemini] {model}: rate limit - waiting {wait:.0f}s ({limited}/3)")
+                        time.sleep(wait)
+                        continue
+                    if kind == "overload" and overloaded < 2:
+                        overloaded += 1
+                        delay = 3 * 2 ** overloaded + random.uniform(0, 1)
+                        log(f"[Gemini] {model}: {getattr(e, 'code', '')} busy - retrying in {delay:.0f}s")
+                        time.sleep(delay)
+                        continue
+                    if kind in ("overload", "rate"):
+                        _GEMINI_SKIP[model] = time.time() + 300
+                        log(f"[Gemini] {model} keeps failing ({getattr(e, 'code', '')}) - trying the next model")
+                        break
+                    raise
+        alive = [x for x in GEMINI_MODELS if _GEMINI_SKIP.get(x, 0) != float("inf")]
+        if not alive:
+            raise QuotaExhausted(
+                "Gemini's free DAILY quota is used up on every model I may use ("
+                + ", ".join(GEMINI_MODELS) + "). Nothing was uploaded. The quota resets at midnight "
+                "Pacific time (16:00 in the Philippines during winter). Run again after that, add "
+                "more models with GEMINI_FALLBACK_MODELS, or enable billing in Google AI Studio.")
+        if rnd == 0:
+            log("[Gemini] every model is busy - waiting 45s and trying once more")
+            time.sleep(45)
+            for x in alive:
+                _GEMINI_SKIP.pop(x, None)
+    raise last or RuntimeError("Gemini is unavailable")
 
 
 def extract_json(text):
@@ -739,6 +824,8 @@ def generate_post(history):
         hooks = ideate_hooks(fmt, history, teaser, notes)
         hook = pick_best_hook(hooks)
         log(f"[Hooks] winner: {hook}")
+    except QuotaExhausted:
+        raise
     except Exception as e:
         log(f"[Hooks] tournament skipped ({e}); writing without a locked hook")
 
@@ -749,6 +836,8 @@ def generate_post(history):
                 prompt_script(fmt, ending, target, hook, history, teaser, notes), 0.9))
             if not isinstance(data, dict):
                 raise ValueError("not an object")
+        except QuotaExhausted:
+            raise
         except Exception as e:
             log(f"[Script] attempt {attempt}: unusable response ({e})")
             continue
@@ -2033,6 +2122,14 @@ def main():
 if __name__ == "__main__":
     try:
         main()
+    except QuotaExhausted as exc:
+        log(f"STOPPED: {exc}")
+        try:
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
+                fh.write(f"### No video this run\n{exc}\n")
+        except Exception:
+            pass
+        sys.exit(1)
     except Exception as exc:
         log(f"FATAL: {exc}")
         raise

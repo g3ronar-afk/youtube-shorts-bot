@@ -544,5 +544,26 @@
       "pb56959",
       "pb258792"
     ]
+  },
+  {
+    "date": "2026-12-10T06:40:05+00:00",
+    "video_id": "ONEWltcYFH8",
+    "format": "say_this",
+    "ending": "comment",
+    "title": "When Ignoring A Narcissist Backfires Completely",
+    "hook": "You stayed silent, so now they're calling you the abuser.",
+    "script": "You stayed silent, so now they're calling you the abuser. When they rage, say: \"I am not participating in this.\" Stoics know your peace requires zero explanation. Without this phrase, your silence looks like guilt. Have you ever been blamed for staying quiet?",
+    "next_teaser": "The secret punishment narcissists fear most",
+    "voice": "en-US-ChristopherNeural",
+    "theme": "green",
+    "duration": 17.3,
+    "clips": [
+      "pb129426",
+      "pb4722",
+      "pb189018",
+      "pb327359",
+      "pb4954",
+      "pb172759"
+    ]
   }
 ]

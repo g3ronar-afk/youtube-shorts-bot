@@ -64,6 +64,8 @@ import asyncio
 import datetime
 import statistics
 import subprocess
+import csv
+import io
 from pathlib import Path
 
 import numpy as np
@@ -137,6 +139,85 @@ LONG_WORDS = (150, 225)             # words the script should aim for
 LONG_HARD_WORDS = (110, 260)        # absolute limits (outside = rejected)
 LONG_ENDING_WEIGHTS = {"comment": 5, "mic_drop": 4}
 ORDINALS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7}
+
+# ---- variety -----------------------------------------------------------------------------
+# YouTube reviews monetization per CHANNEL and rejects videos that look mass-produced from a template
+# ("minimal variation", "interchangeable"). Every video therefore gets its own concept: a setting,
+# an angle, a narrator voice, a title shape and a look. A line in my_ideas.txt (the creator's own
+# experience) replaces the setting and becomes the heart of the video.
+IDEAS_FILE = Path(os.environ.get("IDEAS_FILE", "my_ideas.txt"))
+STUDIO_CSV = Path(os.environ.get("STUDIO_CSV", "studio_export.csv"))
+STUDIO_EXTRA = []                    # Studio rows for older videos that are not in history.json
+
+SETTINGS = [
+    ("work", "a workplace (a boss, manager or coworker)"),
+    ("family", "a family dinner or holiday with parents or siblings"),
+    ("partner", "a romantic relationship, in the middle of it"),
+    ("aftermath", "the weeks after a breakup or a discard"),
+    ("friends", "a close friend or a friend group"),
+    ("inlaws", "in-laws or a partner's family"),
+    ("coparent", "co-parenting or sharing children"),
+    ("texts", "text messages and social media"),
+    ("housing", "a roommate, landlord or neighbour"),
+    ("team", "a group chat or a team project"),
+    ("online", "a long-distance or online relationship"),
+    ("apology", "an apology that was not really an apology"),
+]
+LENSES = [
+    ("translate", "translate what they SAY into what they MEAN"),
+    ("reply", "the exact calm reply that ends it, word for word"),
+    ("body", "the early signal in YOUR body before your mind catches on"),
+    ("mistake", "the mistake smart, kind people make here"),
+    ("scene", "a short second-person scene that ends at a decision point"),
+    ("stoic", "one Stoic idea applied to this exact moment (paraphrased, never quoted)"),
+    ("myth", "a common belief about this that is wrong, and why"),
+    ("selftest", "three honest questions the viewer can ask themselves"),
+    ("next10", "what to do in the next ten minutes"),
+    ("motive", "what the behaviour is FOR, the payoff they get (describe the behaviour, never diagnose a person)"),
+]
+STANCES = [
+    ("coach", "a calm, steady coach"),
+    ("friend", "a blunt, caring friend who has seen this before"),
+    ("storyteller", "a quiet storyteller who paints one scene"),
+    ("mentor", "a Stoic mentor, measured and short"),
+    ("witness", "someone who names exactly what the viewer has been feeling"),
+]
+TITLE_SHAPES_LONG = [
+    ("number_first", "starts with the number, like '5 Signs You Are Being Gaslit at Work'"),
+    ("the_number", "starts with 'The' and the number, like 'The 4 Lines They Use Right Before They Vanish'"),
+    ("second_person", "speaks to 'you' with the number inside, like 'You Hear These 4 Lines Before a Discard'"),
+    ("colon", "a short claim, a colon, then the number, like 'They Test You Early: 6 Boundary Traps'"),
+    ("question", "a question with the number inside, like 'Which of These 5 Habits Hands Them Control?'"),
+]
+TITLE_SHAPES_SHORT = [
+    ("challenge", "a direct challenge, like 'Stop Explaining Yourself to People Who Twist It'"),
+    ("how", "a how-statement, like 'How Manipulators Turn Your Boundaries Against You'"),
+    ("say", "the exact phrase to say, like 'Say This When They Force You to Defend Yourself'"),
+    ("truth", "an uncomfortable truth, like 'Why You Miss the Person Who Hurt You'"),
+    ("question", "a curiosity question, like 'What Does Silence Do to a Manipulator?'"),
+]
+
+# Real viewer demand: what people actually type into YouTube (autocomplete). No manual input needed.
+DEMAND_SEEDS = [
+    "narcissist", "narcissist says", "when a narcissist", "how to respond to a narcissist",
+    "gaslighting", "gaslighting at work", "silent treatment", "love bombing", "hoovering",
+    "trauma bonding", "gray rock method", "boundaries with", "toxic family", "narcissist mother",
+    "narcissist boss", "narcissist ex", "manipulation tactics", "stoic advice for toxic people",
+    "stop people pleasing", "why do narcissists", "signs of manipulation", "dealing with a manipulator",
+    "narcissistic abuse", "no contact with", "narcissist body language", "narcissist silence",
+]
+DEMAND_SKIP = re.compile(r"\b(movie|film|song|lyrics|trailer|netflix|episode|cast|season|meme|"
+                         r"quiz|test|dsm|medication|diagnos\w*|symptoms of|treatment for)\b", re.I)
+
+# Look of the video (cosmetic variety). "cool" / "mid" / 1.20 / 1.0 is the original look.
+GRADES = {"cool": (0.94, 0.98, 1.0), "warm": (1.0, 0.95, 0.86), "neutral": (1.0, 1.0, 1.0),
+          "teal": (0.88, 0.99, 1.0), "dusk": (0.97, 0.92, 1.0)}
+CAP_POS = {"mid": 0.52, "high": 0.46, "low": 0.54}
+ZOOMS = (1.12, 1.20, 1.30)
+PACES = (0.85, 1.0, 1.2)
+HOOK_POS = (0.11, 0.15)
+BADGE_SIDES = ("left", "right")
+DEFAULT_STYLE = {"grade": "cool", "cap": "mid", "zoom": 1.20, "pace": 1.0, "hook": 0.12, "badge": "left", "bar": False}
 
 _rng = random.Random()
 _ffmpeg = None
@@ -252,13 +333,13 @@ def winners_notes():
 def performance_notes(history):
     aged = aged_entries(history)
     if len(aged) < 10:
-        return winners_notes()
+        return winners_notes() + studio_notes(history)
     ranked = sorted(aged, key=lambda h: h["views"], reverse=True)
     best = [h.get("hook", "") for h in ranked[:5] if h.get("hook")]
     worst = [h.get("hook", "") for h in ranked[-3:] if h.get("hook")]
     if not best:
-        return winners_notes()
-    return winners_notes() + (
+        return winners_notes() + studio_notes(history)
+    return winners_notes() + studio_notes(history) + (
         "REAL PERFORMANCE DATA from the bot's own recent videos (views). Learn the pattern, "
         "do not copy:\n"
         "BEST hooks:\n" + "\n".join(f"- {b}" for b in best) + "\n"
@@ -278,6 +359,253 @@ def pending_teaser(history):
         if age < 72 * 3600:
             return teaser
     return ""
+
+
+# ---- creator's own ideas (my_ideas.txt) ---------------------------------------------------
+def load_ideas(path=None):
+    """One idea per line. '#' lines are comments. 'format | idea' pins the format of that video."""
+    try:
+        text = Path(path or IDEAS_FILE).read_text(encoding="utf-8-sig")
+    except OSError:
+        return []
+    names = {f["name"] for f in FORMATS}
+    ideas = []
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        fmt = None
+        if "|" in line:
+            head, rest = line.split("|", 1)
+            if head.strip() in names:
+                fmt, line = head.strip(), rest.strip()
+        line = clean_text(line)
+        if len(line) >= 12:
+            ideas.append({"text": line[:600], "format": fmt})
+    return ideas
+
+
+def unused_ideas(history, path=None):
+    used = {h.get("idea") for h in history if h.get("idea")}
+    return [i for i in load_ideas(path) if i["text"] not in used]
+
+
+# ---- concept of this video (setting / angle / voice / title shape) -------------------------
+def _least_recent(keys, recent, rng):
+    """Random pick among the half of `keys` that was used least recently (never used = oldest)."""
+    seen = {k: -1 for k in keys}
+    for i, k in enumerate(recent):
+        if k in seen:
+            seen[k] = i
+    ranked = sorted(keys, key=lambda k: seen[k])
+    return rng.choice(ranked[: max(1, (len(ranked) + 1) // 2)])
+
+
+def youtube_suggest(seed):
+    """What people actually type into YouTube search (unofficial autocomplete endpoint)."""
+    try:
+        r = requests.get("https://suggestqueries.google.com/complete/search",
+                         params={"client": "firefox", "ds": "yt", "q": seed, "hl": "en", "gl": "us"},
+                         timeout=8)
+        return [x for x in r.json()[1] if isinstance(x, str)][:10]
+    except Exception as e:
+        log(f"[Demand] suggestions for '{seed}' unavailable ({str(e)[:60]})")
+        return []
+
+
+def demand_hints(history, teaser="", k=6):
+    """Up to k real YouTube searches near this video's topic (the promised teaser, else the niche).
+    Searches offered to a recent video are not offered again. [] when the endpoint is unreachable."""
+    if os.environ.get("DEMAND_SEARCH", "1").strip().lower() in ("0", "false", "no", "off"):
+        return []
+    seen = {x for h in history[-30:] for x in (h.get("searches") or [])}
+    seen |= {h.get("target_search") for h in history[-60:] if h.get("target_search")}
+    seeds = ([teaser] if teaser else []) + _rng.sample(DEMAND_SEEDS, k=2)
+    pool = []
+    for sd in seeds:
+        for q in youtube_suggest(sd):
+            q = clean_text(q).lower().strip()
+            if q and q not in seen and q not in pool and 3 <= len(q.split()) <= 12 and not DEMAND_SKIP.search(q):
+                pool.append(q)
+    _rng.shuffle(pool)
+    out = pool[:k]
+    if out:
+        log(f"[Demand] {len(out)} real searches as anchors, e.g. '{out[0]}'")
+    return out
+
+
+def pick_concept(history, idea=None, is_long=False, next_idea=None, searches=None):
+    recent = history[-14:]
+    c = {"idea": idea["text"] if idea else None, "next_idea": next_idea["text"] if next_idea else None,
+         "setting": None, "setting_text": None, "searches": list(searches or [])}
+    if not idea:
+        c["setting"] = _least_recent([k for k, _ in SETTINGS], [h.get("setting") for h in recent], _rng)
+        c["setting_text"] = dict(SETTINGS)[c["setting"]]
+    for name, table in (("lens", LENSES), ("stance", STANCES)):
+        k = _least_recent([k for k, _ in table], [h.get(name) for h in recent], _rng)
+        c[name], c[name + "_text"] = k, dict(table)[k]
+    shapes = TITLE_SHAPES_LONG if is_long else TITLE_SHAPES_SHORT
+    k = _least_recent([k for k, _ in shapes], [h.get("title_shape") for h in recent], _rng)
+    c["title_shape"], c["title_text"] = k, dict(shapes)[k]
+    return c
+
+
+def concept_block(c):
+    if not c:
+        return ""
+    out = ["\nTHIS VIDEO MUST NOT FEEL INTERCHANGEABLE WITH THE CHANNEL'S OTHER VIDEOS. Its concept:"]
+    if c.get("idea"):
+        out.append(f"- CREATOR'S OWN IDEA (written by the human who runs this channel, from real experience "
+                   f"or from questions viewers asked): \"{c['idea']}\". Keep its specific details and its "
+                   "point of view. It is the heart of the video; never water it down into generic advice.")
+    elif c.get("setting_text"):
+        out.append(f"- Setting: {c['setting_text']}. The main example must happen there, with a specific "
+                   "person and a concrete detail (who says what, and where).")
+    if c.get("searches") and not c.get("idea"):
+        out.append("- REAL VIEWER SEARCHES (what people type into YouTube right now): "
+                   + "; ".join(f'"{q}"' for q in c["searches"])
+                   + ". Pick the ONE closest to this video's topic and answer it directly, in the viewer's "
+                   "own words, within the first sentences. Never say the word 'search'.")
+    out.append(f"- Angle: {c['lens_text']}" + (" (only where it fits the idea)." if c.get("idea") else "."))
+    out.append(f"- Narrator voice: {c['stance_text']}.")
+    out.append("- Teach something a generic list would not: WHY it works in plain-language psychology (no "
+               "invented studies or statistics) and ONE concrete thing the viewer can do today.")
+    out.append("- Be useful, not alarmist: describe behaviours, never diagnose real people, no fear-bait.")
+    out.append("- Never invent personal anecdotes in the first person ('when I was...') and never claim to "
+               "be a therapist or doctor. Speak to 'you'.")
+    return "\n".join(out) + "\n"
+
+
+def pick_style(history):
+    """Cosmetic variety: a look that differs from each of the last three videos in 3+ settings."""
+    recent = [h["style"] for h in history[-3:] if isinstance(h.get("style"), dict)]
+    st = dict(DEFAULT_STYLE)
+    for _ in range(40):
+        st = {"grade": _rng.choice(list(GRADES)), "cap": _rng.choice(list(CAP_POS)),
+              "zoom": _rng.choice(ZOOMS), "pace": _rng.choice(PACES),
+              "hook": _rng.choice(HOOK_POS), "badge": _rng.choice(BADGE_SIDES), "bar": _rng.random() < 0.5}
+        if all(sum(st[k] != r.get(k) for k in st) >= 3 for r in recent):
+            break
+    return st
+
+
+# ---- near-duplicate guard -----------------------------------------------------------------
+def _shingles(text, n=4):
+    words = [w for w in re.findall(r"[a-z']+", text.lower()) if w not in ORDINALS and w != "number"]
+    return {" ".join(words[i:i + n]) for i in range(len(words) - n + 1)}
+
+
+def script_similarity(a, b):
+    """Jaccard overlap of 4-word phrases (0 = nothing in common, 1 = identical)."""
+    sa, sb = _shingles(a), _shingles(b)
+    if not sa or not sb:
+        return 0.0
+    return len(sa & sb) / len(sa | sb)
+
+
+def max_similarity(script, history, n=80):
+    best, title = 0.0, ""
+    for h in history[-n:]:
+        old = h.get("script")
+        if old:
+            sim = script_similarity(script, str(old))
+            if sim > best:
+                best, title = sim, h.get("title", "")
+    return best, title
+
+
+SIM_SOFT, SIM_HARD = 0.13, 0.22      # measured: light paraphrase 0.25-0.39, same topic with a new body ~0.10
+
+
+# ---- Studio export (optional): subscribers per video, which the API token cannot read -----------
+def _num(v):
+    try:
+        return int(float(str(v).replace(",", "").replace("%", "").strip()))
+    except (TypeError, ValueError):
+        return None
+
+
+def load_studio_csv(path=None):
+    """Rows {title, views, subs} from a YouTube Studio 'Content' table export. [] if absent/unreadable."""
+    try:
+        raw = Path(path or STUDIO_CSV).read_text(encoding="utf-8-sig")
+    except OSError:
+        return []
+    rows = list(csv.reader(io.StringIO(raw)))
+    if len(rows) < 2:
+        return []
+    cols = [c.strip().lower() for c in rows[0]]
+
+    def col(*names):
+        for n in names:                                    # exact header first, then prefix
+            if n in cols:
+                return cols.index(n)
+        for n in names:
+            for i, c in enumerate(cols):
+                if c.startswith(n):
+                    return i
+        return None
+    ti, vi, si = col("video title", "title"), col("views"), col("subscribers")
+    if None in (ti, vi, si):
+        log("[Studio] export ignored: needs 'Video title', 'Views' and 'Subscribers' columns")
+        return []
+    out = []
+    for r in rows[1:]:
+        if len(r) <= max(ti, vi, si) or not r[ti].strip():
+            continue                                       # blank line or the 'Total' row
+        views, subs = _num(r[vi]), _num(r[si])
+        if views is not None:
+            out.append({"title": r[ti].strip(), "views": views, "subs": subs or 0})
+    return out
+
+
+def apply_studio(history, rows=None):
+    """Merge Studio numbers into history (in memory). Returns the rows of videos not in history."""
+    rows = load_studio_csv() if rows is None else rows
+    norm = lambda t: re.sub(r"[^a-z0-9]", "", str(t).lower())
+    by_title = {norm(h.get("title")): h for h in history if h.get("title")}
+    extra = []
+    for r in rows:
+        h = by_title.get(norm(r["title"]))
+        if h is None:
+            extra.append(r)
+        else:
+            h["views"] = max(h.get("views") or 0, r["views"])
+            h["subs"] = r["subs"]
+    if rows:
+        log(f"[Studio] {len(rows)} rows merged ({len(extra)} not in history)")
+    return extra
+
+
+def format_subs_rate(history, min_videos=2, min_views=1500):
+    """{format: subscribers gained per 1,000 views}, from Studio numbers merged into history."""
+    tot = {}
+    for h in aged_entries(history):
+        if h.get("subs") is None or not h.get("format"):
+            continue
+        v, sb, n = tot.get(h["format"], (0, 0, 0))
+        tot[h["format"]] = (v + h["views"], sb + h["subs"], n + 1)
+    return {f: 1000.0 * sb / v for f, (v, sb, n) in tot.items() if n >= min_videos and v >= min_views}
+
+
+def studio_notes(history):
+    rows = [(h.get("title", ""), h["views"], h["subs"]) for h in history
+            if h.get("subs") is not None and h.get("views") is not None]
+    rows += [(r["title"], r["views"], r["subs"]) for r in STUDIO_EXTRA]
+    rows = [r for r in rows if r[1] >= 300 and r[0]]
+    if len(rows) < 6:
+        return ""
+    best = sorted(rows, key=lambda r: (r[2] / r[1], r[2]), reverse=True)[:5]
+    if best[0][2] <= 0:
+        return ""
+    dead = [r for r in sorted(rows, key=lambda r: -r[1]) if r[2] == 0][:3]
+    txt = ("REAL SUBSCRIBER DATA (YouTube Studio). Videos that turned viewers into subscribers - learn "
+           "WHY (specific promise, useful content), never copy:\n"
+           + "\n".join(f"- {t} ({sb} subs from {v} views)" for t, v, sb in best) + "\n")
+    if dead:
+        txt += ("Videos with many views but ZERO subscribers (entertaining, not useful enough to follow):\n"
+                + "\n".join(f"- {t}" for t, _, _ in dead) + "\n")
+    return txt + "\n"
 
 
 # ============================================================
@@ -495,7 +823,7 @@ def extract_json(text):
 
 
 # ---- stage A: ideate hooks ---------------------------------------------------
-def prompt_hooks(fmt, history, teaser, notes):
+def prompt_hooks(fmt, history, teaser, notes, concept=None):
     recent = [(h.get("hook") or "").strip() for h in history[-25:]]
     recent_block = "\n".join(f"- {r}" for r in recent if r) or "- (none yet)"
     return (
@@ -506,6 +834,7 @@ def prompt_hooks(fmt, history, teaser, notes):
         f"VIDEO FORMAT: {fmt['name']} - {fmt['brief']}\n"
         + (f"TOPIC LOCK: this video must deliver on this promise made in the last video: "
            f"'{teaser}'.\n" if teaser else "")
+        + concept_block(concept)
         + "\nWrite 8 DIFFERENT opening lines, 5 to 10 words each, plain spoken English, no "
         "emojis. Use 8 different structures, for example:\n"
         "- callout: 'If they say this, you're already being played.'\n"
@@ -530,8 +859,8 @@ def prompt_hooks(fmt, history, teaser, notes):
     )
 
 
-def ideate_hooks(fmt, history, teaser, notes):
-    data = extract_json(call_gemini(prompt_hooks(fmt, history, teaser, notes), 1.0))
+def ideate_hooks(fmt, history, teaser, notes, concept=None):
+    data = extract_json(call_gemini(prompt_hooks(fmt, history, teaser, notes, concept), 1.0))
     raw = data.get("hooks") if isinstance(data, dict) else data
     hooks = []
     for h in raw or []:
@@ -592,7 +921,7 @@ def word_limits(fmt):
     return LONG_HARD_WORDS if fmt.get("long") else (SCRIPT_MIN_WORDS, SCRIPT_MAX_WORDS)
 
 
-def prompt_script(fmt, ending, target, hook, history, teaser, notes):
+def prompt_script(fmt, ending, target, hook, history, teaser, notes, concept=None):
     recent = [(h.get("title") or "").strip() for h in history[-25:]]
     recent_block = "\n".join(f"- {r}" for r in recent if r) or "- (none yet)"
     is_long = bool(fmt.get("long"))
@@ -628,14 +957,21 @@ def prompt_script(fmt, ending, target, hook, history, teaser, notes):
         loop_rule = ("Keep an open loop: hold the sharpest payoff for the second half. No filler "
                      "intro, no 'let me explain', no recap.")
     if is_long:
-        title_rule = ("max 60 characters, MUST start with the number of items and name the topic, "
-                      "like '4 Stages of Narcissistic Abuse', '7 Ways Narcissists Punish You' or "
-                      "'6 Phrases Narcissists Use to Control You'. No hashtags, no quotation marks.")
+        title_rule = ("max 60 characters, MUST name the number of items within its first five words "
+                      "and the topic. Title shape for THIS video: "
+                      + ((concept or {}).get("title_text") or "starts with the number, like '4 Stages of "
+                         "Narcissistic Abuse'")
+                      + ". Do not copy the example. If it reads naturally, use the main words of "
+                      "target_search. No hashtags, no quotation marks, different opening words from "
+                      "the recent titles below.")
         banner_rule = ("the number and the topic in 3 to 7 words, e.g. '4 STAGES OF NARCISSISTIC "
                        "ABUSE'. Readable in one second with the SOUND OFF.")
     else:
-        title_rule = ("max 60 characters, curiosity or a direct challenge, no hashtags, no "
-                      "quotation marks, different opening words from the recent titles below.")
+        title_rule = ("max 60 characters. Title shape for THIS video: "
+                      + ((concept or {}).get("title_text") or "curiosity or a direct challenge")
+                      + ". Do not copy the example. If it reads naturally, use the main words of "
+                      "target_search. No hashtags, no quotation marks, different opening words from "
+                      "the recent titles below.")
         banner_rule = ("3 to 7 words shown on screen during the first 3 seconds. Must make sense "
                        "with the SOUND OFF and be readable in one second. Complement the spoken "
                        "hook, do not copy it.")
@@ -648,6 +984,7 @@ def prompt_script(fmt, ending, target, hook, history, teaser, notes):
         f"FORMAT: {fmt['name']} - {fmt['brief']}\n"
         + (f"TOPIC LOCK: deliver on this promise made in the last video: '{teaser}'.\n"
            if teaser else "")
+        + concept_block(concept)
         + "\nRULES FOR THE SPOKEN SCRIPT (field \"script\"):\n"
         f"1. About {target} words (between {lo} and {hi}). English only, plain spoken words, no "
         "emojis, hashtags or stage directions.\n"
@@ -659,24 +996,46 @@ def prompt_script(fmt, ending, target, hook, history, teaser, notes):
         "7. No fake quotes. If you mention a Stoic, paraphrase the idea; never invent words and "
         "attribute them to a real person. No invented statistics or studies.\n"
         "8. Never diagnose real people. Never encourage revenge, harassment or self-harm.\n"
-        "9. Avoid AI filler: journey, tapestry, unlock, delve, in today's world.\n\n"
-        "OTHER FIELDS:\n"
+        "9. Avoid AI filler: journey, tapestry, unlock, delve, in today's world.\n"
+        "10. SAY the key words of \"target_search\" (see OTHER FIELDS) aloud within the first two "
+        "sentences, naturally: the spoken transcript is what YouTube indexes.\n"
+        + ("11. RE-HOOK: right before the LAST item add one short pivot sentence (4 to 8 words) that "
+           "resets curiosity, in different words every video, e.g. 'And the last one is the dangerous "
+           "one.' The last item must pay it off.\n"
+           if is_long else
+           "11. RE-HOOK: about halfway through, ONE short pivot sentence (4 to 8 words) that resets "
+           "curiosity, in different words every video, e.g. 'But that is not the dangerous part.' or "
+           "'Now watch what happens next.' Hold the real payoff until after it, in the last third.\n")
+        + "\nOTHER FIELDS:\n"
         f"- \"on_screen_hook\": {banner_rule}\n"
         f"- \"title\": {title_rule}\n"
-        "- \"description\": 1-2 sentences with natural keywords (narcissist, manipulation, "
-        "Stoicism, boundaries). No hashtags, no links.\n"
-        "- \"hashtags\": array of 4 single-word lowercase hashtags WITHOUT the # symbol.\n"
+        "- \"target_search\": the exact search phrase (3 to 8 words, lowercase) a viewer would type into "
+        "YouTube to find this video. If REAL VIEWER SEARCHES were given above, copy the closest one "
+        "verbatim.\n"
+        "- \"description\": 1-2 sentences. The FIRST sentence contains target_search naturally (never "
+        "stuffed or repeated), the second says what the viewer learns. No hashtags, no links.\n"
+        "- \"hashtags\": array of 4 single-word lowercase hashtags WITHOUT the # symbol: the first is the "
+        "topic itself (for example gaslighting or lovebombing), then broader niche words. Only tags that "
+        "closely match this video.\n"
         f"- \"visual_queries\": array of {n_queries} stock-footage search terms (2-4 plain words) "
-        "in the order of the story. Prefer PEOPLE and emotion: person alone at night window, "
-        "hands gripping a table, silhouette walking in fog, couple arguing seen from behind, "
-        "shattered mirror, storm clouds, chess pieces. Concrete things that exist as stock "
-        "video, no abstract words. All different.\n"
+        "in the order of the story, one per beat of the script, each showing what is literally "
+        "happening at that moment. The FIRST query must be a sharp, well-lit close-up of ONE "
+        "PERSON showing a clear emotion (worried face, tense hands, person alone at a window in "
+        "daylight). Prefer people, emotion and symbolic objects: person ignored in a meeting, "
+        "hands gripping a table, silhouette walking in fog, shattered mirror, chess pieces, "
+        "locked door. NEVER romance (no couples, hugging, kissing, wedding, love), NEVER food or "
+        "drinks, babies, pets, sports, parties, and NO landscapes, sky, stars or mountains unless "
+        "clearly a metaphor. Concrete things that exist as stock video, no abstract words. All "
+        "different.\n"
         "- \"next_teaser\": 3 to 7 words promising the NEXT video's topic, e.g. 'The three-word "
-        "phrase that ends gaslighting'. It must be a different topic from this video.\n\n"
+        "phrase that ends gaslighting'. It must be a different topic from this video."
+        + (f" The next video is already planned: it will be about \"{concept['next_idea']}\", so "
+           "promise exactly that." if (concept or {}).get("next_idea") else "")
+        + "\n\n"
         + notes
         + "RECENT TITLES - do not repeat:\n" + recent_block + "\n\n"
         "Return ONLY valid JSON with exactly these keys: script, on_screen_hook, title, "
-        "description, hashtags, visual_queries, next_teaser."
+        "target_search, description, hashtags, visual_queries, next_teaser."
     )
 
 
@@ -727,6 +1086,11 @@ def normalize_post(data, fmt_name, ending="mic_drop", hook=None):
         if q and q not in queries:
             queries.append(q)
 
+    target = clean_text(_strip_hashtags(str(data.get("target_search", "")))).lower().strip(' ."\'')
+    target = " ".join(target.split()[:10])
+    if len(target.split()) < 2:
+        target = ""
+
     teaser = clean_text(_strip_hashtags(str(data.get("next_teaser", "")))).strip(' ."\'')
     teaser = " ".join(teaser.split()[:7])
     if len(teaser.split()) < 2:
@@ -747,6 +1111,7 @@ def normalize_post(data, fmt_name, ending="mic_drop", hook=None):
         "description": clean_text(_strip_hashtags(str(data.get("description", "")))),
         "hashtags": tags[:5],
         "visual_queries": queries[:10],
+        "target_search": target,
         "next_teaser": teaser,
         "cta_lines": cta_lines,
     }
@@ -778,13 +1143,22 @@ def validate_post(post, history, lo=SCRIPT_MIN_WORDS, hi=SCRIPT_MAX_WORDS):
                 expect += 1
         if expect - 1 < 4:
             soft.append("items must start 'Number one.' 'Number two.' ... in order")
-        if not re.match(r"\d", post["title"]):
-            soft.append("title must start with the number of items")
+        first5 = " ".join(post["title"].split()[:5]).lower()
+        if not (re.search(r"\d", first5) or re.search(r"\b(one|two|three|four|five|six|seven)\b", first5)):
+            soft.append("title must name the number of items within its first five words")
     key = " ".join(low.split()[:5])
     for h in history[-40:]:
         if " ".join(str(h.get("script", "")).lower().split()[:5]) == key:
             soft.append("hook repeats a recent video")
             break
+    opener = " ".join(low.split()[:2])
+    if sum(" ".join(str(h.get("script", "")).lower().split()[:2]) == opener for h in history[-10:]) >= 3:
+        soft.append("opening words are overused lately")
+    sim, other = max_similarity(post["script"], history)
+    if sim >= SIM_HARD:
+        hard.append(f"near-duplicate of '{other}' ({sim:.0%} shared phrases)")
+    elif sim >= SIM_SOFT:
+        soft.append(f"too similar to '{other}' ({sim:.0%} shared phrases)")
     return hard, soft
 
 
@@ -798,30 +1172,48 @@ def pick_format(history):
     # variety: no format twice in a row; short formats also skip the one before that
     # (the long list may come back every other video - it is the channel's best converter)
     pool = [f for f in FORMATS if f["name"] != last and (f.get("long") or f["name"] not in recent)] or FORMATS
-    perf = format_performance(history)
+    subs_rate = format_subs_rate(history)                  # subscribers per 1,000 views beats raw views
+    perf = subs_rate or format_performance(history)
     in_pool = [(perf[f["name"]], f) for f in pool if f["name"] in perf]
     if len(in_pool) >= 3 and _rng.random() < 0.6:
         top = [f for _, f in sorted(in_pool, key=lambda x: x[0], reverse=True)[:2]]
-        log("[Learn] exploiting best-performing formats: " + ", ".join(f["name"] for f in top))
+        log(("[Learn] exploiting formats that win subscribers: " if subs_rate
+             else "[Learn] exploiting best-performing formats: ") + ", ".join(f["name"] for f in top))
         return _rng.choice(top)
     weights = [FORMAT_PRIOR.get(f["name"], 1.0) for f in pool]
     return _rng.choices(pool, weights=weights)[0]
 
 
 def generate_post(history):
+    left = unused_ideas(history)
+    idea = left[0] if left else None
     fmt = pick_format(history)
+    if idea and idea.get("format") and not FORCE_FORMAT:
+        fmt = next((f for f in FORMATS if f["name"] == idea["format"]), fmt)
     is_long = bool(fmt.get("long"))
     ew = LONG_ENDING_WEIGHTS if is_long else ENDING_WEIGHTS
     ending = _rng.choices(list(ew), weights=list(ew.values()))[0]
     target = _rng.randint(*LONG_WORDS) if is_long else _rng.randint(34, 56)
-    teaser = pending_teaser(history)
+    # the creator's own idea beats the 'next rule' promise of the previous video (see next_idea below)
+    teaser = "" if idea else pending_teaser(history)
+    searches = [] if idea else demand_hints(history, teaser)
+    concept = pick_concept(history, idea, is_long, left[1] if len(left) > 1 else None, searches)
     notes = performance_notes(history)
     log(f"[Script] format={fmt['name']} ending={ending} target={target} words"
-        + (f" | delivering teaser: {teaser}" if teaser else ""))
+        + (f" | delivering teaser: {teaser}" if teaser else "")
+        + (f" | creator idea: {idea['text'][:70]}" if idea else
+           f" | setting={concept['setting']}")
+        + f" angle={concept['lens']} voice={concept['stance']}")
+
+    def finish(post):
+        post.update({"idea": concept["idea"], "setting": concept["setting"], "lens": concept["lens"],
+                     "stance": concept["stance"], "title_shape": concept["title_shape"],
+                     "searches": concept["searches"], "style": pick_style(history)})
+        return post
 
     hook = None
     try:
-        hooks = ideate_hooks(fmt, history, teaser, notes)
+        hooks = ideate_hooks(fmt, history, teaser, notes, concept)
         hook = pick_best_hook(hooks)
         log(f"[Hooks] winner: {hook}")
     except QuotaExhausted:
@@ -829,11 +1221,11 @@ def generate_post(history):
     except Exception as e:
         log(f"[Hooks] tournament skipped ({e}); writing without a locked hook")
 
-    best = None
+    best, best_key = None, None
     for attempt in range(1, 4):
         try:
             data = extract_json(call_gemini(
-                prompt_script(fmt, ending, target, hook, history, teaser, notes), 0.9))
+                prompt_script(fmt, ending, target, hook, history, teaser, notes, concept), 0.9))
             if not isinstance(data, dict):
                 raise ValueError("not an object")
         except QuotaExhausted:
@@ -846,18 +1238,56 @@ def generate_post(history):
         if hard:
             log(f"[Script] attempt {attempt}: rejected - {', '.join(hard)}")
             continue
-        best = post
+        key = (len(soft), max_similarity(post["script"], history)[0])
+        if best is None or key < best_key:
+            best, best_key = post, key
         if not soft:
-            return post
+            return finish(post)
         log(f"[Script] attempt {attempt}: {', '.join(soft)} - regenerating")
     if best:
-        return best
+        return finish(best)
     raise RuntimeError("Gemini did not return a usable script after 3 attempts")
 
 
 # ============================================================
 # 3. STOCK FOOTAGE (Pexels portrait + Pixabay, motion-aware)
 # ============================================================
+# Footage that does not fit this channel (romance, food, sport, pets, postcards of scenery).
+# Pexels gives a title slug and Pixabay a tag list; both are checked as whole words.
+OFF_TONE = re.compile(
+    r"\b(couples?|hug|hugs|hugging|hugged|kiss|kisses|kissing|kissed|romantic|romance|wedding|"
+    r"bride|groom|valentines?|honeymoon|cuddl\w*|embrac\w*|lovers?|love|loving|dating|"
+    r"baby|babies|newborn|toddlers?|kids?|children|"
+    r"food|cooking|chef|recipe|burgers?|pizza|coffee|latte|cocktails?|wine|beer|dessert|cake|"
+    r"yoga|workout|fitness|bikini|swimsuit|lingerie|"
+    r"milky|galaxy|nebula|aurora|starry|fuji|beach|vacation|holiday|christmas|party|dancing|"
+    r"dance|baseball|pitcher|football|soccer|basketball|golf|tennis|surfing|"
+    r"puppy|puppies|kitten|cat|cats|dog|dogs)\b", re.I)
+
+
+def _slug_tags(url):
+    """'https://www.pexels.com/video/a-couple-hugging-3195394/' -> 'a couple hugging'."""
+    slug = (url or "").rstrip("/").rsplit("/", 1)[-1]
+    return re.sub(r"-\d+$", "", slug).replace("-", " ")
+
+
+def filter_off_tone(cands, query="", keep_if_empty=False):
+    """Drop clips whose tags say romance/food/sport/pets/scenery. A word the search itself asked
+    for is allowed. With keep_if_empty a pool that would end up empty is returned unchanged."""
+    if not cands:
+        return cands
+    stems = {w[:4] for w in re.findall(r"[a-z]+", (query or "").lower())}
+    ok = []
+    for c in cands:
+        hits = [h.lower() for h in OFF_TONE.findall(c.get("tags") or "")]
+        if hits and any(h[:4] not in stems for h in hits):
+            continue
+        ok.append(c)
+    if len(ok) < len(cands):
+        log(f"[Stock] '{query}': skipped {len(cands) - len(ok)} off-tone clip(s)")
+    return ok if (ok or not keep_if_empty) else cands
+
+
 def search_pexels(query):
     if not PEXELS_API_KEY:
         return []
@@ -881,7 +1311,8 @@ def search_pexels(query):
             f = min(files, key=lambda x: abs(int(x["height"]) - 1920))
             out.append({"id": f"px{v['id']}", "url": f["link"], "w": int(f["width"]),
                         "h": int(f["height"]), "dur": float(v["duration"]),
-                        "portrait": True, "src": "pexels", "preview": v.get("image")})
+                        "portrait": True, "src": "pexels", "preview": v.get("image"),
+                        "tags": _slug_tags(v.get("url"))})
         return out
     except Exception as e:
         log(f"[Pexels] '{query}' failed: {e}")
@@ -913,7 +1344,8 @@ def search_pixabay(query):
                     w, h = int(v.get("width", 0) or 0), int(v.get("height", 0) or 0)
                     out.append({"id": f"pb{hit['id']}", "url": v["url"], "w": w, "h": h,
                                 "dur": float(hit["duration"]), "portrait": h > w,
-                                "src": "pixabay", "preview": v.get("thumbnail")})
+                                "src": "pixabay", "preview": v.get("thumbnail"),
+                                "tags": str(hit.get("tags") or "")})
                     break
         return out
     except Exception as e:
@@ -921,7 +1353,9 @@ def search_pixabay(query):
         return []
 
 
-def rank_candidates(cands, query=None):
+def rank_candidates(cands, query=None, strict=True):
+    if strict:
+        cands = filter_off_tone(cands, query or "")
     portrait = [c for c in cands if c["portrait"]]
     landscape = [c for c in cands if not c["portrait"]]
     _rng.shuffle(portrait)
@@ -955,30 +1389,104 @@ def motion_profile(path):
     return np.minimum(prof, np.percentile(prof, 90))    # ignore one-off scene-cut spikes
 
 
+LUMA_MIN = 35.0      # clips darker than this are skipped when a brighter alternative exists
+LUMA_GOAL = 100.0    # darker clips are lifted (gamma) towards this average brightness
+GAMMA_MAX = 1.8
+
+
+def clip_luma(path):
+    """Average brightness (0-255) of the visible 9:16 area, one sample per second. None on failure."""
+    try:
+        cmd = [ffmpeg_bin(), "-hide_banner", "-loglevel", "error", "-t", "20", "-i", str(path),
+               "-vf", f"fps=1,{COVER_CROP},scale=36:64,format=gray", "-f", "rawvideo", "-"]
+        out = subprocess.run(cmd, capture_output=True, timeout=60).stdout
+        if len(out) < 36 * 64:
+            return None
+        return float(np.frombuffer(out, np.uint8).mean())
+    except Exception:
+        return None
+
+
+def lift_gamma(luma, goal=LUMA_GOAL):
+    """ffmpeg `eq` gamma that raises a dark clip's average brightness towards `goal`.
+    None when the clip is bright enough (or unmeasurable)."""
+    if luma is None or luma >= goal or luma < 1.0:
+        return None
+    g = float(np.log(luma / 255.0) / np.log(goal / 255.0))
+    return round(min(max(g, 1.0), GAMMA_MAX), 2)
+
+
 def fetch_clips(queries, want):
-    clips, used = [], set()
+    clips, used, cache, spares = [], set(), {}, []
     candidates = list(queries) + _rng.sample(FALLBACK_QUERIES, k=len(FALLBACK_QUERIES))
-    for q in candidates:
-        if len(clips) >= want:
-            break
-        pool = rank_candidates(search_pexels(q) + search_pixabay(q), q)
+
+    def pick(q, pool, tag):
+        """Download up to 3 candidates; the first bright enough wins, otherwise the brightest."""
+        tried = []
         for c in pool[:6]:
             if c["id"] in used:
                 continue
-            dest = WORK_DIR / f"clip_{len(clips)}.mp4"
+            tmp = WORK_DIR / f"cand_{tag}_{len(tried)}.mp4"
             try:
-                download_file(c["url"], dest)
-                w, h, dur = probe(dest)
+                download_file(c["url"], tmp)
+                w, h, dur = probe(tmp)
                 if w <= 0 or dur < 3:
                     raise RuntimeError(f"unusable file ({w}x{h}, {dur:.1f}s)")
             except Exception as e:
                 log(f"[Stock] download failed ({e})")
                 continue
-            used.add(c["id"])
-            clips.append({"path": str(dest), "w": w, "h": h, "dur": dur, "id": c["id"],
-                          "src": c["src"], "profile": motion_profile(dest)})
-            log(f"[Stock] clip {len(clips)}/{want}: '{q}' via {c['src']} ({w}x{h}, {dur:.0f}s)")
+            luma = clip_luma(tmp)
+            tried.append({"c": c, "tmp": tmp, "w": w, "h": h, "dur": dur, "luma": luma, "q": q})
+            if luma is None or luma >= LUMA_MIN:
+                break
+            log(f"[Stock] '{q}': clip too dark ({luma:.0f}/255), trying another")
+            if len(tried) >= 3:
+                break
+        if not tried:
+            return None
+        last = tried[-1]
+        best = last if (last["luma"] is None or last["luma"] >= LUMA_MIN) \
+            else max(tried, key=lambda t: t["luma"])
+        for t in tried:
+            if t is not best:
+                t["tmp"].unlink(missing_ok=True)
+        used.add(best["c"]["id"])
+        return best
+
+    def adopt(b):
+        dest = WORK_DIR / f"clip_{len(clips)}.mp4"
+        shutil.move(str(b["tmp"]), str(dest))
+        clips.append({"path": str(dest), "w": b["w"], "h": b["h"], "dur": b["dur"], "id": b["c"]["id"],
+                      "src": b["c"]["src"], "profile": motion_profile(dest), "luma": b["luma"],
+                      "gamma": lift_gamma(b["luma"])})
+        c = clips[-1]
+        lum = "?" if c["luma"] is None else f"{c['luma']:.0f}"
+        log(f"[Stock] clip {len(clips)}/{want}: '{b['q']}' via {c['src']} "
+            f"({c['w']}x{c['h']}, {c['dur']:.0f}s, brightness {lum}"
+            + (f", lifted x{c['gamma']}" if c["gamma"] else "") + ")")
+
+    for strict in (True, False):
+        if not strict and len(clips) >= min(want, 4):
             break
+        if not strict:
+            log("[Stock] too few on-tone clips, relaxing the filter")
+        for qi, q in enumerate(candidates):
+            if len(clips) >= want:
+                break
+            if q not in cache:
+                cache[q] = search_pexels(q) + search_pixabay(q)
+            b = pick(q, rank_candidates(cache[q], q, strict=strict), f"{int(strict)}_{qi}")
+            if b is None:
+                continue
+            if b["luma"] is not None and b["luma"] < LUMA_MIN:
+                spares.append(b)                  # only dark footage for this query: keep as a last resort
+            else:
+                adopt(b)
+    for b in sorted(spares, key=lambda t: -t["luma"]):
+        if len(clips) < max(want, 3):             # dark clips only to avoid too few / repeated clips
+            adopt(b)
+        else:
+            b["tmp"].unlink(missing_ok=True)
     if not clips:
         raise RuntimeError("Could not download any usable stock clip")
     if len(clips) < 3:
@@ -1525,33 +2033,46 @@ def render_hook(text, font_path, theme):
 
 
 def render_cta(lines, font_path, theme):
+    """Follow prompt: large (readable on a phone), long lines wrap instead of shrinking."""
     lines = [l.upper() for l in lines if l]
-    pad_x, pad_y, gap = 36, 14, 4
-    size = 42
+    pad_x, pad_y, gap = 40, 18, 6
+    max_w = W * 0.90 - 2 * pad_x
+    size = 66
     while True:
         font = load_font(font_path, size)
-        widths = [font.getlength(l) for l in lines]
-        if max(widths) + 2 * pad_x <= W * 0.9 or size <= 24:
+        rows = []                                          # (text, belongs to the last input line)
+        for li, l in enumerate(lines):
+            rows += [(t, li == len(lines) - 1) for t in _wrap(l, font, max_w)]
+        widths = [font.getlength(t) for t, _ in rows]
+        if (len(rows) <= 4 and max(widths) <= max_w) or size <= 36:
             break
-        size -= 2
+        size -= 4
     asc, desc = font.getmetrics()
     line_h = asc + desc
     box_w = int(max(widths) + 2 * pad_x)
-    box_h = line_h * len(lines) + gap * (len(lines) - 1) + 2 * pad_y
+    box_h = line_h * len(rows) + gap * (len(rows) - 1) + 2 * pad_y
     img = Image.new("RGBA", (W, box_h + 4), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     x0 = (W - box_w) // 2
     d.rounded_rectangle([x0, 0, x0 + box_w, box_h], radius=min(44, box_h // 2),
-                        fill=(0, 0, 0, 185), outline=theme["hook_bg"], width=4)
+                        fill=(0, 0, 0, 200), outline=theme["hook_bg"], width=5)
     r, g, b = theme["hook_bg"]
     bright = 0.299 * r + 0.587 * g + 0.114 * b > 110        # dark accents (red) are hard to read on black
     y = pad_y
-    for i, (ln, lw) in enumerate(zip(lines, widths)):
-        accent = bright and len(lines) > 1 and i == len(lines) - 1
+    for (ln, is_last), lw in zip(rows, widths):
+        accent = bright and len(lines) > 1 and is_last
         d.text(((W - lw) / 2, y), ln, font=font,
                fill=theme["hook_bg"] if accent else (255, 255, 255))
         y += line_h + gap
     return img
+
+
+def cta_window(total):
+    """(t0, t1): the follow prompt is on screen at the END, when people decide whether to follow."""
+    dur = 5.0 if total > 40 else 3.4
+    t1 = total - 0.10
+    t0 = max(HOOK_SECONDS + 1.0, t1 - dur)
+    return t0, max(t1, t0 + 0.5)
 
 
 def render_badge(n, count, font_path, theme):
@@ -1568,27 +2089,28 @@ def render_badge(n, count, font_path, theme):
     return img
 
 
-def build_shade():
-    """Darkening + vignette + cool tint as one multiply layer."""
+def build_shade(grade="cool"):
+    """Darkening + vignette + colour grade as one multiply layer."""
+    tint = GRADES.get(grade, GRADES["cool"])
     y = np.linspace(-1, 1, H)[:, None]
     x = np.linspace(-1, 1, W)[None, :]
     r = np.sqrt(x ** 2 + (y ** 2) * 0.6)
-    vign = 1.0 - 0.45 * np.clip(r - 0.35, 0, 1) ** 1.4
-    base = np.clip(0.70 * vign, 0.22, 1.0)
-    rgb = np.dstack([base * 0.94, base * 0.98, base * 1.0])
+    vign = 1.0 - 0.30 * np.clip(r - 0.35, 0, 1) ** 1.4
+    base = np.clip(0.84 * vign, 0.30, 1.0)
+    rgb = np.dstack([base * tint[0], base * tint[1], base * tint[2]])
     return Image.fromarray((np.clip(rgb, 0, 1) * 255).astype(np.uint8))
 
 
 # ============================================================
 # 7. EDIT PLAN (cuts + which part of which clip)
 # ============================================================
-def plan_spans(total, timings, rng, force=()):
+def plan_spans(total, timings, rng, force=(), pace=1.0):
     """Fast cuts early (1.6-2.2 s), slower later (2.3-3.1 s), snapped to word starts.
     `force` = times that must be a cut (the start of each numbered item)."""
     word_starts = [w["start"] for w in timings]
     starts, t, i = [0.0], 0.0, 0
     while True:
-        seg = rng.uniform(1.6, 2.2) if i < 2 else rng.uniform(2.3, 3.1)
+        seg = (rng.uniform(1.6, 2.2) if i < 2 else rng.uniform(2.3, 3.1)) * pace
         nxt = t + seg
         if total - nxt < 1.4:
             break
@@ -1608,6 +2130,25 @@ def plan_spans(total, timings, rng, force=()):
         starts = cleaned
     ends = starts[1:] + [total]
     return list(zip(starts, ends))
+
+
+def interrupt_times(timings, total, markers=()):
+    """Moments for a hard pattern interrupt (zoom punch + bright flash), at the start of a sentence
+    near 38% and 70% of the video, never next to an item start. The viewer's brain re-orients each
+    time, which is what keeps people past the swipe point. None for very short videos."""
+    if total < 12 or not timings:
+        return []
+    starts = [timings[i]["start"] for i in range(1, len(timings))
+              if re.search(r"[.!?][\"')]*$", timings[i - 1]["word"].strip())]
+    avoid = [t for t, _ in markers]
+    out = []
+    for frac in (0.38, 0.70):
+        goal = total * frac
+        pool = [t for t in starts if abs(t - goal) <= 3.0 and HOOK_SECONDS + 2.0 <= t <= total - 3.0
+                and all(abs(t - a) >= 2.0 for a in avoid) and all(abs(t - o) >= 4.0 for o in out)]
+        if pool:
+            out.append(min(pool, key=lambda t: abs(t - goal)))
+    return out
 
 
 def item_markers(timings):
@@ -1661,36 +2202,45 @@ def best_window(clip, seg_len, taken):
     return best_s, best_score
 
 
-def assign_segments(spans, clips, rng):
+def assign_segments(spans, clips, rng, zoom=1.20, punch_times=()):
+    """Every clip is used before any clip is used twice; the opening shot is the most dynamic
+    (and not-dark) moment among all clips."""
     n = len(clips)
     taken = {i: [] for i in range(n)}
     order = list(range(n))
     rng.shuffle(order)
-    rr, prev, segs = 0, None, []
+    uses = [0] * n
+    prev, segs = None, []
     for i, (s, e) in enumerate(spans):
         seg_len = e - s
-        if i == 0:      # the opening shot = most dynamic moment among ALL clips
+        if i == 0:
             cands = []
             for k, c in enumerate(clips):
                 off_k, score_k = best_window(c, seg_len, taken[k])
-                cands.append((score_k, k, off_k))
+                luma = c.get("luma")
+                bright = 1.0 if luma is None else 0.55 + 0.45 * min(luma / 100.0, 1.2)
+                cands.append((score_k * bright, k, off_k))
             score, ci, off = max(cands)
         else:
-            ci = order[rr % n]
-            rr += 1
-            if n > 1 and ci == prev:
-                ci = order[rr % n]
-                rr += 1
+            pool = [k for k in order if k != prev] or order
+            least = min(uses[k] for k in pool)
+            ci = next(k for k in pool if uses[k] == least)
+            order.remove(ci)
+            order.append(ci)
             off, score = best_window(clips[ci], seg_len, taken[ci])
+        uses[ci] += 1
         taken[ci].append((off, off + seg_len))
         prev = ci
         zoom_in = i % 2 == 0
+        punch = any(abs(s - t) <= 0.35 for t in punch_times)
         segs.append({
             "start": s, "end": e, "clip": ci, "offset": off, "score": score,
             "loop": off + seg_len + 0.15 > clips[ci]["dur"],
-            "z0": 1.0 if zoom_in else 1.20, "z1": 1.20 if zoom_in else 1.03,
-            "pan": rng.uniform(-0.04, 0.04),
+            "z0": 1.0 if zoom_in else zoom, "z1": zoom if zoom_in else 1.03,
+            "pan": rng.uniform(-0.04, 0.04), "punch": punch,
         })
+        if punch:                                         # pattern interrupt: slam in, settle out
+            segs[-1].update({"z0": max(zoom, 1.20) + 0.18, "z1": 1.0})
     return segs
 
 
@@ -1712,7 +2262,9 @@ def segment_frames(clip, seg, n_frames):
         cmd += ["-stream_loop", "-1"]
     cmd += ["-ss", f"{0.0 if seg['loop'] and seg['offset'] <= 0 else seg['offset']:.3f}",
             "-i", clip["path"],
-            "-vf", f"{COVER_CROP},scale={W}:{H}:flags=lanczos,fps={FPS},format=rgb24",
+            "-vf", f"{COVER_CROP},scale={W}:{H}:flags=lanczos"
+                   + (f",eq=gamma={clip['gamma']}" if clip.get("gamma") else "")
+                   + f",fps={FPS},format=rgb24",
             "-frames:v", str(n_frames), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                             bufsize=fsz * 2)
@@ -1734,28 +2286,25 @@ def segment_frames(clip, seg, n_frames):
 
 
 def build_composer(timings, post, theme, font_path, total, markers=()):
-    shade = build_shade()
+    style = {**DEFAULT_STYLE, **(post.get("style") or {})}
+    shade = build_shade(style["grade"])
     hook_img = render_hook(post["on_screen_hook"], font_path, theme)
-    hook_y = int(H * 0.12)
+    hook_y = int(H * style["hook"])
     cap_track = []
     for group in group_words(timings):
         for ai, w in enumerate(group):
             cap_track.append((w["start"], render_caption(group, ai, font_path, theme)))
     cap_starts = [c[0] for c in cap_track]
-    cap_cy = int(H * 0.52)
+    cap_cy = int(H * CAP_POS.get(style["cap"], 0.52))
     cta_img = render_cta(post["cta_lines"], font_path, theme)
-    cta_y = int(H * 0.64)                                 # above YouTube's bottom UI zone
-    cta_t0 = max(HOOK_SECONDS + 1.0, total * 0.60)
-    cta_t1 = min(total - 0.3, cta_t0 + 3.0)
-    if total > 40:                                        # long list: ask at the very end, after the payoff
-        cta_t0 = total - 7.5
-        cta_t1 = min(total - 0.3, cta_t0 + 5.0)
+    cta_y = min(max(int(H * 0.60), cap_cy + 130), int(H * 0.775) - cta_img.height - 24)   # below the captions, above YouTube's bottom UI
+    cta_t0, cta_t1 = cta_window(total)
     count = max((n for _, n in markers), default=0)
     badges = {n: render_badge(n, count, font_path, theme) for n in {n for _, n in markers}}
     marker_t = [t for t, _ in markers]
     badge_y = int(H * 0.205)
     bar_x0, bar_x1, bar_y = 96, W - 96, int(H * 0.775)    # progress bar, above YouTube's bottom UI
-    show_bar = total > 35
+    show_bar = total > 35 or bool(style.get("bar"))      # a bar that fills = 'almost done', keeps people
     white = Image.new("RGB", (W, H), (255, 255, 255))
     pop_cache = {}
 
@@ -1778,7 +2327,9 @@ def build_composer(timings, post, theme, font_path, total, markers=()):
             img = img.resize((W, H), Image.Resampling.BILINEAR,
                              box=zoom_box(z, 0.5 + seg["pan"] * (p - 0.5) * 2))
         img = ImageChops.multiply(img, shade)
-        if seg_idx > 0 and lt < 0.13:                     # quick flash on every cut
+        if seg.get("punch") and lt < 0.22:                # pattern interrupt: hard flash
+            img = Image.blend(img, white, 0.42 * (1 - lt / 0.22))
+        elif seg_idx > 0 and lt < 0.13:                   # quick flash on every cut
             img = Image.blend(img, white, 0.20 * (1 - lt / 0.13))
 
         if t < HOOK_SECONDS:                              # on screen from frame 0
@@ -1799,7 +2350,7 @@ def build_composer(timings, post, theme, font_path, total, markers=()):
                 b = badges[n]
                 if t - marker_t[mi] < 0.12:
                     b = popped(b, ("badge", n), 0.85)
-                img.paste(b, (56, badge_y), b)
+                img.paste(b, (56 if style["badge"] != "right" else W - 56 - b.width, badge_y), b)
         if show_bar:
             d = ImageDraw.Draw(img)
             d.rounded_rectangle([bar_x0, bar_y, bar_x1, bar_y + 10], radius=5, fill=(60, 60, 60))
@@ -1881,13 +2432,17 @@ def create_video(post, output_path="final_output.mp4"):
     log(f"[Video] duration={total:.1f}s, trimmed {lead:.2f}s lead-in, {len(timings)} caption words")
 
     markers = item_markers(timings)
-    spans = plan_spans(total, timings, _rng, force=[t for t, _ in markers])
-    clips = fetch_clips(post["visual_queries"], want=min(10 if total > 40 else 6, len(spans)))
+    style = {**DEFAULT_STYLE, **(post.get("style") or {})}
+    punches = interrupt_times(timings, total, markers)
+    spans = plan_spans(total, timings, _rng, force=[t for t, _ in markers] + punches, pace=style["pace"])
+    clips = fetch_clips(post["visual_queries"], want=min(10 if total > 40 else 8, len(spans)))
     if markers:
         log(f"[Video] numbered list: {len(markers)} items at "
             + ", ".join(f"{t:.0f}s" for t, _ in markers))
-    segments = assign_segments(spans, clips, _rng)
-    log(f"[Video] {len(segments)} cuts over {len(clips)} clips; opening shot motion score "
+    segments = assign_segments(spans, clips, _rng, zoom=style["zoom"], punch_times=punches)
+    log(f"[Video] pattern interrupts at " + (", ".join(f"{t:.1f}s" for t in punches) or "none"))
+    log(f"[Video] {len(segments)} cuts over {len(clips)} clips "
+        f"({len(segments) - len({g['clip'] for g in segments})} repeated); opening shot motion score "
         f"{segments[0]['score']:.1f}")
 
     music_path = build_soundtrack(total, [s[0] for s in spans[1:]], WORK_DIR / "soundtrack.wav")
@@ -1900,7 +2455,7 @@ def create_video(post, output_path="final_output.mp4"):
     render_video(segments, clips, compose, total, mix_path, output_path)
     log(f"[Video] rendered in {time.time() - t0:.0f}s")
     return output_path, {"voice": voice_name, "theme": theme["name"], "duration": round(total, 1),
-                         "clips": [c["id"] for c in clips]}
+                         "clips": [c["id"] for c in clips], "style": style}
 
 
 # ============================================================
@@ -1945,9 +2500,44 @@ def monetization_block(cfg):
 
 
 
+# Hashtags YouTube shows above the title are chosen by YouTube (it says "up to three ... most engaging");
+# what we control is relevance: the video's own topic first, the niche core second, never more than 5.
+TOPIC_TAGS = [
+    ("love bomb", "lovebombing"), ("silent treatment", "silenttreatment"), ("gaslight", "gaslighting"),
+    ("gray rock", "grayrock"), ("grey rock", "grayrock"), ("trauma bond", "traumabond"),
+    ("hoover", "hoovering"), ("triangulat", "triangulation"), ("darvo", "darvo"),
+    ("people pleas", "peoplepleasing"), ("boundar", "boundaries"), ("narcissistic abuse", "narcissisticabuse"),
+    ("manipulat", "manipulation"), ("red flag", "redflags"), ("toxic", "toxicrelationship"),
+    ("stoic", "stoicism"), ("self respect", "selfrespect"), ("discard", "discarded"),
+]
+_TAG_SKIP = {"how", "the", "and", "when", "why", "what", "does", "your", "they", "them", "their", "that",
+             "this", "from", "with", "stop", "signs", "sign", "ways", "things", "someone", "people",
+             "about", "after", "before", "into", "will", "calmly", "family", "narcissist", "narcissists",
+             "narcissistic", "dont", "make", "said", "says", "say"}
+
+
+def topic_hashtag(post):
+    src = f"{post.get('target_search') or ''} {post.get('title') or ''}".lower()
+    for needle, tag in TOPIC_TAGS:
+        if needle in src:
+            return tag
+    # No known topic: return nothing rather than a random word (#twists) in the slot above the title;
+    # the model's own hashtags take that place.
+    return ""
+
+
+def seo_hashtags(post):
+    tags = []
+    for t in [topic_hashtag(post)] + list(post.get("hashtags") or []) + ["narcissist"]:
+        t = re.sub(r"[^a-z0-9]", "", str(t).lower())
+        if t and t not in tags and t != "shorts":
+            tags.append(t)
+    return tags[:4]
+
+
 def build_description(post):
     """No URLs: they are not clickable in Shorts descriptions (the 'Related video' setting is)."""
-    ordered = list(post["hashtags"])[:4]
+    ordered = seo_hashtags(post)
     if "shorts" not in ordered:
         ordered.append("shorts")
     hashtags = " ".join("#" + h for h in ordered)
@@ -1958,8 +2548,14 @@ def build_description(post):
 
 
 def build_tags(post):
+    """Hidden tags matter little (YouTube says so); still: the exact search phrase first, then real
+    searches that share its words, then the topic hashtags and the niche base tags."""
     tags, size = [], 0
-    for t in list(post["hashtags"]) + BASE_TAGS:
+    core_words = {w for w in re.findall(r"[a-z]+", f"{post.get('target_search') or ''} {post.get('title') or ''}".lower())
+                  if len(w) > 3 and w not in _TAG_SKIP}
+    related = [q for q in (post.get("searches") or []) if len(core_words & set(re.findall(r"[a-z]+", q))) >= 1][:3]
+    lead = ([post["target_search"]] if post.get("target_search") else []) + related
+    for t in lead + seo_hashtags(post) + BASE_TAGS:
         if t not in tags and size + len(t) + 1 <= 450:
             tags.append(t)
             size += len(t) + 1
@@ -2052,8 +2648,15 @@ def upload_to_youtube(youtube, video_file_path, title, description, tags):
 # ============================================================
 # MAIN
 # ============================================================
-def summary_note(post, video_id):
-    """GitHub 'run summary': the Shorts worth attaching a Related video to (manual, Studio only)."""
+def pinned_comment(post):
+    q = "Which part hit home for you? Tell me below."
+    if post.get("next_teaser"):
+        return f"Next: {post['next_teaser']}. Follow so you do not miss it. {q}"
+    return q
+
+
+def summary_note(post, video_id, ideas_left=None):
+    """GitHub 'run summary': what to do by hand in Studio (Related video, pinned comment)."""
     path = os.environ.get("GITHUB_STEP_SUMMARY")
     if not path:
         return
@@ -2065,6 +2668,16 @@ def summary_note(post, video_id):
             if post.get("format") == "numbered_list":
                 f.write("- Optional: set **Related video** to your long-form video here "
                         "(Studio > Content > this Short > Related video).\n")
+            f.write(f"- Pinned comment to paste: {pinned_comment(post)}\n")
+            if post.get("target_search"):
+                f.write(f"- Target search: `{post['target_search']}` | hashtags: "
+                        + " ".join("#" + t for t in seo_hashtags(post)) + "\n")
+            if post.get("lens"):
+                where = ("your own idea from my_ideas.txt" if post.get("idea")
+                         else f"setting `{post.get('setting')}`")
+                f.write(f"- Concept: {where} | angle `{post['lens']}` | voice `{post.get('stance')}`\n")
+            if ideas_left:
+                f.write(f"- Ideas left in my_ideas.txt (optional): {ideas_left}\n")
     except OSError:
         pass
 
@@ -2085,12 +2698,15 @@ def main():
         raise RuntimeError("YOUTUBE_CREDENTIALS secret is missing")
     if youtube:
         refresh_stats(youtube, history)
+    STUDIO_EXTRA[:] = apply_studio(history)                # optional studio_export.csv (subscribers per video)
 
     log("=== 1) Generating script ===")
     post = generate_post(history)
     log(f"Format : {post['format']} / ending: {post['ending']}")
     log(f"Title  : {post['title']}")
     log(f"Banner : {post['on_screen_hook']}")
+    log(f"SEO    : target search '{post.get('target_search') or '(none)'}' | hashtags "
+        + " ".join("#" + t for t in seo_hashtags(post)))
     log(f"Script : {post['script']}")
     log(f"Next   : {post['next_teaser'] or '(none)'}")
 
@@ -2113,9 +2729,10 @@ def main():
         "hook": post["hook"],
         "script": post["script"],
         "next_teaser": post["next_teaser"],
+        **{k: post[k] for k in ("idea", "setting", "lens", "stance", "title_shape", "searches", "target_search") if post.get(k)},
         **meta,
     })
-    summary_note(post, video_id)
+    summary_note(post, video_id, ideas_left=len(unused_ideas(history)))
     log("=== DONE ===")
 
 

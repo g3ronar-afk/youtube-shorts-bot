@@ -1,0 +1,60 @@
+name: Auto Comment Replies
+
+# Answers new comments on your videos (Shorts + long-form) in your channel's voice, a few at a time.
+# Needs a token with the youtube.force-ssl scope: run get_token.py once and replace the
+# YOUTUBE_CREDENTIALS secret. Without it the run stops with a clear message (nothing breaks).
+# First try it with dry_run = true (default when started by hand): it only PRINTS the replies.
+on:
+  schedule:
+    - cron: "20 */4 * * *"          # every 4 hours
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only show the replies in the log / run summary - post nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write                   # lets the job commit comments_state.json back to the repo
+
+concurrency:
+  group: auto-comments
+  cancel-in-progress: false
+
+jobs:
+  reply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install Python deps
+        run: pip install -r requirements.txt
+
+      - name: Answer comments
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YOUTUBE_CREDENTIALS: ${{ secrets.YOUTUBE_CREDENTIALS }}
+          COMMENT_MAX_PER_RUN: ${{ vars.COMMENT_MAX_PER_RUN || '6' }}      # optional repo Variables
+          COMMENT_MAX_PER_DAY: ${{ vars.COMMENT_MAX_PER_DAY || '30' }}
+        run: python comments.py
+
+      - name: Save reply state
+        if: ${{ env.DRY_RUN != 'true' }}
+        continue-on-error: true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add comments_state.json
+          git diff --staged --quiet || git commit -m "chore: update comment reply state [skip ci]"
+          git push || (git pull --rebase && git push)

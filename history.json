@@ -522,7 +522,7 @@
       "pb283431",
       "pb83875"
     ],
-    "views": 380,
+    "views": 381,
     "likes": 3,
     "comments": 0
   },
@@ -546,7 +546,7 @@
       "pb73847",
       "pb47221"
     ],
-    "views": 106,
+    "views": 107,
     "likes": 1,
     "comments": 0
   },
@@ -646,7 +646,7 @@
       "pb56959",
       "pb258792"
     ],
-    "views": 582,
+    "views": 588,
     "likes": 8,
     "comments": 0
   },
@@ -670,8 +670,8 @@
       "pb4954",
       "pb172759"
     ],
-    "views": 205,
-    "likes": 2,
+    "views": 255,
+    "likes": 3,
     "comments": 0
   },
   {
@@ -718,7 +718,7 @@
       "badge": "right",
       "bar": false
     },
-    "views": 93,
+    "views": 111,
     "likes": 1,
     "comments": 0
   },
@@ -767,6 +767,52 @@
       "hook": 0.11,
       "badge": "left",
       "bar": false
+    },
+    "views": 16,
+    "likes": 0,
+    "comments": 0
+  },
+  {
+    "date": "2026-12-11T15:38:17+00:00",
+    "video_id": "Gb9b-amv_vc",
+    "format": "scenario",
+    "ending": "mic_drop",
+    "title": "Stop Defending Yourself When They Guilt Trip You",
+    "hook": "They said you're ruining the kids' weekend.",
+    "script": "They said you're ruining the kids' weekend. Say this. Say this. When someone guilt trips you at drop-off, you usually over-explain. Instead, say three words: \"I hear you.\" Now watch what happens next. Guilt trips only work when you defend yourself. Refuse the script, keep your peace.",
+    "next_teaser": "The secret phrase that shuts down projection",
+    "setting": "coparent",
+    "lens": "mistake",
+    "stance": "coach",
+    "title_shape": "challenge",
+    "searches": [
+      "narcissist says i miss you",
+      "stop people pleasing hypnosis",
+      "dealing with guilt trips from parents",
+      "narcissist says they hate you",
+      "when a narcissist says they are done",
+      "when someone guilt trips you"
+    ],
+    "target_search": "when someone guilt trips you",
+    "voice": "en-US-AndrewNeural",
+    "theme": "red",
+    "duration": 16.4,
+    "clips": [
+      "pb79393",
+      "pb159101",
+      "pb212540",
+      "pb149590",
+      "pb190332",
+      "pb307864"
+    ],
+    "style": {
+      "grade": "neutral",
+      "cap": "high",
+      "zoom": 1.12,
+      "pace": 1.0,
+      "hook": 0.11,
+      "badge": "right",
+      "bar": true
     }
   }
 ]

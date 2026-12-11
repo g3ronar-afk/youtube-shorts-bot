@@ -499,7 +499,7 @@
     ],
     "views": 803,
     "likes": 11,
-    "comments": 1
+    "comments": 2
   },
   {
     "date": "2026-12-06T23:19:04+00:00",
@@ -622,8 +622,8 @@
       "pb216500",
       "pb56959"
     ],
-    "views": 665,
-    "likes": 9,
+    "views": 798,
+    "likes": 10,
     "comments": 0
   },
   {
@@ -646,8 +646,8 @@
       "pb56959",
       "pb258792"
     ],
-    "views": 386,
-    "likes": 7,
+    "views": 582,
+    "likes": 8,
     "comments": 0
   },
   {
@@ -670,8 +670,8 @@
       "pb4954",
       "pb172759"
     ],
-    "views": 84,
-    "likes": 1,
+    "views": 205,
+    "likes": 2,
     "comments": 0
   },
   {
@@ -716,6 +716,56 @@
       "pace": 1.2,
       "hook": 0.15,
       "badge": "right",
+      "bar": false
+    },
+    "views": 93,
+    "likes": 1,
+    "comments": 0
+  },
+  {
+    "date": "2026-12-11T08:29:56+00:00",
+    "video_id": "0OyMZXB-dWY",
+    "format": "numbered_list",
+    "ending": "comment",
+    "title": "The 5 Signs Of Emotional Manipulation At Dinners",
+    "hook": "Family projection only works until you speak these five words.",
+    "script": "Family projection only works until you speak these five words. Spotting these signs of emotional manipulation protects your peace, but the last one breaks it. Number one. The Dinner Shift. Your mother-in-law calls you lazy at dinner while ignoring her own mess. She projects to dodge her shame. Number two. The Hostile Joke. A brother-in-law insults your career, then calls you sensitive. Manipulators mock what they envy to make you doubt yourself. Number three. The Rewritten Past. They claim you ruined the holidays. Stoics knew people react to their own perceptions, never your actual actions. Number four. The Fake Concern. Your partner's aunt whispers that you seem unstable, planting self-doubt. It quietly triggers your defensive instincts. And the last one stops their game cold. Number five. The Instant Mirror. When they accuse you of being bitter, say: That sounds like your opinion. You return the burden. It ends projection instantly. Which sign hit home? Comment one through five.",
+    "next_teaser": "The three words that stop guilt trips",
+    "setting": "inlaws",
+    "lens": "stoic",
+    "stance": "friend",
+    "title_shape": "the_number",
+    "searches": [
+      "signs of manipulation from a woman",
+      "when narcissist says sorry",
+      "10 signs of manipulation",
+      "signs of manipulation",
+      "signs of emotional manipulation",
+      "6 signs of emotional manipulation"
+    ],
+    "target_search": "signs of emotional manipulation",
+    "voice": "en-US-GuyNeural",
+    "theme": "red",
+    "duration": 71.8,
+    "clips": [
+      "pb86867",
+      "pb345244",
+      "pb167329",
+      "pb272633",
+      "pb137357",
+      "pb359535",
+      "pb1110",
+      "pb327359",
+      "pb1049",
+      "pb43459"
+    ],
+    "style": {
+      "grade": "neutral",
+      "cap": "high",
+      "zoom": 1.12,
+      "pace": 1.2,
+      "hook": 0.11,
+      "badge": "left",
       "bar": false
     }
   }

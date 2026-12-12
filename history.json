@@ -546,7 +546,7 @@
       "pb73847",
       "pb47221"
     ],
-    "views": 107,
+    "views": 109,
     "likes": 1,
     "comments": 0
   },
@@ -622,7 +622,7 @@
       "pb216500",
       "pb56959"
     ],
-    "views": 800,
+    "views": 801,
     "likes": 10,
     "comments": 0
   },
@@ -670,7 +670,7 @@
       "pb4954",
       "pb172759"
     ],
-    "views": 300,
+    "views": 301,
     "likes": 5,
     "comments": 0
   },
@@ -718,7 +718,7 @@
       "badge": "right",
       "bar": false
     },
-    "views": 140,
+    "views": 150,
     "likes": 1,
     "comments": 0
   },
@@ -768,7 +768,7 @@
       "badge": "left",
       "bar": false
     },
-    "views": 44,
+    "views": 51,
     "likes": 1,
     "comments": 0
   },
@@ -814,7 +814,7 @@
       "badge": "right",
       "bar": true
     },
-    "views": 161,
+    "views": 205,
     "likes": 1,
     "comments": 0
   },
@@ -861,6 +861,54 @@
       "hook": 0.11,
       "badge": "left",
       "bar": false
+    },
+    "views": 202,
+    "likes": 1,
+    "comments": 0
+  },
+  {
+    "date": "2026-12-12T15:00:05+00:00",
+    "video_id": "0cpevdB8Uec",
+    "format": "red_flags",
+    "ending": "mic_drop",
+    "title": "How to Stop Guilt Trips in Text Messages",
+    "hook": "She just texted 'Must be nice having free time.' Pause.",
+    "script": "She just texted 'Must be nice having free time.' Pause. This hits common narcissist mother examples perfectly. Sign one: mocking your personal peace. Sign two: framing your freedom as cruel. Now watch what happens next. Sign three: demanding an immediate defense. Guilt trips fail without your justification. Send back simple agreement. Your calm neutral answer ends her power.",
+    "next_teaser": "The covert phrase that shuts down projection",
+    "setting": "texts",
+    "lens": "scene",
+    "stance": "friend",
+    "title_shape": "how",
+    "searches": [
+      "narcissist mother examples",
+      "narcissist mother no contact",
+      "gaslighting at work how do you manage it",
+      "narcissistic mother in law",
+      "narcissist mother and son",
+      "how to stop guilt tripping others"
+    ],
+    "target_search": "narcissist mother examples",
+    "voice": "en-US-AndrewNeural",
+    "theme": "cyan",
+    "duration": 22.6,
+    "clips": [
+      "pb204527",
+      "pb3172",
+      "pb40797",
+      "pb232538",
+      "pb327359",
+      "pb218954",
+      "pb28412",
+      "pb202770"
+    ],
+    "style": {
+      "grade": "neutral",
+      "cap": "low",
+      "zoom": 1.2,
+      "pace": 0.85,
+      "hook": 0.11,
+      "badge": "right",
+      "bar": true
     }
   }
 ]

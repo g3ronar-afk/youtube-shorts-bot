@@ -497,7 +497,7 @@
       "pb81162",
       "pb160975"
     ],
-    "views": 803,
+    "views": 805,
     "likes": 11,
     "comments": 2
   },
@@ -622,7 +622,7 @@
       "pb216500",
       "pb56959"
     ],
-    "views": 798,
+    "views": 800,
     "likes": 10,
     "comments": 0
   },
@@ -646,7 +646,7 @@
       "pb56959",
       "pb258792"
     ],
-    "views": 588,
+    "views": 589,
     "likes": 8,
     "comments": 0
   },
@@ -670,8 +670,8 @@
       "pb4954",
       "pb172759"
     ],
-    "views": 255,
-    "likes": 3,
+    "views": 300,
+    "likes": 5,
     "comments": 0
   },
   {
@@ -718,7 +718,7 @@
       "badge": "right",
       "bar": false
     },
-    "views": 111,
+    "views": 140,
     "likes": 1,
     "comments": 0
   },
@@ -768,8 +768,8 @@
       "badge": "left",
       "bar": false
     },
-    "views": 16,
-    "likes": 0,
+    "views": 44,
+    "likes": 1,
     "comments": 0
   },
   {
@@ -813,6 +813,54 @@
       "hook": 0.11,
       "badge": "right",
       "bar": true
+    },
+    "views": 161,
+    "likes": 1,
+    "comments": 0
+  },
+  {
+    "date": "2026-12-12T08:40:56+00:00",
+    "video_id": "xQ58t-ojN0E",
+    "format": "stoic_rule",
+    "ending": "loop",
+    "title": "Say This When They Call You Selfish",
+    "hook": "When your roommate calls you selfish, say these four words.",
+    "script": "When your roommate calls you selfish, say these four words. This sets firm boundaries with a narcissist. That sounds like you. Now watch what happens next. Stoics taught that accusations reveal the accuser, not you. Refusing to defend yourself returns their emotional projection instantly. They want you caught in their trap.",
+    "next_teaser": "The secret to stopping subtle guilt trips",
+    "setting": "housing",
+    "lens": "selftest",
+    "stance": "witness",
+    "title_shape": "say",
+    "searches": [
+      "boundaries with narcissist",
+      "boundaries with parents",
+      "boundaries with family",
+      "signs of manipulation in a relationship",
+      "boundaries with in laws",
+      "boundaries with family members"
+    ],
+    "target_search": "boundaries with narcissist",
+    "voice": "en-US-ChristopherNeural",
+    "theme": "gold",
+    "duration": 21.6,
+    "clips": [
+      "pb159101",
+      "pb174971",
+      "pb202987",
+      "pb181376",
+      "pb233390",
+      "pb1360",
+      "pb202770",
+      "pb364579"
+    ],
+    "style": {
+      "grade": "cool",
+      "cap": "high",
+      "zoom": 1.2,
+      "pace": 0.85,
+      "hook": 0.11,
+      "badge": "left",
+      "bar": false
     }
   }
 ]

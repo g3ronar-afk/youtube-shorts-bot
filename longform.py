@@ -1,16 +1,17 @@
 """
-Long-form pipeline: one 3-4 minute 1080p video per run (LONG_TARGET_MIN, default 3.5).
+Long-form pipeline: one 5-6 minute 1080p video per run (LONG_TARGET_MIN, default 5.5).
 
 WHY: YouTube's Partner Program counts public LONG-FORM watch hours; Shorts watch time does not
 count towards them. This script turns the topics that already win on your Shorts into
 searchable, chaptered explainers that can accumulate those hours. The video is kept SHORT on
-purpose: a small channel gets a much higher percentage watched on 3-4 minutes than on 6-8, and
-YouTube recommends videos that people finish. When the title is a numbered list ("5 Signs ..."),
+purpose: Studio's own advice for this channel is 5-8 minute deep dives linked to the best Shorts;
+the video stays near the short end so a high percentage still finishes it. When the title is a numbered list ("5 Signs ..."),
 the video has exactly that many chapters, one per item.
 
 Run from the repo root (next to main.py):  python longform.py
 
-  TOPIC      picked from your best Shorts + live YouTube search suggestions; a title
+  TOPIC      mined from the channel's OWN data: a finished Short series nobody has expanded yet, else the
+             best-performing Short (series.json / history.json), plus live YouTube search suggestions; a title
              tournament (6 candidates, critic picks one) like the hook tournament in main.py.
   SCRIPT     outline -> one Gemini call per chapter (so chapters do not blur together). Structure
              rotates (mechanism+scripts / myth-busting / case file / Stoic lens / warning signs).
@@ -21,18 +22,18 @@ Run from the repo root (next to main.py):  python longform.py
              avoided, slow push-ins, phrase subtitles, chapter cards, dip-to-black between chapters.
   PACKAGE    thumbnail (1280x720), chapter timestamps in the description, free-guide and
              affiliate block from monetization.json, safety note.
-  UPLOAD     PRIVATE by default (LONGFORM_PRIVACY): review it in Studio, add your own take if you
-             like, then publish. Automated, unreviewed long-form is exactly what YouTube's
-             "inauthentic content" rules target; a 30-second human check is the cheap insurance.
+  UPLOAD     PUBLIC by default (a private video gets no views and no watch hours, and cannot be linked).
+             Set the repo Variable LONGFORM_PRIVACY to private or unlisted if you want to review first.
+             The description links the Shorts it expands, and the video joins that series' playlist.
 
 Environment (all optional except the first three, which main.py already uses)
   GEMINI_API_KEY, PIXABAY_API_KEY, YOUTUBE_CREDENTIALS
   PEXELS_API_KEY      better landscape footage
   DRY_RUN=true        render only, no upload
-  LONGFORM_PRIVACY    private (default) | unlisted | public
+  LONGFORM_PRIVACY    public (default) | unlisted | private
   TOPIC               force a topic (otherwise chosen automatically)
   MY_TAKE             1-3 sentences of YOUR opinion/story; woven into the script as the point of view
-  LONG_TARGET_MIN     target length in minutes (default 3.5, allowed 2.5-8)
+  LONG_TARGET_MIN     target length in minutes (default 5.5, allowed 2.5-8)
   MUSIC_DIR / MUSIC_RMS / CLIP_RERANK   see main.py (real music under the voice; footage matching)
   TTS_ENGINE         auto (default) | kokoro | edge
   KOKORO_VOICE        default am_michael
@@ -48,6 +49,7 @@ import bisect
 import random
 import shutil
 import asyncio
+import statistics
 import datetime
 import subprocess
 from pathlib import Path
@@ -65,7 +67,7 @@ LW, LH, LFPS = 1920, 1080, 30
 WORK = Path("work_long")
 LONGFORM_FILE = core.LONGFORM_FILE
 DRY_RUN = core.DRY_RUN
-PRIVACY = os.environ.get("LONGFORM_PRIVACY", "private").strip().lower()
+PRIVACY = os.environ.get("LONGFORM_PRIVACY", "public").strip().lower()
 if PRIVACY not in ("private", "unlisted", "public"):
     PRIVACY = "private"
 TOPIC = os.environ.get("TOPIC", "").strip()
@@ -79,15 +81,15 @@ CHAPTER_GAP = 0.35
 
 def _target_minutes():
     try:
-        v = float(os.environ.get("LONG_TARGET_MIN", "").strip() or 3.5)
+        v = float(os.environ.get("LONG_TARGET_MIN", "").strip() or 5.5)
     except ValueError:
-        v = 3.5
+        v = 5.5
     return min(max(v, 2.5), 8.0)
 
 
 TARGET_MIN = _target_minutes()
 NARRATION_WPS = 2.7                                   # spoken words per second (Edge +2% and Kokoro)
-TARGET_WORDS = int(TARGET_MIN * 60 * NARRATION_WPS)   # 3.5 min -> 567 words
+TARGET_WORDS = int(TARGET_MIN * 60 * NARRATION_WPS)   # 5.5 min -> 891 words
 HOOK_WORDS, OUTRO_WORDS = (30, 40), (30, 45)
 MIN_WORDS = int(TARGET_WORDS * 0.70)                  # a script shorter than this is refused
 MIN_SECONDS = max(120, int(TARGET_MIN * 60 * 0.60))   # a rendered video shorter than this is refused
@@ -244,19 +246,23 @@ def collect_suggestions():
     return out[:25]
 
 
-def prompt_titles(suggestions, recent, topic_hint):
+def prompt_titles(suggestions, recent, topic_hint, source=None):
     sug = "\n".join(f"- {s}" for s in suggestions) or "- (none available)"
     rec = "\n".join(f"- {r}" for r in recent if r) or "- (none yet)"
-    win = "\n".join(f"- {t}" for t in core.WINNING_SHORTS)
+    win = "\n".join(f"- {t}" for t in ((source or {}).get("titles") or core.WINNING_SHORTS))
+    who = "from this channel's own data" if source else "from the channel owner"
+    shorts_head = ("The Shorts this video expands (their viewers watched and wanted more):\n" if source
+                   else "This channel's most-viewed Shorts (what its audience responds to):\n")
+    how_many = "ALL 6" if source else "At least 3 of the 6"
     return (
         f"You plan long-form YouTube videos ({TARGET_MIN - 0.5:g}-{TARGET_MIN + 0.5:g} minutes) for a "
         "channel about narcissistic manipulation, emotional boundaries and Stoic resilience (US "
         "audience). Long-form is judged on watch time and on how many people finish, so every title "
         "must promise ONE specific, useful outcome that a person would actually search for.\n\n"
-        "This channel's most-viewed Shorts (what its audience responds to):\n" + win + "\n\n"
+        + shorts_head + win + "\n\n"
         "Real YouTube search suggestions (what people type):\n" + sug + "\n\n"
-        + (f"REQUIRED TOPIC from the channel owner: {topic_hint}\n\n" if topic_hint else "")
-        + "At least 3 of the 6 titles must be the LONG version of one of those Shorts: keep its exact "
+        + (f"REQUIRED TOPIC ({who}): {topic_hint}\n\n" if topic_hint else "")
+        + f"{how_many} titles must be the LONG version of one of those Shorts: keep its exact "
         "topic, main keyword and number, and add the promise (for example '4 Stages of "
         "Narcissistic Abuse' becomes 'The 4 Stages of Narcissistic Abuse (and How to Break Each "
         f"One)'). Use a number in at least 4 of the 6 titles. A number must be between {MIN_ITEMS} "
@@ -270,8 +276,8 @@ def prompt_titles(suggestions, recent, topic_hint):
     )
 
 
-def ideate_titles(suggestions, recent, topic_hint):
-    data = core.extract_json(core.call_gemini(prompt_titles(suggestions, recent, topic_hint), 1.0))
+def ideate_titles(suggestions, recent, topic_hint, source=None):
+    data = core.extract_json(core.call_gemini(prompt_titles(suggestions, recent, topic_hint, source), 1.0))
     raw = data.get("titles") if isinstance(data, dict) else data
     titles = []
     recent_keys = {" ".join(r.lower().split()[:4]) for r in recent if r}
@@ -366,9 +372,12 @@ def prompt_outline(title, structure, n_ch, take, numbered=False):
         'phrases"). The first sentence must make a person feel seen.\n'
         f'- "chapters": array of exactly {n_ch} objects {{"heading": 3-6 words Title Case, '
         '"key_points": array of 2 or 3 short strings, "visual_queries": array of 4 stock-footage '
-        'searches of 2-4 plain words each (people, emotion, symbolic objects; concrete, nothing '
-        'abstract)}\n'
-        '- "intro_queries": array of 3 stock-footage searches for the opening\n'
+        'searches of 2-4 plain words each, one per key point (people showing clear emotion, '
+        'symbolic objects; concrete, nothing abstract; NEVER couples, romance, hugging, food, '
+        'drinks, babies, pets, sports, parties or scenery/sky/stars unless clearly a metaphor)}\n'
+        '- "intro_queries": array of 3 stock-footage searches for the opening: the FIRST is a '
+        'sharp, well-lit close-up of one person showing a clear emotion; same no-romance, '
+        'no-scenery rule\n'
         f'- "outro": the spoken closing, {OUTRO_WORDS[0]}-{OUTRO_WORDS[1]} words: a one-sentence recap, '
         "ONE question for the comments, and a short reminder that this is educational, not therapy. "
         "No begging for likes; at most one soft 'subscribe if this helped'.\n"
@@ -539,15 +548,93 @@ def write_chapter(title, structure, ch, idx, n, prev_tail, earlier, take, tw=120
     raise RuntimeError(f"could not write chapter {idx}")
 
 
+# ============================================================
+# 2b. WHAT TO EXPAND: the channel's own best Shorts / finished series
+# ============================================================
+_KW_SKIP = {"narcissist", "narcissists", "narcissistic", "that", "this", "with", "your", "they", "them", "what",
+            "when", "from", "have", "does", "about", "part", "stop", "make", "into", "their", "someone"}
+
+
+def _keywords(h):
+    text = f"{h.get('target_search') or ''} {h.get('title') or ''}".lower()
+    return {w for w in re.findall(r"[a-z]+", text) if len(w) > 3 and w not in _KW_SKIP}
+
+
+def rank_shorts(shorts):
+    """Best Shorts first: views + 100 per subscriber, scaled by how well the video held viewers (when known)."""
+    aged = [h for h in core.aged_entries(shorts)
+            if h.get("title") and h.get("video_id") and (h.get("views") or 0) >= 150]
+    avps = [h["avp"] for h in aged if isinstance(h.get("avp"), (int, float)) and h["avp"] > 0]
+    med = statistics.median(avps) if avps else None
+
+    def score(h):
+        sc = h["views"] + 100 * (h.get("subs") or 0)
+        if med and isinstance(h.get("avp"), (int, float)) and h["avp"] > 0:
+            sc *= max(0.6, min(1.6, h["avp"] / med))
+        return sc
+    return sorted(aged, key=score, reverse=True)
+
+
+def pick_source(history_l):
+    """What the next long-form should expand: a finished Short series that no long-form covers yet, else the
+    best-performing Short that none covers. None when there is no data yet (the old behaviour)."""
+    state = core.load_series()
+    shorts = core.load_history()
+    done_series = {sid for h in history_l for sid in (h.get("source_series") or [])}
+    covered = {i for h in history_l for i in (h.get("source_shorts") or [])}
+    for ser in reversed(state.get("finished", [])):
+        pairs = [(p["video_id"], p["title"]) for p in ser.get("parts", []) if p.get("video_id") and p.get("title")]
+        if ser.get("abandoned") or ser.get("id") in done_series or len(pairs) < 3:
+            continue
+        return {"kind": "series", "series_id": ser["id"], "name": ser["name"], "playlist_id": ser.get("playlist_id"),
+                "short_ids": [i for i, _ in pairs], "titles": [t for _, t in pairs],
+                "hint": f'the complete guide that expands the Short series "{ser["name"]}"'
+                        + (f' (main search: "{ser["target_search"]}")' if ser.get("target_search") else "")}
+    for h in rank_shorts(shorts):
+        if h["video_id"] in covered:
+            continue
+        words = _keywords(h)
+        related = [o for o in shorts if o is not h and o.get("video_id") and o.get("title")
+                   and o["video_id"] not in covered and len(words & _keywords(o)) >= 2][:3]
+        return {"kind": "short", "series_id": None, "name": None, "playlist_id": None,
+                "short_ids": [h["video_id"]] + [o["video_id"] for o in related],
+                "titles": [h["title"]] + [o["title"] for o in related],
+                "hint": f'the deeper, longer version of the Short "{h["title"]}"'
+                        + (f' (viewers search: "{h["target_search"]}")' if h.get("target_search") else "")}
+    return None
+
+
+def source_block(plan):
+    """Clickable links (long-form descriptions allow them) from this video to the Shorts it expands."""
+    src = plan.get("source")
+    if not src or not src.get("short_ids"):
+        return ""
+    lines = ["Watch the Shorts this video expands:"]
+    for i, vid in enumerate(src["short_ids"][:5]):
+        t = src["titles"][i] if i < len(src.get("titles", [])) else "Short"
+        lines.append(f"- {t}: https://youtu.be/{vid}")
+    if src.get("playlist_id"):
+        lines.append(f"The whole series: https://www.youtube.com/playlist?list={src['playlist_id']}")
+    return "\n".join(lines)
+
+
 def generate_plan(history):
     recent_titles = [h.get("title", "") for h in history[-12:]]
     recent_structs = [h.get("structure") for h in history[-2:]]
     pool = [s for s in STRUCTURES if s["name"] not in recent_structs] or STRUCTURES
     structure = _rng.choice(pool)
 
+    source = None
+    if not TOPIC:
+        try:
+            source = pick_source(history)
+        except Exception as e:
+            log(f"[Topic] could not read the Shorts data ({str(e)[:80]}); using the winners list")
+    if source:
+        log(f"[Topic] source: {source['kind']} - " + " | ".join(source["titles"][:4]))
     title = None
     try:
-        cands = ideate_titles(collect_suggestions(), recent_titles, TOPIC)
+        cands = ideate_titles(collect_suggestions(), recent_titles, TOPIC or (source or {}).get("hint", ""), source)
         title = pick_best_title(cands)
     except QuotaExhausted:
         raise
@@ -605,7 +692,7 @@ def generate_plan(history):
         "chapters": outline["chapters"], "intro_queries": outline["intro_queries"],
         "description": outline["description"], "hashtags": outline["hashtags"],
         "thumbnail_text": thumb, "words": words,
-        "pinned_comment": outline.get("pinned_comment", ""),
+        "pinned_comment": outline.get("pinned_comment", ""), "source": source,
     }
 
 
@@ -727,7 +814,8 @@ def search_pexels_landscape(query):
             f = min(files, key=lambda x: abs(int(x["width"]) - 1920))
             out.append({"id": f"px{v['id']}", "url": f["link"], "w": int(f["width"]),
                         "h": int(f["height"]), "dur": float(v["duration"]),
-                        "portrait": False, "src": "pexels", "preview": v.get("image")})
+                        "portrait": False, "src": "pexels", "preview": v.get("image"),
+                        "tags": core._slug_tags(v.get("url"))})
         return out
     except Exception as e:
         log(f"[Pexels] '{query}' failed: {str(e)[:60]}")
@@ -737,6 +825,7 @@ def search_pexels_landscape(query):
 def search_stock(query):
     cands = search_pexels_landscape(query)
     cands += [c for c in core.search_pixabay(query) if not c["portrait"] and c["dur"] >= 6]
+    cands = core.filter_off_tone(cands, query, keep_if_empty=True)   # no romance/food/sport footage
     # prefer longer clips (more distinct windows) but keep it random so videos differ
     cands.sort(key=lambda c: -min(c["dur"], 30) * _rng.uniform(0.6, 1.0))
     return core.relevance_order(cands, query, top=10)      # no-op unless CLIP_RERANK is on
@@ -1220,7 +1309,7 @@ def chapter_lines(plan, seg_starts, total=None):
 def build_description(plan, seg_starts, cfg, total=None):
     chapters = chapter_lines(plan, seg_starts, total)
     tags = " ".join("#" + h for h in plan["hashtags"][:3])
-    parts = [plan["description"], "In this video:\n" + "\n".join(chapters),
+    parts = [plan["description"], source_block(plan), "In this video:\n" + "\n".join(chapters),
              core.monetization_block(cfg), SAFETY_NOTE, tags]
     return "\n\n".join(p for p in parts if p).replace("<", "").replace(">", "")[:4800]
 
@@ -1336,27 +1425,57 @@ def set_thumbnail(youtube, video_id, jpg):
 
 
 def summary_note_long(plan, video_id):
-    """GitHub run summary: the manual steps that decide whether this video gets seen."""
+    """GitHub run summary: the few steps that only a person can do in Studio (YouTube has no API for them)."""
     path = os.environ.get("GITHUB_STEP_SUMMARY")
     if not path:
         return
+    steps = []
+    if PRIVACY == "private":
+        steps.append("Watch it, then set Visibility to **Public** (a private video gets no views and cannot be linked).")
+    src = plan.get("source") or {}
+    if src.get("short_ids"):
+        links = ", ".join(f"[Short {i + 1}](https://studio.youtube.com/video/{v}/edit)"
+                          for i, v in enumerate(src["short_ids"][:5]))
+        steps.append("**Related video** (the only clickable Short-to-video link YouTube allows, Studio only, needs "
+                     f"advanced features): open each source Short, pick this video, Save: {links}")
+    steps.append("Optional: thumbnails - download the `thumbnail` artifact (3 versions) and upload your favourite.")
+    steps.append(f"Optional: post this comment under the video and pin it: > {plan['pinned_comment']}")
+    steps.append("Optional: Studio > Editor > End screen: add *Subscribe* over the last 10-15 seconds.")
     try:
         with open(path, "a", encoding="utf-8") as f:
-            f.write(
-                f"### Long-form uploaded: {plan['title']}\n"
-                f"- Studio: https://studio.youtube.com/video/{video_id}/edit\n\n"
-                "**Do these 5 things (10 minutes):**\n"
-                "1. Watch it, then set Visibility to **Public** (a private video cannot be linked).\n"
-                "2. Thumbnails: download the `thumbnail` artifact (3 versions). Upload the first; "
-                "use Studio's *Test & compare* with the others if your channel has it.\n"
-                "3. Post this comment under the video and **pin** it:\n\n"
-                f"> {plan['pinned_comment']}\n\n"
-                "4. Open your 5 best Shorts in Studio and set **Related video** to this video "
-                "(the only clickable Short-to-video link YouTube allows).\n"
-                "5. Studio > Editor > **End screen**: add *Subscribe* and *Best for viewer* over the "
-                "last 10-15 seconds (YouTube has no API for this, so it is manual).\n")
+            f.write(f"### Long-form uploaded ({PRIVACY}): {plan['title']}\n"
+                    f"- Studio: https://studio.youtube.com/video/{video_id}/edit\n"
+                    + (f"- Expands: {src.get('name') or ', '.join(src.get('titles', [])[:2])}\n" if src else "")
+                    + "\n" + "\n".join(f"{n}. {t}" for n, t in enumerate(steps, 1)) + "\n")
     except OSError:
         pass
+
+
+def file_into_playlist(youtube, plan, video_id):
+    """The long-form joins the playlist of the series it expands (else one 'full breakdowns' playlist),
+    so a viewer who finishes the Shorts has the deep dive next. Never raises."""
+    try:
+        state = core.load_series()
+        src = plan.get("source") or {}
+        pid = None
+        if src.get("kind") == "series":
+            ser = core.find_series(state, src["series_id"])
+            pid = core.series_playlist(youtube, ser) if ser else None
+        if not pid:
+            pid = state["playlists"].get("deep_dives")
+            if not pid:
+                pid = core.create_playlist(
+                    youtube, "Full breakdowns: narcissist tactics and Stoic replies",
+                    "The longer, deeper videos of the channel: how each tactic works and exactly what to say back.")
+                if pid:
+                    state["playlists"]["deep_dives"] = pid
+        if pid:
+            core.add_to_playlist(youtube, pid, video_id)
+        core.save_series(state)
+        return pid
+    except Exception as e:
+        log(f"[Playlist] skipped ({str(e)[:100]})")
+        return None
 
 
 def main():
@@ -1399,14 +1518,18 @@ def main():
     video_id = upload_long(youtube, path, plan["title"], description, build_tags(plan), PRIVACY)
     if thumb:
         set_thumbnail(youtube, video_id, thumb)
+    file_into_playlist(youtube, plan, video_id)
+    src = plan.get("source") or {}
     save_long_history(history, {
         "date": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         "video_id": video_id, "title": plan["title"], "structure": plan["structure"],
         "chapters": [c["heading"] for c in plan["chapters"]], "numbered": plan.get("numbered", False),
-        "words": plan["words"], "privacy": PRIVACY, **meta,
+        "words": plan["words"], "privacy": PRIVACY,
+        "source_series": [src["series_id"]] if src.get("kind") == "series" else [],
+        "source_shorts": src.get("short_ids", []), **meta,
     })
-    if PRIVACY == "private":
-        log("Uploaded PRIVATE. Open YouTube Studio, watch it, then set it to Public to publish.")
+    if PRIVACY != "public":
+        log(f"Uploaded {PRIVACY.upper()}. Nobody can find it yet: open YouTube Studio and set it to Public to publish.")
     summary_note_long(plan, video_id)
     log(f"[Pinned comment] {plan['pinned_comment']}")
     log("=== DONE ===")

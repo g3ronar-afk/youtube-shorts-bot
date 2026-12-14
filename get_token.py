@@ -1,9 +1,13 @@
 """
-Needed for (1) the "learning loop" (the bot reads your video stats) and (2) the comment-reply agent
-(comments.py posts replies: scope youtube.force-ssl).
+Needed for (1) the "learning loop" (the bot reads your video stats), (2) the comment-reply agent
+(comments.py posts replies: scope youtube.force-ssl), (3) the series playlists (same scope) and
+(4) the retention loop (reads average % watched per video: scope yt-analytics.readonly).
 
 Your current YOUTUBE_CREDENTIALS token can probably only upload. This script makes a new token that
-can upload, read stats AND reply to comments.
+can upload, read stats, reply to comments, manage playlists AND read YouTube Analytics.
+
+BEFORE you run it (once, only for the retention loop): Google Cloud Console > APIs & Services > Library >
+search "YouTube Analytics API" > Enable. Without it everything else still works.
 
 Run it ONCE (not as part of the GitHub Actions run).
 
@@ -34,7 +38,8 @@ from google_auth_oauthlib.flow import InstalledAppFlow
 SCOPES = [
     "https://www.googleapis.com/auth/youtube.upload",
     "https://www.googleapis.com/auth/youtube.readonly",
-    "https://www.googleapis.com/auth/youtube.force-ssl",     # needed by comments.py to post replies
+    "https://www.googleapis.com/auth/youtube.force-ssl",     # comments.py replies + series playlists
+    "https://www.googleapis.com/auth/yt-analytics.readonly",  # retention loop (average % watched per video)
 ]
 MANUAL_PORT = 8765          # only used as the address Google sends you back to; nothing has to listen there
 

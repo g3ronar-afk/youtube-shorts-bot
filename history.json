@@ -11,7 +11,11 @@
     "duration": 21.8,
     "views": 121,
     "likes": 3,
-    "comments": 0
+    "comments": 0,
+    "a_views": 12,
+    "avp": 95.3,
+    "avd": 20.0,
+    "subs": 0
   },
   {
     "date": "2026-11-18T07:51:40+00:00",
@@ -25,7 +29,11 @@
     "duration": 17.5,
     "views": 123,
     "likes": 1,
-    "comments": 0
+    "comments": 0,
+    "a_views": 123,
+    "avp": 66.8,
+    "avd": 12.0,
+    "subs": 0
   },
   {
     "date": "2026-11-18T23:21:13+00:00",
@@ -39,7 +47,11 @@
     "duration": 16.7,
     "views": 1498,
     "likes": 30,
-    "comments": 0
+    "comments": 0,
+    "a_views": 1498,
+    "avp": 76.5,
+    "avd": 12.0,
+    "subs": 2
   },
   {
     "date": "2026-11-19T23:28:35+00:00",
@@ -53,7 +65,11 @@
     "duration": 20.3,
     "views": 547,
     "likes": 13,
-    "comments": 0
+    "comments": 0,
+    "a_views": 547,
+    "avp": 107.9,
+    "avd": 22.0,
+    "subs": 0
   },
   {
     "date": "2026-11-20T07:40:10+00:00",
@@ -67,7 +83,11 @@
     "duration": 20.5,
     "views": 1051,
     "likes": 12,
-    "comments": 0
+    "comments": 0,
+    "a_views": 1051,
+    "avp": 68.1,
+    "avd": 14.0,
+    "subs": 1
   },
   {
     "date": "2026-11-20T23:01:44+00:00",
@@ -81,7 +101,11 @@
     "duration": 16.5,
     "views": 1125,
     "likes": 18,
-    "comments": 3
+    "comments": 3,
+    "a_views": 1125,
+    "avp": 83.4,
+    "avd": 14.0,
+    "subs": 1
   },
   {
     "date": "2026-11-21T07:35:48+00:00",
@@ -95,7 +119,11 @@
     "duration": 20.9,
     "views": 1191,
     "likes": 32,
-    "comments": 0
+    "comments": 0,
+    "a_views": 1191,
+    "avp": 123.5,
+    "avd": 25.0,
+    "subs": 6
   },
   {
     "date": "2026-11-21T22:06:39+00:00",
@@ -109,7 +137,11 @@
     "duration": 20.9,
     "views": 1032,
     "likes": 17,
-    "comments": 0
+    "comments": 0,
+    "a_views": 1032,
+    "avp": 63.7,
+    "avd": 13.0,
+    "subs": 2
   },
   {
     "date": "2026-11-22T07:17:35+00:00",
@@ -123,7 +155,11 @@
     "duration": 19.1,
     "views": 36,
     "likes": 1,
-    "comments": 0
+    "comments": 0,
+    "a_views": 36,
+    "avp": 226.3,
+    "avd": 45.0,
+    "subs": 0
   },
   {
     "date": "2026-11-22T22:23:07+00:00",
@@ -137,7 +173,11 @@
     "duration": 20.4,
     "views": 681,
     "likes": 14,
-    "comments": 0
+    "comments": 0,
+    "a_views": 681,
+    "avp": 79.7,
+    "avd": 16.0,
+    "subs": 2
   },
   {
     "date": "2026-11-23T08:00:55+00:00",
@@ -151,7 +191,11 @@
     "duration": 15.9,
     "views": 556,
     "likes": 17,
-    "comments": 0
+    "comments": 0,
+    "a_views": 555,
+    "avp": 417.6,
+    "avd": 66.0,
+    "subs": 2
   },
   {
     "date": "2026-11-24T10:16:05+00:00",
@@ -165,7 +209,11 @@
     "duration": 21.0,
     "views": 474,
     "likes": 7,
-    "comments": 0
+    "comments": 0,
+    "a_views": 474,
+    "avp": 54.0,
+    "avd": 11.0,
+    "subs": 3
   },
   {
     "date": "2026-11-25T01:18:38+00:00",
@@ -179,7 +227,11 @@
     "duration": 16.6,
     "views": 127,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "a_views": 127,
+    "avp": 67.2,
+    "avd": 11.0,
+    "subs": 0
   },
   {
     "date": "2026-11-25T08:59:16+00:00",
@@ -193,7 +245,11 @@
     "duration": 15.7,
     "views": 1136,
     "likes": 25,
-    "comments": 0
+    "comments": 0,
+    "a_views": 1134,
+    "avp": 84.4,
+    "avd": 13.0,
+    "subs": 4
   },
   {
     "date": "2026-11-26T00:55:16+00:00",
@@ -207,7 +263,11 @@
     "duration": 16.1,
     "views": 237,
     "likes": 4,
-    "comments": 0
+    "comments": 0,
+    "a_views": 237,
+    "avp": 221.1,
+    "avd": 37.0,
+    "subs": 0
   },
   {
     "date": "2026-11-26T08:47:03+00:00",
@@ -221,7 +281,11 @@
     "duration": 13.1,
     "views": 385,
     "likes": 4,
-    "comments": 0
+    "comments": 0,
+    "a_views": 385,
+    "avp": 92.4,
+    "avd": 12.0,
+    "subs": 2
   },
   {
     "date": "2026-11-27T01:00:07+00:00",
@@ -235,7 +299,11 @@
     "duration": 17.1,
     "views": 232,
     "likes": 8,
-    "comments": 0
+    "comments": 0,
+    "a_views": 232,
+    "avp": 84.2,
+    "avd": 15.0,
+    "subs": 1
   },
   {
     "date": "2026-11-27T08:58:20+00:00",
@@ -249,7 +317,11 @@
     "duration": 13.9,
     "views": 107,
     "likes": 3,
-    "comments": 0
+    "comments": 0,
+    "a_views": 107,
+    "avp": 248.3,
+    "avd": 34.0,
+    "subs": 1
   },
   {
     "date": "2026-11-28T00:25:42+00:00",
@@ -263,7 +335,11 @@
     "duration": 22.0,
     "views": 239,
     "likes": 8,
-    "comments": 1
+    "comments": 1,
+    "a_views": 239,
+    "avp": 345.2,
+    "avd": 75.0,
+    "subs": 1
   },
   {
     "date": "2026-11-28T08:17:40+00:00",
@@ -277,7 +353,11 @@
     "duration": 18.0,
     "views": 378,
     "likes": 8,
-    "comments": 0
+    "comments": 0,
+    "a_views": 378,
+    "avp": 83.6,
+    "avd": 15.0,
+    "subs": 0
   },
   {
     "date": "2026-11-28T22:45:22+00:00",
@@ -302,7 +382,11 @@
     ],
     "views": 329,
     "likes": 3,
-    "comments": 0
+    "comments": 0,
+    "a_views": 329,
+    "avp": 103.9,
+    "avd": 15.0,
+    "subs": 0
   },
   {
     "date": "2026-11-29T23:02:07+00:00",
@@ -327,7 +411,11 @@
     ],
     "views": 332,
     "likes": 2,
-    "comments": 0
+    "comments": 0,
+    "a_views": 332,
+    "avp": 176.2,
+    "avd": 24.0,
+    "subs": 0
   },
   {
     "date": "2026-11-30T08:50:20+00:00",
@@ -352,7 +440,11 @@
     ],
     "views": 907,
     "likes": 6,
-    "comments": 0
+    "comments": 0,
+    "a_views": 907,
+    "avp": 88.3,
+    "avd": 17.0,
+    "subs": 1
   },
   {
     "date": "2026-12-01T07:35:49+00:00",
@@ -376,7 +468,11 @@
     ],
     "views": 866,
     "likes": 13,
-    "comments": 0
+    "comments": 0,
+    "a_views": 866,
+    "avp": 85.1,
+    "avd": 11.0,
+    "subs": 0
   },
   {
     "date": "2026-12-02T21:57:00+00:00",
@@ -401,7 +497,11 @@
     ],
     "views": 436,
     "likes": 6,
-    "comments": 0
+    "comments": 0,
+    "a_views": 436,
+    "avp": 111.7,
+    "avd": 17.0,
+    "subs": 1
   },
   {
     "date": "2026-12-03T18:45:41+00:00",
@@ -426,7 +526,11 @@
     ],
     "views": 139,
     "likes": 3,
-    "comments": 0
+    "comments": 0,
+    "a_views": 139,
+    "avp": 67.8,
+    "avd": 12.0,
+    "subs": 0
   },
   {
     "date": "2026-12-04T01:21:56+00:00",
@@ -451,7 +555,11 @@
     ],
     "views": 561,
     "likes": 8,
-    "comments": 0
+    "comments": 0,
+    "a_views": 561,
+    "avp": 63.0,
+    "avd": 11.0,
+    "subs": 1
   },
   {
     "date": "2026-12-04T23:42:47+00:00",
@@ -476,7 +584,11 @@
     ],
     "views": 422,
     "likes": 2,
-    "comments": 0
+    "comments": 0,
+    "a_views": 422,
+    "avp": 57.5,
+    "avd": 13.0,
+    "subs": 0
   },
   {
     "date": "2026-12-05T08:10:09+00:00",
@@ -499,7 +611,11 @@
     ],
     "views": 807,
     "likes": 11,
-    "comments": 2
+    "comments": 2,
+    "a_views": 805,
+    "avp": 117.3,
+    "avd": 11.0,
+    "subs": 2
   },
   {
     "date": "2026-12-06T23:19:04+00:00",
@@ -524,7 +640,11 @@
     ],
     "views": 381,
     "likes": 3,
-    "comments": 0
+    "comments": 0,
+    "a_views": 381,
+    "avp": 86.2,
+    "avd": 13.0,
+    "subs": 0
   },
   {
     "date": "2026-12-07T09:01:59+00:00",
@@ -548,7 +668,11 @@
     ],
     "views": 110,
     "likes": 1,
-    "comments": 0
+    "comments": 0,
+    "a_views": 107,
+    "avp": 122.6,
+    "avd": 15.0,
+    "subs": 0
   },
   {
     "date": "2026-12-08T05:37:58+00:00",
@@ -576,7 +700,11 @@
     ],
     "views": 309,
     "likes": 7,
-    "comments": 0
+    "comments": 0,
+    "a_views": 309,
+    "avp": 53.2,
+    "avd": 34.0,
+    "subs": 1
   },
   {
     "date": "2026-12-08T11:07:30+00:00",
@@ -600,7 +728,11 @@
     ],
     "views": 147,
     "likes": 1,
-    "comments": 0
+    "comments": 0,
+    "a_views": 147,
+    "avp": 72.1,
+    "avd": 10.0,
+    "subs": 0
   },
   {
     "date": "2026-12-09T02:23:12+00:00",
@@ -624,7 +756,11 @@
     ],
     "views": 801,
     "likes": 10,
-    "comments": 0
+    "comments": 0,
+    "a_views": 800,
+    "avp": 87.4,
+    "avd": 13.0,
+    "subs": 0
   },
   {
     "date": "2026-12-09T11:48:00+00:00",
@@ -648,7 +784,11 @@
     ],
     "views": 588,
     "likes": 8,
-    "comments": 0
+    "comments": 0,
+    "a_views": 589,
+    "avp": 59.0,
+    "avd": 12.0,
+    "subs": 0
   },
   {
     "date": "2026-12-10T06:40:05+00:00",
@@ -670,9 +810,13 @@
       "pb4954",
       "pb172759"
     ],
-    "views": 305,
+    "views": 307,
     "likes": 5,
-    "comments": 0
+    "comments": 0,
+    "a_views": 304,
+    "avp": 97.2,
+    "avd": 17.0,
+    "subs": 0
   },
   {
     "date": "2026-12-10T14:41:50+00:00",
@@ -720,7 +864,11 @@
     },
     "views": 154,
     "likes": 1,
-    "comments": 0
+    "comments": 0,
+    "a_views": 142,
+    "avp": 89.1,
+    "avd": 22.0,
+    "subs": 0
   },
   {
     "date": "2026-12-11T08:29:56+00:00",
@@ -770,7 +918,11 @@
     },
     "views": 68,
     "likes": 1,
-    "comments": 0
+    "comments": 0,
+    "a_views": 49,
+    "avp": 41.5,
+    "avd": 29.0,
+    "subs": 0
   },
   {
     "date": "2026-12-11T15:38:17+00:00",
@@ -816,7 +968,11 @@
     },
     "views": 247,
     "likes": 1,
-    "comments": 0
+    "comments": 0,
+    "a_views": 178,
+    "avp": 58.1,
+    "avd": 9.0,
+    "subs": 0
   },
   {
     "date": "2026-12-12T08:40:56+00:00",
@@ -862,7 +1018,7 @@
       "badge": "left",
       "bar": false
     },
-    "views": 276,
+    "views": 280,
     "likes": 1,
     "comments": 0
   },
@@ -910,7 +1066,7 @@
       "badge": "right",
       "bar": true
     },
-    "views": 141,
+    "views": 148,
     "likes": 1,
     "comments": 0
   },
@@ -957,6 +1113,53 @@
       "hook": 0.15,
       "badge": "right",
       "bar": false
+    },
+    "views": 68,
+    "likes": 0,
+    "comments": 0
+  },
+  {
+    "date": "2026-12-14T14:59:57+00:00",
+    "video_id": "QpnhOVMaQpg",
+    "format": "exact_words",
+    "ending": "next_part",
+    "title": "Say This When Your Boss Gaslights You (Part 1)",
+    "hook": "Your boss says: 'I never told you that.'.",
+    "script": "Your boss says: 'I never told you that.'. Do not take the bait. Simply say: Noted for now. This neutral phrase starves their drama instantly. Part 2 reveals Stoic defense against workplace sabotage.",
+    "next_teaser": "Stoic defense against workplace sabotage",
+    "setting": "partner",
+    "lens": "next10",
+    "stance": "witness",
+    "title_shape": "say",
+    "searches": [
+      "narcissistic boss gaslighting"
+    ],
+    "target_search": "narcissistic boss gaslighting",
+    "hook_type": "scene",
+    "series_id": "s20261214144319109",
+    "series_name": "Handling A Gaslighting Boss",
+    "series_part": 1,
+    "series_of": 4,
+    "voice": "en-US-ChristopherNeural",
+    "theme": "red",
+    "duration": 14.7,
+    "clips": [
+      "pb133638",
+      "pb3174",
+      "pb11453",
+      "pb212540",
+      "pb23804",
+      "pb28412",
+      "pb232538"
+    ],
+    "style": {
+      "grade": "warm",
+      "cap": "high",
+      "zoom": 1.12,
+      "pace": 0.85,
+      "hook": 0.11,
+      "badge": "left",
+      "bar": true
     }
   }
 ]

@@ -117,6 +117,9 @@ DEFAULT_VOICE = "en-US-AndrewNeural"
 PROFILE_FPS = 6          # motion analysis sampling rate
 MONETIZATION_FILE = Path("monetization.json")
 LONGFORM_FILE = Path("longform.json")
+SERIES_FILE = Path("series.json")
+SERIES_ENABLED = os.environ.get("SERIES", "1").strip().lower() not in ("0", "false", "no", "off")
+SERIES_MAX_AGE_DAYS = 10            # a series with parts still unpublished after this long is closed
 
 # This channel's own best Shorts (Studio, last 28 days). Used as style references until the
 # bot has enough of its own view data to learn from.
@@ -129,7 +132,17 @@ WINNING_SHORTS = [
     "6 Phrases Narcissists Use When You Set Boundaries",
     "How manipulators turn your boundaries against you",
     "Say these four words to end their game",
+    "Say this phrase when they force you to defend yourself",
 ]
+# Studio, 28 days: ~60% of viewers swipe away in the first seconds. The Short that kept the most viewers
+# (58% stayed to watch, most new subscribers) made a direct claim about boundaries; the one that kept the
+# fewest (29%) is titled like a label.
+RETENTION_LESSON = (
+    "RETENTION LESSON from this channel's Studio data: about 60% of viewers swipe away in the first "
+    "seconds. The best Short kept 58% of them (a direct claim about boundaries); a Short titled like a "
+    "label ('Recognize This Subtle Guilt Trip Tactic') kept only 29%. Open inside a tense moment or "
+    "with a bold claim, never with a label or a title read aloud.\n"
+)
 # Until real data exists, lean toward formats that match those winners (1.0 = neutral).
 FORMAT_PRIOR = {"numbered_list": 14.0, "say_this": 2.5, "exact_words": 2.0, "red_flags": 1.0,
                 "decode_tactic": 1.5, "reframe": 1.2}
@@ -326,7 +339,8 @@ def winners_notes():
         "(stages, ways, phrases, signs) won the most subscribers; the 'say this exact phrase' "
         "ones won views. Match their directness and angles, but write something NEW, never a "
         "copy:\n"
-        + "\n".join(f"- {t}" for t in WINNING_SHORTS) + "\n\n"
+        + "\n".join(f"- {t}" for t in WINNING_SHORTS) + "\n"
+        + RETENTION_LESSON + "\n"
     )
 
 
@@ -334,13 +348,17 @@ def performance_notes(history):
     aged = aged_entries(history)
     if len(aged) < 10:
         return winners_notes() + studio_notes(history)
-    ranked = sorted(aged, key=lambda h: h["views"], reverse=True)
+    held = [h for h in aged if isinstance(h.get("avp"), (int, float)) and (h.get("a_views") or h["views"]) >= 100]
+    if len(held) >= 8:      # real retention (YouTube Analytics) beats raw views as the thing to imitate
+        ranked, label = sorted(held, key=lambda h: h["avp"], reverse=True), "average percent of the video watched"
+    else:
+        ranked, label = sorted(aged, key=lambda h: h["views"], reverse=True), "views"
     best = [h.get("hook", "") for h in ranked[:5] if h.get("hook")]
     worst = [h.get("hook", "") for h in ranked[-3:] if h.get("hook")]
     if not best:
         return winners_notes() + studio_notes(history)
     return winners_notes() + studio_notes(history) + (
-        "REAL PERFORMANCE DATA from the bot's own recent videos (views). Learn the pattern, "
+        f"REAL PERFORMANCE DATA from the bot's own recent videos ({label}). Learn the pattern, "
         "do not copy:\n"
         "BEST hooks:\n" + "\n".join(f"- {b}" for b in best) + "\n"
         "WORST hooks (avoid this style):\n" + "\n".join(f"- {b}" for b in worst) + "\n\n"
@@ -466,6 +484,15 @@ def concept_block(c):
                    + "; ".join(f'"{q}"' for q in c["searches"])
                    + ". Pick the ONE closest to this video's topic and answer it directly, in the viewer's "
                    "own words, within the first sentences. Never say the word 'search'.")
+    sr = c.get("series")
+    if sr:
+        out.append(f"- SERIES: this is PART {sr['n']} OF {sr['of']} of the connected series \"{sr['name']}\". "
+                   f"This part's topic: {sr['topic']}")
+        out.append("  It must be complete on its own for a viewer who has seen no other part (full hook, full "
+                   "payoff) and must not repeat what the earlier parts covered"
+                   + (": " + "; ".join(f'"{t}"' for t in sr["earlier"]) if sr["earlier"] else "") + ".")
+        if sr["next_topic"]:
+            out.append(f"  The next part (Part {sr['n'] + 1}) covers: {sr['next_topic']}. Do not give that away.")
     out.append(f"- Angle: {c['lens_text']}" + (" (only where it fits the idea)." if c.get("idea") else "."))
     out.append(f"- Narrator voice: {c['stance_text']}.")
     out.append("- Teach something a generic list would not: WHY it works in plain-language psychology (no "
@@ -668,6 +695,8 @@ BAD_STARTS = (
     "most people", "have you ever", "did you know", "imagine", "in a world", "in today",
     "are you", "do you ever", "let me tell", "today i", "hey guys", "welcome", "so,",
     "let's talk", "here's the thing", "what if i told",
+    "recognize", "recognise", "signs of", "the truth about", "how to spot", "tips", "learn ", "here are",
+    "here is", "in this video", "today we", "okay", "ok ",
 )
 AI_ISMS = ("journey", "tapestry", "unlock", "delve", "in today's world", "let's dive",
            "game-changer", "navigate the", "testament")
@@ -823,6 +852,25 @@ def extract_json(text):
 
 
 # ---- stage A: ideate hooks ---------------------------------------------------
+# ---- hook types: what the first two seconds are made of --------------------------------------------
+HOOK_TYPES = [
+    ("scene", "mid-scene: drop the viewer into the moment, e.g. 'They said you're too sensitive. Listen closely.'"),
+    ("phrase", "the exact words to say or to listen for, e.g. 'Say this when they force you to defend yourself.'"),
+    ("callout", "e.g. 'If they say this, you're already being played.'"),
+    ("contradiction", "e.g. 'Being the bigger person is exactly how they win.'"),
+    ("forbidden", "e.g. 'Narcissists hope you never learn this.'"),
+    ("prediction", "e.g. 'You'll hear this phrase right before they vanish.'"),
+    ("truth", "an uncomfortable truth, e.g. 'You miss them because they trained you to.'"),
+    ("stoic", "a Stoic flip, e.g. 'Marcus Aurelius would never have replied to that text.'"),
+    ("number", "a number plus a payoff, e.g. 'Three phrases narcissists use right before they discard you.'"),
+]
+HOOK_TYPE_NAMES = {k for k, _ in HOOK_TYPES}
+_HOOK_TYPE_OF = {}          # spoken opening -> its type (filled while the openings are generated)
+# a usable opening has a person, a "you" or a number in it (not an abstract label)
+HOOK_PULL = re.compile(r"\b(you|your|yourself|they|them|their|he|she|his|her|narcissists?|manipulators?|"
+                       r"gaslighters?|silence|one|two|three|four|five|six|seven|\d+)\b")
+
+
 def prompt_hooks(fmt, history, teaser, notes, concept=None):
     recent = [(h.get("hook") or "").strip() for h in history[-25:]]
     recent_block = "\n".join(f"- {r}" for r in recent if r) or "- (none yet)"
@@ -835,36 +883,44 @@ def prompt_hooks(fmt, history, teaser, notes, concept=None):
         + (f"TOPIC LOCK: this video must deliver on this promise made in the last video: "
            f"'{teaser}'.\n" if teaser else "")
         + concept_block(concept)
-        + "\nWrite 8 DIFFERENT opening lines, 5 to 10 words each, plain spoken English, no "
-        "emojis. Use 8 different structures, for example:\n"
-        "- callout: 'If they say this, you're already being played.'\n"
-        "- number + payoff: 'Three phrases narcissists use right before they discard you.'\n"
-        "- contradiction: 'Being the bigger person is exactly how they win.'\n"
-        "- forbidden knowledge: 'Narcissists hope you never learn this.'\n"
-        "- mid-scene: 'They said you're too sensitive. Listen closely.'\n"
-        "- prediction: 'You'll hear this phrase right before they vanish.'\n"
-        "- uncomfortable truth: 'You miss them because they trained you to.'\n"
-        "- Stoic flip: 'Marcus Aurelius would never have replied to that text.'\n"
-        "Each line must make a specific claim or name a specific situation. No generic advice, "
-        "no preaching.\n"
+        + "\nWrite 8 DIFFERENT opening lines, 4 to 9 words each, plain spoken English, no "
+        "emojis. The opening is heard in the FIRST 2 SECONDS (about five words), so the tension must "
+        "already be in the first five words: a person in a tense moment, what they say, or a bold claim. "
+        "Studio data from this channel: about 60% of viewers swipe away within the first seconds; the best "
+        "Short kept 58% of them and a label-style one ('Recognize This Subtle Guilt Trip Tactic') kept only "
+        "29%.\nEach line gets a DIFFERENT type, chosen from:\n"
+        + "".join(f"- {k}: {d}\n" for k, d in HOOK_TYPES)
+        + "Each line must make a specific claim or name a specific situation. No generic advice, no "
+        "preaching, never a label or a title read aloud.\n"
         "Never start with: 'Stop forgiving', 'You need to', 'Most people', 'Have you ever', "
-        "'Did you know', 'Imagine', 'Are you', 'Here's the thing'.\n"
+        "'Did you know', 'Imagine', 'Are you', 'Here\'s the thing', 'Recognize', 'Signs of'.\n"
         + ("EVERY line must name the NUMBER of items as a word and the topic, e.g. 'Five stages "
            "every narcissistic relationship goes through.' or 'Seven ways narcissists punish "
            "you for leaving.'\n" if fmt.get("long") else "")
         + "\n"
         + notes
         + "RECENT VIDEOS - do not repeat or paraphrase these:\n" + recent_block + "\n\n"
-        'Return ONLY valid JSON: {"hooks": ["...", "...", ...]}'
+        'Return ONLY valid JSON: {"hooks": [{"type": "<one of the types above>", "line": "..."}, ... 8 items]}'
     )
+
+
+def hook_ok(h):
+    """An opening that starts inside a moment or a claim: not a label read aloud, and with a person,
+    a 'you' or a number in it."""
+    low = h.lower()
+    return not any(low.startswith(b) for b in BAD_STARTS) and bool(HOOK_PULL.search(low))
 
 
 def ideate_hooks(fmt, history, teaser, notes, concept=None):
     data = extract_json(call_gemini(prompt_hooks(fmt, history, teaser, notes, concept), 1.0))
     raw = data.get("hooks") if isinstance(data, dict) else data
-    hooks = []
-    for h in raw or []:
-        h = clean_text(_strip_hashtags(str(h))).strip('" ')
+    hooks, types = [], {}
+    for item in raw or []:
+        htype = None
+        if isinstance(item, dict):                         # {"type": "scene", "line": "..."}
+            htype = str(item.get("type") or "").strip().lower()
+            item = item.get("line") or item.get("hook") or item.get("text") or ""
+        h = clean_text(_strip_hashtags(str(item))).strip('" ')
         words = h.split()
         if not (4 <= len(words) <= 12):
             continue
@@ -872,9 +928,47 @@ def ideate_hooks(fmt, history, teaser, notes, concept=None):
             continue
         if h not in hooks:
             hooks.append(h)
+            if htype in HOOK_TYPE_NAMES:
+                types[h] = htype
     if len(hooks) < 3:
         raise ValueError(f"only {len(hooks)} usable hooks")
-    return hooks[:8]
+    strong = [h for h in hooks if hook_ok(h)]
+    if len(strong) >= 3:                                    # drop abstract openings unless that leaves too few
+        hooks = strong
+    hooks = hooks[:8]
+    _HOOK_TYPE_OF.update({h: types[h] for h in hooks if h in types})
+    return hooks
+
+
+def hook_type_bonus(history, min_videos=3, min_total=8):
+    """{hook type: -1.5..+1.5} from the REAL retention (average % watched) of the bot's own videos.
+    {} until there is enough data (it needs the YouTube Analytics token, see get_token.py)."""
+    rows = [(h["hook_type"], float(h["avp"])) for h in aged_entries(history)
+            if h.get("hook_type") and isinstance(h.get("avp"), (int, float))
+            and (h.get("a_views") or h.get("views") or 0) >= 100]
+    if len(rows) < min_total:
+        return {}
+    vals = [v for _, v in rows]
+    mu, sd = statistics.mean(vals), (statistics.pstdev(vals) or 1.0)
+    by = {}
+    for t, v in rows:
+        by.setdefault(t, []).append(v)
+    return {t: max(-1.5, min(1.5, 1.5 * (statistics.mean(v) - mu) / sd * min(1.0, len(v) / 5.0)))
+            for t, v in by.items() if len(v) >= min_videos}
+
+
+def hook_adjust(hook, history=None):
+    """Points added to the critic's score: short beats long, a type used in the last videos is
+    penalised (the openings keep changing), a type that really holds viewers gets a bonus."""
+    adj = -min(1.5, 0.4 * max(0, len(hook.split()) - 9))
+    t = _HOOK_TYPE_OF.get(hook)
+    if t and history is not None:
+        recent = [h.get("hook_type") for h in history[-3:]][::-1]          # newest first
+        for pen, rt in zip((1.2, 0.6, 0.3), recent):
+            if rt == t:
+                adj -= pen
+        adj += hook_type_bonus(history).get(t, 0.0)
+    return adj
 
 
 # ---- stage B: critic picks the winner ---------------------------------------
@@ -884,6 +978,8 @@ def prompt_pick(hooks):
         "You are a ruthless YouTube Shorts retention analyst. Score each opening line from 1 "
         "to 10 on:\n"
         "- STOP-POWER: would a bored stranger stop scrolling within 2 seconds?\n"
+        "- FIRST FIVE WORDS (about 2 seconds): is the tension already there, a person in a moment or a "
+        "bold claim? A label or a title read aloud scores 3 or lower.\n"
         "- SPECIFICITY: concrete situation or claim, not generic advice\n"
         "- CURIOSITY GAP: do they NEED the next sentence?\n"
         "- RELATABILITY: does someone dealing with a narcissist instantly recognise their life?\n"
@@ -895,15 +991,17 @@ def prompt_pick(hooks):
     )
 
 
-def pick_best_hook(hooks):
+def pick_best_hook(hooks, history=None):
     data = extract_json(call_gemini(prompt_pick(hooks), 0.2))
     scores = data.get("scores") if isinstance(data, dict) else None
     best = None
     if isinstance(scores, list) and len(scores) == len(hooks):
         try:
             scores = [float(s) for s in scores]
-            best = max(range(len(hooks)), key=lambda i: scores[i])
-            log("[Hooks] scores: " + ", ".join(f"{s:.0f}" for s in scores))
+            adj = [scores[i] + hook_adjust(hooks[i], history) for i in range(len(hooks))]
+            best = max(range(len(hooks)), key=lambda i: adj[i])
+            log("[Hooks] scores: " + ", ".join(f"{s:.0f}" for s in scores)
+                + (" | adjusted: " + ", ".join(f"{a:.1f}" for a in adj) if adj != scores else ""))
         except (TypeError, ValueError):
             best = None
     if best is None and isinstance(data, dict):
@@ -992,7 +1090,7 @@ def prompt_script(fmt, ending, target, hook, history, teaser, notes, concept=Non
         f"3. {sentence_rule}\n"
         f"4. {structure_rule}\n"
         f"5. {loop_rule}\n"
-        f"6. {ENDINGS[ending]}\n"
+        f"6. {ending_rule(ending, concept)}\n"
         "7. No fake quotes. If you mention a Stoic, paraphrase the idea; never invent words and "
         "attribute them to a real person. No invented statistics or studies.\n"
         "8. Never diagnose real people. Never encourage revenge, harassment or self-harm.\n"
@@ -1136,6 +1234,8 @@ def validate_post(post, history, lo=SCRIPT_MIN_WORDS, hi=SCRIPT_MAX_WORDS):
         soft.append("a sentence is too long")
     if post.get("ending") == "comment" and "comment" not in " ".join(sents[-2:]).lower():
         soft.append("comment ending missing")
+    if post.get("ending") == "next_part" and not re.search(r"(?i)\bpart\b", " ".join(sents[-2:])):
+        soft.append("next-part tease missing")
     if any(f["name"] == post.get("format") and f.get("long") for f in FORMATS):
         expect = 1
         for m_ in re.findall(r"(?i)\bnumber (one|two|three|four|five|six|seven)\b", post["script"]):
@@ -1184,22 +1284,223 @@ def pick_format(history):
     return _rng.choices(pool, weights=weights)[0]
 
 
-def generate_post(history):
+# ============================================================
+# 2b. CONNECTED SERIES (Part 1, 2, 3 ... so a viewer has a reason to come back)
+# ============================================================
+# Studio: only ~2% of viewers come back, and a Short has nothing to click into. A series gives every
+# Short a next step: each part stands on its own (hook + payoff) AND ends by promising the next part,
+# the parts share a numbered title, a YouTube playlist, and later a long-form "complete guide".
+def load_series(path=None):
+    empty = {"active": None, "finished": [], "playlists": {}}
+    try:
+        data = json.loads(Path(path or SERIES_FILE).read_text(encoding="utf-8"))
+    except Exception:
+        return empty
+    if not isinstance(data, dict):
+        return empty
+    for k, v in empty.items():
+        data.setdefault(k, v)
+    return data
+
+
+def save_series(state, path=None):
+    state["finished"] = list(state.get("finished") or [])[-30:]
+    Path(path or SERIES_FILE).write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def find_series(state, sid):
+    s = state.get("active")
+    if s and s.get("id") == sid:
+        return s
+    return next((x for x in state.get("finished", []) if x.get("id") == sid), None)
+
+
+def next_part(state, now=None):
+    """(series, part): the next unpublished part of the active series, else (None, None).
+    A series that has been open for SERIES_MAX_AGE_DAYS is closed, so one failed run can never block it."""
+    s = state.get("active")
+    if not s:
+        return None, None
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    pending = [p for p in s.get("parts", []) if not p.get("video_id")]
+    started = _parse_date(s.get("started"))
+    if not pending or (started and (now - started).days >= SERIES_MAX_AGE_DAYS):
+        if pending:
+            s["abandoned"] = True
+        state["finished"].append(s)
+        state["active"] = None
+        return None, None
+    return s, pending[0]
+
+
+def record_part(state, sid, n, video_id, title):
+    """Mark a part as published; a series whose last part is out moves to 'finished'."""
+    s = find_series(state, sid)
+    if not s:
+        return None
+    for p in s["parts"]:
+        if p["n"] == n:
+            p["video_id"], p["title"] = video_id, title
+    if state.get("active") is s and all(p.get("video_id") for p in s["parts"]):
+        state["finished"].append(s)
+        state["active"] = None
+    return s
+
+
+def prompt_series(n, searches, recent_names, recent_titles, teaser=""):
+    fmts = "\n".join(f"- {f['name']}: {f['brief'][:100]}" for f in FORMATS)
+    real = "\n".join(f"- {q}" for q in searches) or "- (none available)"
+    rec = "\n".join(f"- {r}" for r in (recent_names + recent_titles) if r) or "- (none yet)"
+    return (
+        f"You plan a SERIES of {n} connected YouTube Shorts for a US audience in the niche of narcissistic "
+        "manipulation and Stoic resilience.\n"
+        "Why: a viewer who finishes one Short must have a reason to watch the next one and to follow the "
+        "channel.\n\n"
+        "RULES:\n"
+        f"- ONE narrow topic seen from {n} different angles, in an order that builds (for example: what it "
+        "really is, why it works on you, the exact reply that ends it, what to do on day three).\n"
+        "- Each part is complete on its own for someone who has seen none of the others (its own hook, its own "
+        "payoff) and still makes them want the next part.\n"
+        "- No part repeats another part's idea. Concrete situations. Never diagnose real people. No invented "
+        "statistics or studies.\n"
+        "- \"name\": 2 to 6 plain, searchable words (for example 'The Silent Treatment Playbook'). No colons, "
+        "never the word 'part'.\n"
+        "- For each part: \"topic\" (one sentence: what this part teaches), \"promise\" (3 to 7 words telling a "
+        "viewer what this part delivers; the PREVIOUS part shows it at its end), \"search\" (what a viewer would "
+        "type into YouTube to find this part: use the closest of the REAL SEARCHES below if one fits, otherwise "
+        "a 3 to 7 word phrase) and \"format\" (exactly one of the formats below).\n"
+        "- Use \"numbered_list\" at most once, and only for a part that really is a list (stages, signs, phrases, "
+        "ways).\n\n"
+        + (f"PART 1 MUST DELIVER this promise made by the previous video: '{teaser}'.\n\n" if teaser else "")
+        + f"REAL YOUTUBE SEARCHES right now:\n{real}\n\n"
+        f"FORMATS:\n{fmts}\n\n"
+        f"RECENT SERIES AND TITLES (do not repeat or paraphrase):\n{rec}\n\n"
+        'Return ONLY valid JSON: {"name": "...", "parts": [{"topic": "...", "promise": "...", '
+        f'"search": "...", "format": "..."}}, ... {n} items]}}'
+    )
+
+
+def normalize_series(data):
+    """A validated series dict (id, name, parts) or None."""
+    if not isinstance(data, dict):
+        return None
+    name = clean_text(str(data.get("name", ""))).strip(' ."\'')
+    name = re.sub(r"(?i)\bpart\b.*$", "", name).strip(" -:|")
+    name = " ".join(name.split()[:7])
+    raw = data.get("parts")
+    if len(name.split()) < 2 or not isinstance(raw, list) or len(raw) < 3:
+        return None
+    fmt_names = {f["name"] for f in FORMATS}
+    parts, lists = [], 0
+    for i, p in enumerate(raw[:5], 1):
+        if not isinstance(p, dict):
+            return None
+        topic = clean_text(str(p.get("topic", ""))).strip()
+        promise = " ".join(clean_text(_strip_hashtags(str(p.get("promise", "")))).strip(' ."\'').split()[:8])
+        if len(topic.split()) < 4 or len(promise.split()) < 2:
+            return None
+        search = clean_text(str(p.get("search", ""))).lower().strip(' ."\'')
+        search = " ".join(search.split()[:9]) if len(search.split()) >= 2 else ""
+        fmt = str(p.get("format", "")).strip()
+        fmt = fmt if fmt in fmt_names else None
+        if fmt == "numbered_list":
+            lists += 1
+            fmt = fmt if lists == 1 else None
+        parts.append({"n": i, "topic": topic[:300], "promise": promise, "search": search, "format": fmt,
+                      "video_id": None, "title": None})
+    now = datetime.datetime.now(datetime.timezone.utc)
+    return {"id": f"s{now:%Y%m%d%H%M%S}{_rng.randint(0, 999):03d}", "name": name, "started": now.isoformat(timespec="seconds"),
+            "target_search": parts[0]["search"], "playlist_id": None, "parts": parts}
+
+
+def plan_series(history, searches, state=None, teaser=""):
+    """One Gemini call that plans a 3-4 part series. None when it fails (the video is then standalone)."""
+    n = _rng.choice([3, 4, 4])
+    names = [s.get("name") for s in (state or {}).get("finished", [])[-8:]]
+    names += [h.get("series_name") for h in history[-15:] if h.get("series_name")]
+    titles = [h.get("title") for h in history[-12:]]
+    try:
+        series = normalize_series(extract_json(call_gemini(
+            prompt_series(n, searches, list(dict.fromkeys(x for x in names if x)), titles, teaser), 1.0)))
+    except QuotaExhausted:
+        raise
+    except Exception as e:
+        log(f"[Series] planning failed ({str(e)[:80]}); this video is standalone")
+        return None
+    if not series:
+        log("[Series] the plan was unusable; this video is standalone")
+        return None
+    log(f"[Series] new series '{series['name']}' with {len(series['parts'])} parts: "
+        + " | ".join(p["promise"] for p in series["parts"]))
+    return series
+
+
+def series_context(series, part):
+    parts = series["parts"]
+    nxt = next((p for p in parts if p["n"] == part["n"] + 1), None)
+    return {"id": series["id"], "name": series["name"], "n": part["n"], "of": len(parts),
+            "topic": part["topic"], "next_promise": nxt["promise"] if nxt else "",
+            "next_topic": nxt["topic"] if nxt else "",
+            "earlier": [p["title"] for p in parts if p["n"] < part["n"] and p.get("title")]}
+
+
+def title_with_part(title, n, of=None):
+    """'Why Silence Works On You' -> 'Why Silence Works On You (Part 2)'; keeps the whole title under 66 characters."""
+    suffix = f" (Part {n})"
+    base = re.sub(r"(?i)\s*[\(\[\-:|]?\s*part\s*\d+(\s*(of|/)\s*\d+)?\s*[\)\]]?\s*$", "", title or "").strip()
+    if len(base) + len(suffix) > 66:
+        base = base[: 66 - len(suffix)].rsplit(" ", 1)[0].rstrip(",;:-")
+    return base + suffix
+
+
+def ending_rule(ending, concept=None):
+    s = (concept or {}).get("series")
+    if ending == "next_part" and s and s.get("next_promise"):
+        return (f"FINAL sentence: a spoken tease of the NEXT part, 14 words or fewer, that starts with "
+                f"'Part {s['n'] + 1}' and says what it delivers: {s['next_promise']}. For example 'Part three "
+                "shows the one reply that ends it.' Use your own words.")
+    return ENDINGS.get(ending, ENDINGS["mic_drop"])
+
+
+def generate_post(history, series_state=None):
     left = unused_ideas(history)
-    idea = left[0] if left else None
+    use_series = series_state is not None and SERIES_ENABLED and not FORCE_FORMAT
+    s_active, part = next_part(series_state) if use_series else (None, None)
+    idea = None if part else (left[0] if left else None)     # the next promised part comes before the creator's ideas
+    planned = None
+    if use_series and part is None and idea is None and not (history and history[-1].get("series_id")):
+        # a standalone slot (the video after a finished series is always standalone): plan the next series
+        teaser0 = pending_teaser(history)
+        planned = demand_hints(history, teaser0)
+        plan = plan_series(history, planned, series_state, teaser0)
+        if plan:
+            series_state["active"] = plan
+            s_active, part = plan, plan["parts"][0]
     fmt = pick_format(history)
+    if part and part.get("format") and not FORCE_FORMAT:
+        fmt = next((f for f in FORMATS if f["name"] == part["format"]), fmt)
     if idea and idea.get("format") and not FORCE_FORMAT:
         fmt = next((f for f in FORMATS if f["name"] == idea["format"]), fmt)
     is_long = bool(fmt.get("long"))
     ew = LONG_ENDING_WEIGHTS if is_long else ENDING_WEIGHTS
-    ending = _rng.choices(list(ew), weights=list(ew.values()))[0]
+    if part and part["n"] < len(s_active["parts"]):
+        ending = "next_part"                                 # every part but the last promises the next one aloud
+    else:
+        ending = _rng.choices(list(ew), weights=list(ew.values()))[0]
     target = _rng.randint(*LONG_WORDS) if is_long else _rng.randint(34, 56)
-    # the creator's own idea beats the 'next rule' promise of the previous video (see next_idea below)
-    teaser = "" if idea else pending_teaser(history)
-    searches = [] if idea else demand_hints(history, teaser)
+    if part:
+        teaser = part["promise"] if part["n"] > 1 else ""   # the previous part promised exactly this
+        searches = [part["search"]] if part.get("search") else []
+    else:
+        # the creator's own idea beats the 'next rule' promise of the previous video (see next_idea below)
+        teaser = "" if idea else pending_teaser(history)
+        searches = [] if idea else (planned if planned is not None else demand_hints(history, teaser))
     concept = pick_concept(history, idea, is_long, left[1] if len(left) > 1 else None, searches)
+    if part:
+        concept["series"] = series_context(s_active, part)
     notes = performance_notes(history)
     log(f"[Script] format={fmt['name']} ending={ending} target={target} words"
+        + (f" | series '{s_active['name']}' part {part['n']}/{len(s_active['parts'])}" if part else "")
         + (f" | delivering teaser: {teaser}" if teaser else "")
         + (f" | creator idea: {idea['text'][:70]}" if idea else
            f" | setting={concept['setting']}")
@@ -1208,14 +1509,25 @@ def generate_post(history):
     def finish(post):
         post.update({"idea": concept["idea"], "setting": concept["setting"], "lens": concept["lens"],
                      "stance": concept["stance"], "title_shape": concept["title_shape"],
-                     "searches": concept["searches"], "style": pick_style(history)})
+                     "searches": concept["searches"], "style": pick_style(history),
+                     "hook_type": _HOOK_TYPE_OF.get(hook) if hook else None})
+        sc = concept.get("series")
+        if sc:
+            post["title"] = title_with_part(post["title"], sc["n"])
+            post["series"] = {"id": sc["id"], "name": sc["name"], "n": sc["n"], "of": sc["of"]}
+            if sc["next_promise"]:
+                post["next_teaser"] = sc["next_promise"]
+                post["cta_lines"] = [f"PART {sc['n'] + 1} NEXT:", sc["next_promise"].upper()]
+            else:                                            # last part: nothing left to promise
+                post["next_teaser"] = ""
+                post["cta_lines"] = [CHANNEL_CTA.upper()]
         return post
 
     hook = None
     try:
         hooks = ideate_hooks(fmt, history, teaser, notes, concept)
-        hook = pick_best_hook(hooks)
-        log(f"[Hooks] winner: {hook}")
+        hook = pick_best_hook(hooks, history)
+        log(f"[Hooks] winner ({_HOOK_TYPE_OF.get(hook, 'type unknown')}): {hook}")
     except QuotaExhausted:
         raise
     except Exception as e:
@@ -2105,12 +2417,12 @@ def build_shade(grade="cool"):
 # 7. EDIT PLAN (cuts + which part of which clip)
 # ============================================================
 def plan_spans(total, timings, rng, force=(), pace=1.0):
-    """Fast cuts early (1.6-2.2 s), slower later (2.3-3.1 s), snapped to word starts.
+    """First cut at ~1.5 s (the viewer decides in the first 2 s), then 1.6-2.2 s, later 2.3-3.1 s, snapped to word starts.
     `force` = times that must be a cut (the start of each numbered item)."""
     word_starts = [w["start"] for w in timings]
     starts, t, i = [0.0], 0.0, 0
     while True:
-        seg = (rng.uniform(1.6, 2.2) if i < 2 else rng.uniform(2.3, 3.1)) * pace
+        seg = (rng.uniform(1.25, 1.75) if i == 0 else rng.uniform(1.6, 2.2) if i == 1 else rng.uniform(2.3, 3.1)) * pace
         nxt = t + seg
         if total - nxt < 1.4:
             break
@@ -2541,8 +2853,14 @@ def build_description(post):
     if "shorts" not in ordered:
         ordered.append("shorts")
     hashtags = " ".join("#" + h for h in ordered)
+    sr = post.get("series")
+    nxt = ""
+    if post.get("next_teaser"):
+        nxt = (f"Part {sr['n'] + 1}: {post['next_teaser']}" if sr and sr["n"] < sr["of"]
+               else f"Next: {post['next_teaser']}")
     parts = [post["description"],
-             f"Next: {post['next_teaser']}" if post.get("next_teaser") else "",
+             f"Series: {sr['name']} (Part {sr['n']} of {sr['of']})" if sr else "",
+             nxt,
              f"{CHANNEL_CTA}.", hashtags]
     return "\n\n".join(p for p in parts if p).replace("<", "").replace(">", "")[:4800]
 
@@ -2560,21 +2878,6 @@ def build_tags(post):
             tags.append(t)
             size += len(t) + 1
     return tags
-
-
-def get_youtube():
-    if not YOUTUBE_CREDENTIALS_JSON:
-        raise RuntimeError("YOUTUBE_CREDENTIALS secret is missing")
-    creds_dict = json.loads(YOUTUBE_CREDENTIALS_JSON)
-    creds = google.oauth2.credentials.Credentials(
-        token=None,
-        refresh_token=creds_dict["refresh_token"],
-        client_id=creds_dict["client_id"],
-        client_secret=creds_dict["client_secret"],
-        token_uri=creds_dict.get("token_uri", "https://oauth2.googleapis.com/token"),
-    )
-    creds.refresh(Request())
-    return build("youtube", "v3", credentials=creds, cache_discovery=False)
 
 
 def refresh_stats(youtube, history):
@@ -2605,6 +2908,148 @@ def refresh_stats(youtube, history):
     if perf:
         log("[Stats] median views by format: " + ", ".join(
             f"{k}={v:.0f}" for k, v in sorted(perf.items(), key=lambda x: -x[1])))
+    return n
+
+
+def _credentials():
+    if not YOUTUBE_CREDENTIALS_JSON:
+        raise RuntimeError("YOUTUBE_CREDENTIALS secret is missing")
+    creds_dict = json.loads(YOUTUBE_CREDENTIALS_JSON)
+    creds = google.oauth2.credentials.Credentials(
+        token=None,
+        refresh_token=creds_dict["refresh_token"],
+        client_id=creds_dict["client_id"],
+        client_secret=creds_dict["client_secret"],
+        token_uri=creds_dict.get("token_uri", "https://oauth2.googleapis.com/token"),
+    )
+    creds.refresh(Request())
+    return creds
+
+
+def get_youtube():
+    return build("youtube", "v3", credentials=_credentials(), cache_discovery=False)
+
+
+def get_analytics():
+    return build("youtubeAnalytics", "v2", credentials=_credentials(), cache_discovery=False)
+
+
+def _err_text(e):
+    status = getattr(getattr(e, "resp", None), "status", "")
+    return f"{status} {str(e)[:140]}".strip()
+
+
+# ---- playlists: a series (and the long-form that expands it) are watched in order ----------------
+def create_playlist(youtube, title, description):
+    """A public playlist; returns its id, or None. A playlist problem must never stop an upload."""
+    try:
+        resp = youtube.playlists().insert(part="snippet,status", body={
+            "snippet": {"title": title[:150], "description": description[:4900], "defaultLanguage": "en"},
+            "status": {"privacyStatus": "public"}}).execute()
+        pid = resp.get("id")
+        log(f"[Playlist] created '{title}' ({pid})")
+        return pid
+    except Exception as e:
+        log(f"[Playlist] could not create '{title}': {_err_text(e)}")
+        return None
+
+
+def add_to_playlist(youtube, playlist_id, video_id):
+    for attempt in (1, 2):
+        try:
+            youtube.playlistItems().insert(part="snippet", body={"snippet": {
+                "playlistId": playlist_id,
+                "resourceId": {"kind": "youtube#video", "videoId": video_id}}}).execute()
+            log(f"[Playlist] added {video_id} to {playlist_id}")
+            return True
+        except Exception as e:
+            if attempt == 1:
+                time.sleep(4)                                # a video that was just uploaded may need a moment
+                continue
+            log(f"[Playlist] could not add {video_id}: {_err_text(e)}")
+    return False
+
+
+def series_playlist(youtube, series):
+    """The playlist of a series (created on its first upload). None when YouTube refuses."""
+    if series.get("playlist_id"):
+        return series["playlist_id"]
+    desc = (f"{series['name']}: a connected series of short videos. Watch the parts in order.\n\n"
+            + (series.get("target_search") or ""))
+    series["playlist_id"] = create_playlist(youtube, series["name"], desc)
+    return series["playlist_id"]
+
+
+# ---- retention: what YouTube Analytics says about each video ------------------------------------
+ANALYTICS_METRICS = ("views,engagedViews,averageViewDuration,averageViewPercentage,subscribersGained,"
+                     "estimatedMinutesWatched")
+
+
+def _rows_by_video(resp):
+    heads = [c.get("name") for c in (resp or {}).get("columnHeaders", [])]
+    out = {}
+    for row in (resp or {}).get("rows") or []:
+        d = dict(zip(heads, row))
+        if d.get("video"):
+            out[d["video"]] = d
+    return out
+
+
+def refresh_retention(history, analytics=None):
+    """Attach average % watched, average view duration and subscribers gained to the bot's videos
+    (YouTube Analytics API). The hook / format learning uses them. Skips quietly when the token or the
+    Google Cloud project cannot read Analytics - uploads never depend on it."""
+    if os.environ.get("RETENTION", "1").strip().lower() in ("0", "false", "no", "off"):
+        return 0
+    dated = [(h, _parse_date(h.get("date"))) for h in history if h.get("video_id")][-60:]
+    if not dated:
+        return 0
+    today = datetime.datetime.now(datetime.timezone.utc).date()
+    firsts = [d.date() for _, d in dated if d]
+    start = max(min(firsts) if firsts else today - datetime.timedelta(days=90),
+                today - datetime.timedelta(days=700))
+    try:
+        analytics = analytics or get_analytics()
+    except Exception as e:
+        log(f"[Retention] skipped: {str(e)[:100]}")
+        return 0
+    base = dict(ids="channel==MINE", startDate=start.isoformat(), endDate=today.isoformat(),
+                metrics=ANALYTICS_METRICS, dimensions="video", sort="-views", maxResults=200)
+    ids = [h["video_id"] for h, _ in dated]
+    try:
+        try:
+            resp = analytics.reports().query(filters="video==" + ",".join(ids), **base).execute()
+        except HttpError as e:
+            if e.resp.status in (401, 403):
+                raise
+            resp = analytics.reports().query(**base).execute()         # same report without the video filter
+    except HttpError as e:
+        if e.resp.status in (401, 403):
+            log("[Retention] skipped: this token cannot read YouTube Analytics. To switch the retention "
+                "learning on: enable 'YouTube Analytics API' in Google Cloud (APIs & Services > Library), "
+                "run get_token.py again (it now adds yt-analytics.readonly) and replace the secret.")
+        else:
+            log(f"[Retention] skipped: {_err_text(e)}")
+        return 0
+    except Exception as e:
+        log(f"[Retention] skipped: {str(e)[:100]}")
+        return 0
+    by = _rows_by_video(resp)
+    n = 0
+    for h, _ in dated:
+        d = by.get(h.get("video_id"))
+        if not d:
+            continue
+        h["a_views"] = int(d.get("views") or 0)
+        h["avp"] = round(float(d.get("averageViewPercentage") or 0), 1)
+        h["avd"] = round(float(d.get("averageViewDuration") or 0), 1)
+        h["subs"] = int(d.get("subscribersGained") or 0)
+        n += 1
+    log(f"[Retention] updated {n} videos from YouTube Analytics")
+    bonus = hook_type_bonus(history)
+    if bonus:
+        log("[Retention] hook types by real retention: " + ", ".join(
+            f"{k}={v:+.1f}" for k, v in sorted(bonus.items(), key=lambda x: -x[1])))
     return n
 
 
@@ -2650,6 +3095,9 @@ def upload_to_youtube(youtube, video_file_path, title, description, tags):
 # ============================================================
 def pinned_comment(post):
     q = "Which part hit home for you? Tell me below."
+    sr = post.get("series")
+    if sr and post.get("next_teaser") and sr["n"] < sr["of"]:
+        return f"Part {sr['n'] + 1} is next: {post['next_teaser']}. Follow so you do not miss it. {q}"
     if post.get("next_teaser"):
         return f"Next: {post['next_teaser']}. Follow so you do not miss it. {q}"
     return q
@@ -2669,6 +3117,12 @@ def summary_note(post, video_id, ideas_left=None):
                 f.write("- Optional: set **Related video** to your long-form video here "
                         "(Studio > Content > this Short > Related video).\n")
             f.write(f"- Pinned comment to paste: {pinned_comment(post)}\n")
+            if post.get("series"):
+                sr = post["series"]
+                f.write(f"- Series: **{sr['name']}**, part {sr['n']} of {sr['of']} (the bot adds each part to the "
+                        "series playlist)\n")
+            if post.get("hook_type"):
+                f.write(f"- Opening type: `{post['hook_type']}` (the retention learning compares these)\n")
             if post.get("target_search"):
                 f.write(f"- Target search: `{post['target_search']}` | hashtags: "
                         + " ".join("#" + t for t in seo_hashtags(post)) + "\n")
@@ -2698,10 +3152,12 @@ def main():
         raise RuntimeError("YOUTUBE_CREDENTIALS secret is missing")
     if youtube:
         refresh_stats(youtube, history)
+        refresh_retention(history)                         # optional: needs the Analytics scope, skips quietly
     STUDIO_EXTRA[:] = apply_studio(history)                # optional studio_export.csv (subscribers per video)
 
+    series_state = load_series() if SERIES_ENABLED else None
     log("=== 1) Generating script ===")
-    post = generate_post(history)
+    post = generate_post(history, series_state)
     log(f"Format : {post['format']} / ending: {post['ending']}")
     log(f"Title  : {post['title']}")
     log(f"Banner : {post['on_screen_hook']}")
@@ -2709,6 +3165,8 @@ def main():
         + " ".join("#" + t for t in seo_hashtags(post)))
     log(f"Script : {post['script']}")
     log(f"Next   : {post['next_teaser'] or '(none)'}")
+    if post.get("series"):
+        log(f"Series : {post['series']['name']} - part {post['series']['n']} of {post['series']['of']}")
 
     log("=== 2) Creating video ===")
     video_path, meta = create_video(post)
@@ -2729,9 +3187,20 @@ def main():
         "hook": post["hook"],
         "script": post["script"],
         "next_teaser": post["next_teaser"],
-        **{k: post[k] for k in ("idea", "setting", "lens", "stance", "title_shape", "searches", "target_search") if post.get(k)},
+        **{k: post[k] for k in ("idea", "setting", "lens", "stance", "title_shape", "searches", "target_search",
+                                "hook_type") if post.get(k)},
+        **({"series_id": post["series"]["id"], "series_name": post["series"]["name"],
+            "series_part": post["series"]["n"], "series_of": post["series"]["of"]} if post.get("series") else {}),
         **meta,
     })
+    if post.get("series") and series_state is not None:
+        sr = post["series"]
+        s_done = record_part(series_state, sr["id"], sr["n"], video_id, post["title"])
+        if s_done and youtube:
+            pid = series_playlist(youtube, s_done)
+            if pid:
+                add_to_playlist(youtube, pid, video_id)
+        save_series(series_state)
     summary_note(post, video_id, ideas_left=len(unused_ideas(history)))
     log("=== DONE ===")
 

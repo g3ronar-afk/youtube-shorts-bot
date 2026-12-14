@@ -1,12 +1,12 @@
 name: Auto Long-Form Video
 
-# One 3-4 minute chaptered video per week (shorter = a higher % watched on a small channel).
-# It uploads as PRIVATE by default:
-# watch it in YouTube Studio, then switch it to Public (this is the "human review" step that keeps
-# the channel safe from YouTube's inauthentic-content rules).
+# Two chaptered 5-6 minute videos per week (Sunday + Wednesday). Each one expands the channel's OWN best
+# Shorts (or a finished Short series), links them in its description and joins their playlist.
+# It uploads PUBLIC by default: a private video gets no views and no watch hours. To review before it goes
+# live, set the repo Variable LONGFORM_PRIVACY = private (Settings > Secrets and variables > Actions > Variables).
 on:
   schedule:
-    - cron: "0 14 * * 0"      # Sundays 14:00 UTC (9 AM ET)
+    - cron: "0 14 * * 0,3"    # Sundays and Wednesdays 14:00 UTC (9 AM ET)
   workflow_dispatch:
     inputs:
       dry_run:
@@ -22,12 +22,12 @@ on:
         type: string
         default: ""
       minutes:
-        description: "Target length in minutes (2.5 to 8). Default 3.5"
+        description: "Target length in minutes (2.5 to 8). Default 5.5"
         type: string
-        default: "3.5"
+        default: "5.5"
 
 permissions:
-  contents: write             # lets the job commit longform.json back to the repo
+  contents: write             # lets the job commit longform.json and series.json back to the repo
 
 concurrency:
   group: auto-longform
@@ -39,10 +39,10 @@ jobs:
     timeout-minutes: 120
     env:
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
-      LONGFORM_PRIVACY: ${{ vars.LONGFORM_PRIVACY || 'private' }}     # repo Variable: private | unlisted | public
+      LONGFORM_PRIVACY: ${{ vars.LONGFORM_PRIVACY || 'public' }}      # repo Variable: public | unlisted | private
       TTS_ENGINE: ${{ vars.TTS_ENGINE || 'auto' }}                    # auto | edge | kokoro
-      # Length: manual runs use the "minutes" input; scheduled runs use the repo Variable LONG_TARGET_MIN (default 3.5)
-      LONG_TARGET_MIN: ${{ github.event_name == 'workflow_dispatch' && inputs.minutes || vars.LONG_TARGET_MIN || '3.5' }}
+      # Length: manual runs use the "minutes" input; scheduled runs use the repo Variable LONG_TARGET_MIN (default 5.5)
+      LONG_TARGET_MIN: ${{ github.event_name == 'workflow_dispatch' && inputs.minutes || vars.LONG_TARGET_MIN || '5.5' }}
 
     steps:
       - name: Checkout code
@@ -146,5 +146,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add longform.json
+          git add series.json 2>/dev/null || true
           git diff --staged --quiet || git commit -m "chore: update long-form history [skip ci]"
           git push || (git pull --rebase && git push)

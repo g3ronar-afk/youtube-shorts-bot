@@ -1117,9 +1117,14 @@ def prompt_script(fmt, ending, target, hook, history, teaser, notes, concept=Non
         "closely match this video.\n"
         f"- \"visual_queries\": array of {n_queries} stock-footage search terms (2-4 plain words) "
         "in the order of the story, one per beat of the script, each showing what is literally "
-        "happening at that moment. The FIRST query must be a sharp, well-lit close-up of ONE "
-        "PERSON showing a clear emotion (worried face, tense hands, person alone at a window in "
-        "daylight). Prefer people, emotion and symbolic objects: person ignored in a meeting, "
+        "happening at that moment. The FIRST query must be a sharp, well-lit shot of what the "
+        "OPENING LINE literally describes, because the viewer sees it during the first two "
+        "seconds and it must match the words they hear (opening line 'They lied in the team "
+        "chat' -> 'typing laptop office'; 'Say this when they interrupt you' -> 'man "
+        "interrupting meeting'). Always a PERSON, hands or a phone, never an empty scene; when "
+        "the line is abstract, use a close-up of ONE PERSON showing a clear emotion (worried "
+        "face, tense hands, person alone at a window in daylight). Prefer people, emotion and "
+        "symbolic objects: person ignored in a meeting, "
         "hands gripping a table, silhouette walking in fog, shattered mirror, chess pieces, "
         "locked door. NEVER romance (no couples, hugging, kissing, wedding, love), NEVER food or "
         "drinks, babies, pets, sports, parties, and NO landscapes, sky, stars or mountains unless "
@@ -1770,7 +1775,7 @@ def fetch_clips(queries, want):
         shutil.move(str(b["tmp"]), str(dest))
         clips.append({"path": str(dest), "w": b["w"], "h": b["h"], "dur": b["dur"], "id": b["c"]["id"],
                       "src": b["c"]["src"], "profile": motion_profile(dest), "luma": b["luma"],
-                      "gamma": lift_gamma(b["luma"])})
+                      "gamma": lift_gamma(b["luma"]), "q": b["q"]})
         c = clips[-1]
         lum = "?" if c["luma"] is None else f"{c['luma']:.0f}"
         log(f"[Stock] clip {len(clips)}/{want}: '{b['q']}' via {c['src']} "
@@ -2514,9 +2519,10 @@ def best_window(clip, seg_len, taken):
     return best_s, best_score
 
 
-def assign_segments(spans, clips, rng, zoom=1.20, punch_times=()):
-    """Every clip is used before any clip is used twice; the opening shot is the most dynamic
-    (and not-dark) moment among all clips."""
+def assign_segments(spans, clips, rng, zoom=1.20, punch_times=(), opener=None):
+    """Every clip is used before any clip is used twice. The opening shot is the clip that matches the
+    first line (`opener`, an index) when it is bright enough; otherwise the most dynamic (and not-dark)
+    moment among all clips."""
     n = len(clips)
     taken = {i: [] for i in range(n)}
     order = list(range(n))
@@ -2532,7 +2538,11 @@ def assign_segments(spans, clips, rng, zoom=1.20, punch_times=()):
                 luma = c.get("luma")
                 bright = 1.0 if luma is None else 0.55 + 0.45 * min(luma / 100.0, 1.2)
                 cands.append((score_k * bright, k, off_k))
-            score, ci, off = max(cands)
+            if opener is not None and 0 <= opener < n and (clips[opener].get("luma") is None
+                                                           or clips[opener]["luma"] >= LUMA_MIN):
+                score, ci, off = next(x for x in cands if x[1] == opener)
+            else:
+                score, ci, off = max(cands)
         else:
             pool = [k for k in order if k != prev] or order
             least = min(uses[k] for k in pool)
@@ -2747,12 +2757,16 @@ def create_video(post, output_path="final_output.mp4"):
     style = {**DEFAULT_STYLE, **(post.get("style") or {})}
     punches = interrupt_times(timings, total, markers)
     spans = plan_spans(total, timings, _rng, force=[t for t, _ in markers] + punches, pace=style["pace"])
-    clips = fetch_clips(post["visual_queries"], want=min(10 if total > 40 else 8, len(spans)))
+    clips = fetch_clips(post["visual_queries"], want=min(12 if total > 40 else 10, len(spans)))
+    first_q = (post.get("visual_queries") or [None])[0]
+    opener = next((k for k, c in enumerate(clips) if first_q and c.get("q") == first_q), None)
     if markers:
         log(f"[Video] numbered list: {len(markers)} items at "
             + ", ".join(f"{t:.0f}s" for t, _ in markers))
-    segments = assign_segments(spans, clips, _rng, zoom=style["zoom"], punch_times=punches)
+    segments = assign_segments(spans, clips, _rng, zoom=style["zoom"], punch_times=punches, opener=opener)
     log(f"[Video] pattern interrupts at " + (", ".join(f"{t:.1f}s" for t in punches) or "none"))
+    log(f"[Video] opening shot: " + (f"'{clips[segments[0]['clip']].get('q')}' "
+        + ("(matches the first line)" if segments[0]["clip"] == opener else "(most dynamic clip)")))
     log(f"[Video] {len(segments)} cuts over {len(clips)} clips "
         f"({len(segments) - len({g['clip'] for g in segments})} repeated); opening shot motion score "
         f"{segments[0]['score']:.1f}")

@@ -32,5 +32,22 @@
     "engine": "kokoro",
     "duration": 385.5,
     "theme": "green"
+  },
+  {
+    "date": "2026-12-14T04:59:52+00:00",
+    "video_id": "IL-bcD2xtnk",
+    "title": "How to Deal With Guilt Tripping: 3 Scripts That Work",
+    "structure": "warning_signs",
+    "chapters": [
+      "Stage One Playing Victim",
+      "Stage Two Reversing Blame",
+      "Stage Three Silent Ultimatums"
+    ],
+    "numbered": false,
+    "words": 555,
+    "privacy": "private",
+    "engine": "kokoro",
+    "duration": 234.8,
+    "theme": "cyan"
   }
 ]

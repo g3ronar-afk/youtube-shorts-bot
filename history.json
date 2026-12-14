@@ -149,7 +149,7 @@
     "voice": "en-US-AndrewNeural",
     "theme": "green",
     "duration": 15.9,
-    "views": 555,
+    "views": 556,
     "likes": 17,
     "comments": 0
   },
@@ -191,7 +191,7 @@
     "voice": "en-US-BrianNeural",
     "theme": "gold",
     "duration": 15.7,
-    "views": 1134,
+    "views": 1136,
     "likes": 25,
     "comments": 0
   },
@@ -497,7 +497,7 @@
       "pb81162",
       "pb160975"
     ],
-    "views": 805,
+    "views": 807,
     "likes": 11,
     "comments": 2
   },
@@ -546,7 +546,7 @@
       "pb73847",
       "pb47221"
     ],
-    "views": 109,
+    "views": 110,
     "likes": 1,
     "comments": 0
   },
@@ -646,7 +646,7 @@
       "pb56959",
       "pb258792"
     ],
-    "views": 589,
+    "views": 588,
     "likes": 8,
     "comments": 0
   },
@@ -670,7 +670,7 @@
       "pb4954",
       "pb172759"
     ],
-    "views": 301,
+    "views": 305,
     "likes": 5,
     "comments": 0
   },
@@ -718,7 +718,7 @@
       "badge": "right",
       "bar": false
     },
-    "views": 150,
+    "views": 154,
     "likes": 1,
     "comments": 0
   },
@@ -768,7 +768,7 @@
       "badge": "left",
       "bar": false
     },
-    "views": 51,
+    "views": 68,
     "likes": 1,
     "comments": 0
   },
@@ -814,7 +814,7 @@
       "badge": "right",
       "bar": true
     },
-    "views": 205,
+    "views": 247,
     "likes": 1,
     "comments": 0
   },
@@ -862,7 +862,7 @@
       "badge": "left",
       "bar": false
     },
-    "views": 202,
+    "views": 276,
     "likes": 1,
     "comments": 0
   },
@@ -909,6 +909,54 @@
       "hook": 0.11,
       "badge": "right",
       "bar": true
+    },
+    "views": 141,
+    "likes": 1,
+    "comments": 0
+  },
+  {
+    "date": "2026-12-14T07:02:10+00:00",
+    "video_id": "bzbusaAgAMA",
+    "format": "exact_words",
+    "ending": "loop",
+    "title": "Why Do They Accuse You of Being Fake?",
+    "hook": "When your best friend calls you fake, say four words.",
+    "script": "When your best friend calls you fake, say four words. That accusation protects a trauma bonding relationship. Look at them and say, 'That sounds like you.' That is where the trap breaks. Projection only works when you defend yourself. So next time they start blaming you,",
+    "next_teaser": "The three-word phrase that ends gaslighting",
+    "setting": "friends",
+    "lens": "myth",
+    "stance": "storyteller",
+    "title_shape": "question",
+    "searches": [
+      "gaslighting at work by boss",
+      "gaslighting at workplace",
+      "trauma bonding elita",
+      "how to handle gaslighting at work",
+      "trauma bonding relationship",
+      "trauma bonding with a narcissist"
+    ],
+    "target_search": "trauma bonding relationship",
+    "voice": "en-US-ChristopherNeural",
+    "theme": "gold",
+    "duration": 18.3,
+    "clips": [
+      "pb43459",
+      "pb363873",
+      "pb258792",
+      "pb39120",
+      "pb4852",
+      "pb1044",
+      "pb145582",
+      "pb213455"
+    ],
+    "style": {
+      "grade": "teal",
+      "cap": "mid",
+      "zoom": 1.12,
+      "pace": 0.85,
+      "hook": 0.15,
+      "badge": "right",
+      "bar": false
     }
   }
 ]

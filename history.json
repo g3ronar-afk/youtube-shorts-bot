@@ -246,8 +246,8 @@
     "views": 1136,
     "likes": 25,
     "comments": 0,
-    "a_views": 1134,
-    "avp": 84.4,
+    "a_views": 1136,
+    "avp": 84.6,
     "avd": 13.0,
     "subs": 4
   },
@@ -669,8 +669,8 @@
     "views": 110,
     "likes": 1,
     "comments": 0,
-    "a_views": 107,
-    "avp": 122.6,
+    "a_views": 110,
+    "avp": 122.0,
     "avd": 15.0,
     "subs": 0
   },
@@ -702,8 +702,8 @@
     "likes": 7,
     "comments": 0,
     "a_views": 309,
-    "avp": 53.2,
-    "avd": 34.0,
+    "avp": 52.9,
+    "avd": 33.0,
     "subs": 1
   },
   {
@@ -757,9 +757,9 @@
     "views": 801,
     "likes": 10,
     "comments": 0,
-    "a_views": 800,
-    "avp": 87.4,
-    "avd": 13.0,
+    "a_views": 801,
+    "avp": 87.6,
+    "avd": 14.0,
     "subs": 0
   },
   {
@@ -785,7 +785,7 @@
     "views": 588,
     "likes": 8,
     "comments": 0,
-    "a_views": 589,
+    "a_views": 588,
     "avp": 59.0,
     "avd": 12.0,
     "subs": 0
@@ -814,7 +814,7 @@
     "likes": 5,
     "comments": 0,
     "a_views": 304,
-    "avp": 97.2,
+    "avp": 96.6,
     "avd": 17.0,
     "subs": 0
   },
@@ -865,8 +865,8 @@
     "views": 154,
     "likes": 1,
     "comments": 0,
-    "a_views": 142,
-    "avp": 89.1,
+    "a_views": 153,
+    "avp": 88.8,
     "avd": 22.0,
     "subs": 0
   },
@@ -919,9 +919,9 @@
     "views": 68,
     "likes": 1,
     "comments": 0,
-    "a_views": 49,
-    "avp": 41.5,
-    "avd": 29.0,
+    "a_views": 68,
+    "avp": 43.2,
+    "avd": 31.0,
     "subs": 0
   },
   {
@@ -966,11 +966,11 @@
       "badge": "right",
       "bar": true
     },
-    "views": 247,
+    "views": 249,
     "likes": 1,
     "comments": 0,
-    "a_views": 178,
-    "avp": 58.1,
+    "a_views": 237,
+    "avp": 56.5,
     "avd": 9.0,
     "subs": 0
   },
@@ -1018,9 +1018,13 @@
       "badge": "left",
       "bar": false
     },
-    "views": 280,
+    "views": 281,
     "likes": 1,
-    "comments": 0
+    "comments": 0,
+    "a_views": 263,
+    "avp": 66.2,
+    "avd": 14.0,
+    "subs": 0
   },
   {
     "date": "2026-12-12T15:00:05+00:00",
@@ -1066,9 +1070,13 @@
       "badge": "right",
       "bar": true
     },
-    "views": 148,
+    "views": 151,
     "likes": 1,
-    "comments": 0
+    "comments": 0,
+    "a_views": 122,
+    "avp": 79.2,
+    "avd": 18.0,
+    "subs": 0
   },
   {
     "date": "2026-12-14T07:02:10+00:00",
@@ -1114,7 +1122,7 @@
       "badge": "right",
       "bar": false
     },
-    "views": 68,
+    "views": 134,
     "likes": 0,
     "comments": 0
   },
@@ -1159,6 +1167,54 @@
       "pace": 0.85,
       "hook": 0.11,
       "badge": "left",
+      "bar": true
+    },
+    "views": 153,
+    "likes": 0,
+    "comments": 0
+  },
+  {
+    "date": "2026-12-15T13:16:23+00:00",
+    "video_id": "f5yx6rRz2xQ",
+    "format": "stoic_rule",
+    "ending": "next_part",
+    "title": "Why Silence Defeats A Narcissist Boss At Work (Part 2)",
+    "hook": "Marcus Aurelius wouldn't clear his name in Slack.",
+    "script": "Marcus Aurelius wouldn't clear his name in Slack. Your narcissist boss at work lied in the group chat. Rushing to explain surrenders your peace. Silence proves their rumors hold no power over you. Part 3 exposes their office divide and conquer tactics.",
+    "next_teaser": "Exposing the office divide and conquer",
+    "setting": "team",
+    "lens": "stoic",
+    "stance": "mentor",
+    "title_shape": "challenge",
+    "searches": [
+      "narcissist boss at work"
+    ],
+    "target_search": "narcissist boss at work",
+    "hook_type": "stoic",
+    "series_id": "s20261214144319109",
+    "series_name": "Handling A Gaslighting Boss",
+    "series_part": 2,
+    "series_of": 4,
+    "voice": "en-US-GuyNeural",
+    "theme": "cyan",
+    "duration": 16.0,
+    "clips": [
+      "pb4731",
+      "pb9490",
+      "pb215471",
+      "pb212540",
+      "pb171044",
+      "pb6387",
+      "pb133707",
+      "pb22070"
+    ],
+    "style": {
+      "grade": "dusk",
+      "cap": "high",
+      "zoom": 1.3,
+      "pace": 0.85,
+      "hook": 0.15,
+      "badge": "right",
       "bar": true
     }
   }

@@ -810,7 +810,7 @@
       "pb4954",
       "pb172759"
     ],
-    "views": 307,
+    "views": 308,
     "likes": 5,
     "comments": 0,
     "a_views": 304,
@@ -862,7 +862,7 @@
       "badge": "right",
       "bar": false
     },
-    "views": 154,
+    "views": 155,
     "likes": 1,
     "comments": 0,
     "a_views": 153,
@@ -1122,7 +1122,7 @@
       "badge": "right",
       "bar": false
     },
-    "views": 134,
+    "views": 138,
     "likes": 0,
     "comments": 0
   },
@@ -1169,7 +1169,7 @@
       "badge": "left",
       "bar": true
     },
-    "views": 153,
+    "views": 154,
     "likes": 0,
     "comments": 0
   },
@@ -1216,6 +1216,52 @@
       "hook": 0.15,
       "badge": "right",
       "bar": true
+    },
+    "views": 59,
+    "likes": 1,
+    "comments": 0
+  },
+  {
+    "date": "2026-12-15T19:45:45+00:00",
+    "video_id": "s9RxTxOOpPk",
+    "format": "decode_tactic",
+    "ending": "next_part",
+    "title": "How to Neutralize Narcissist Boss Triangulation (Part 3)",
+    "hook": "Three words neutralize a manager's divide and conquer.",
+    "script": "Three words neutralize a manager's divide and conquer. A narcissist boss uses triangulation daily. They praise Mark to make you compete. Now watch what happens next. Say: 'Let us discuss this together.' Part 4 exposes the fatal paper trail mistake.",
+    "next_teaser": "The fatal workplace paper trail mistake",
+    "setting": "aftermath",
+    "lens": "mistake",
+    "stance": "storyteller",
+    "title_shape": "how",
+    "searches": [
+      "narcissist boss triangulation"
+    ],
+    "target_search": "narcissist boss triangulation",
+    "hook_type": "number",
+    "series_id": "s20261214144319109",
+    "series_name": "Handling A Gaslighting Boss",
+    "series_part": 3,
+    "series_of": 4,
+    "voice": "en-US-BrianNeural",
+    "theme": "cyan",
+    "duration": 14.4,
+    "clips": [
+      "pb46282",
+      "pb17310",
+      "pb108640",
+      "pb2988",
+      "pb3132",
+      "pb148596"
+    ],
+    "style": {
+      "grade": "cool",
+      "cap": "mid",
+      "zoom": 1.12,
+      "pace": 1.0,
+      "hook": 0.11,
+      "badge": "left",
+      "bar": false
     }
   }
 ]

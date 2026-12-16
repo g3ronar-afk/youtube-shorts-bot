@@ -1,49 +1,51 @@
 {
-  "active": {
-    "id": "s20261214144319109",
-    "name": "Handling A Gaslighting Boss",
-    "started": "2026-12-14T14:43:19+00:00",
-    "target_search": "narcissistic boss gaslighting",
-    "playlist_id": "PLUB02mxzRYLE",
-    "parts": [
-      {
-        "n": 1,
-        "topic": "Use the neutral response 'Noted for now' to stop validating a manager who denies giving previous instructions without provoking a fight.",
-        "promise": "The three-word phrase that ends gaslighting",
-        "search": "narcissistic boss gaslighting",
-        "format": "exact_words",
-        "video_id": "QpnhOVMaQpg",
-        "title": "Say This When Your Boss Gaslights You (Part 1)"
-      },
-      {
-        "n": 2,
-        "topic": "Marcus Aurelius explains why rushing to correct a supervisor's rumors among coworkers only cements their authority over your emotions.",
-        "promise": "Stoic defense against workplace sabotage",
-        "search": "narcissist boss at work",
-        "format": "stoic_rule",
-        "video_id": "f5yx6rRz2xQ",
-        "title": "Why Silence Defeats A Narcissist Boss At Work (Part 2)"
-      },
-      {
-        "n": 3,
-        "topic": "Expose triangulation by recognizing how an insecure manager feeds selective praise and criticism to turn teammates into rivals.",
-        "promise": "Exposing the office divide and conquer",
-        "search": "narcissist boss triangulation",
-        "format": "decode_tactic",
-        "video_id": "s9RxTxOOpPk",
-        "title": "How to Neutralize Narcissist Boss Triangulation (Part 3)"
-      },
-      {
-        "n": 4,
-        "topic": "Avoid venting on company messaging channels right after a confrontation and instead log an objective timestamped recap.",
-        "promise": "The fatal workplace paper trail mistake",
-        "search": "narcissist boss how to deal",
-        "format": "after_mistake",
-        "video_id": null,
-        "title": null
-      }
-    ]
-  },
-  "finished": [],
+  "active": null,
+  "finished": [
+    {
+      "id": "s20261214144319109",
+      "name": "Handling A Gaslighting Boss",
+      "started": "2026-12-14T14:43:19+00:00",
+      "target_search": "narcissistic boss gaslighting",
+      "playlist_id": "PLUB02mxzRYLE",
+      "parts": [
+        {
+          "n": 1,
+          "topic": "Use the neutral response 'Noted for now' to stop validating a manager who denies giving previous instructions without provoking a fight.",
+          "promise": "The three-word phrase that ends gaslighting",
+          "search": "narcissistic boss gaslighting",
+          "format": "exact_words",
+          "video_id": "QpnhOVMaQpg",
+          "title": "Say This When Your Boss Gaslights You (Part 1)"
+        },
+        {
+          "n": 2,
+          "topic": "Marcus Aurelius explains why rushing to correct a supervisor's rumors among coworkers only cements their authority over your emotions.",
+          "promise": "Stoic defense against workplace sabotage",
+          "search": "narcissist boss at work",
+          "format": "stoic_rule",
+          "video_id": "f5yx6rRz2xQ",
+          "title": "Why Silence Defeats A Narcissist Boss At Work (Part 2)"
+        },
+        {
+          "n": 3,
+          "topic": "Expose triangulation by recognizing how an insecure manager feeds selective praise and criticism to turn teammates into rivals.",
+          "promise": "Exposing the office divide and conquer",
+          "search": "narcissist boss triangulation",
+          "format": "decode_tactic",
+          "video_id": "s9RxTxOOpPk",
+          "title": "How to Neutralize Narcissist Boss Triangulation (Part 3)"
+        },
+        {
+          "n": 4,
+          "topic": "Avoid venting on company messaging channels right after a confrontation and instead log an objective timestamped recap.",
+          "promise": "The fatal workplace paper trail mistake",
+          "search": "narcissist boss how to deal",
+          "format": "after_mistake",
+          "video_id": "pxYAdLhXQvE",
+          "title": "Why Your Written Proof Backfires At Work (Part 4)"
+        }
+      ]
+    }
+  ],
   "playlists": {}
 }

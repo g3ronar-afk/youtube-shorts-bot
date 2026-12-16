@@ -261,7 +261,7 @@
     "voice": "en-US-BrianNeural",
     "theme": "red",
     "duration": 16.1,
-    "views": 237,
+    "views": 238,
     "likes": 4,
     "comments": 0,
     "a_views": 237,
@@ -609,7 +609,7 @@
       "pb81162",
       "pb160975"
     ],
-    "views": 807,
+    "views": 808,
     "likes": 11,
     "comments": 2,
     "a_views": 807,
@@ -813,7 +813,7 @@
     "views": 309,
     "likes": 5,
     "comments": 0,
-    "a_views": 305,
+    "a_views": 307,
     "avp": 96.6,
     "avd": 17.0,
     "subs": 0
@@ -969,7 +969,7 @@
     "views": 250,
     "likes": 1,
     "comments": 0,
-    "a_views": 247,
+    "a_views": 249,
     "avp": 57.2,
     "avd": 9.0,
     "subs": 0
@@ -1021,8 +1021,8 @@
     "views": 281,
     "likes": 1,
     "comments": 0,
-    "a_views": 280,
-    "avp": 66.1,
+    "a_views": 281,
+    "avp": 64.8,
     "avd": 14.0,
     "subs": 0
   },
@@ -1073,9 +1073,9 @@
     "views": 149,
     "likes": 1,
     "comments": 0,
-    "a_views": 148,
-    "avp": 76.0,
-    "avd": 17.0,
+    "a_views": 149,
+    "avp": 78.4,
+    "avd": 18.0,
     "subs": 0
   },
   {
@@ -1125,9 +1125,9 @@
     "views": 147,
     "likes": 0,
     "comments": 0,
-    "a_views": 14,
-    "avp": 76.7,
-    "avd": 14.0,
+    "a_views": 131,
+    "avp": 69.5,
+    "avd": 13.0,
     "subs": 0
   },
   {
@@ -1173,9 +1173,13 @@
       "badge": "left",
       "bar": true
     },
-    "views": 158,
+    "views": 160,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "a_views": 140,
+    "avp": 90.0,
+    "avd": 13.0,
+    "subs": 0
   },
   {
     "date": "2026-12-15T13:16:23+00:00",
@@ -1221,7 +1225,7 @@
       "badge": "right",
       "bar": true
     },
-    "views": 93,
+    "views": 94,
     "likes": 1,
     "comments": 0
   },
@@ -1267,7 +1271,7 @@
       "badge": "left",
       "bar": false
     },
-    "views": 62,
+    "views": 64,
     "likes": 1,
     "comments": 0
   },
@@ -1316,7 +1320,7 @@
       "badge": "right",
       "bar": false
     },
-    "views": 3,
+    "views": 12,
     "likes": 0,
     "comments": 0
   },
@@ -1364,6 +1368,54 @@
       "hook": 0.15,
       "badge": "right",
       "bar": false
+    },
+    "views": 185,
+    "likes": 1,
+    "comments": 0
+  },
+  {
+    "date": "2026-12-16T23:28:42+00:00",
+    "video_id": "dhmCro6oM0Y",
+    "format": "stoic_rule",
+    "ending": "next_part",
+    "title": "How to Respond to a Narcissist Irrational Anger (Part 1)",
+    "hook": "When your brother screams across the holiday table.",
+    "script": "When your brother screams across the holiday table. You wonder how to respond to a narcissist irrational anger. Marcus Aurelius taught that calm minds stay unshakeable. Ask three questions. Is this my chaos? Do they want my reaction? Now watch what happens next. Quiet boundaries destroy their leverage. Part 2 gives the exact sentence that stops irrational rage.",
+    "next_teaser": "Exact sentence that stops irrational rage",
+    "setting": "family",
+    "lens": "selftest",
+    "stance": "storyteller",
+    "title_shape": "say",
+    "searches": [
+      "how to respond to a narcissist irrational anger"
+    ],
+    "target_search": "how to respond to a narcissist irrational anger",
+    "hook_type": "callout",
+    "series_id": "s20261216232251938",
+    "series_name": "Responding To Narcissist Irrational Anger",
+    "series_part": 1,
+    "series_of": 3,
+    "voice": "en-US-AndrewNeural",
+    "theme": "gold",
+    "duration": 20.1,
+    "clips": [
+      "pb237643",
+      "pb272632",
+      "pb258796",
+      "pb14",
+      "pb298103",
+      "pb7924",
+      "pb28659",
+      "pb154401"
+    ],
+    "style": {
+      "grade": "dusk",
+      "cap": "high",
+      "zoom": 1.12,
+      "pace": 1.0,
+      "hook": 0.11,
+      "badge": "left",
+      "bar": true
     }
   }
 ]

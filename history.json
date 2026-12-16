@@ -1221,7 +1221,7 @@
       "badge": "right",
       "bar": true
     },
-    "views": 91,
+    "views": 93,
     "likes": 1,
     "comments": 0
   },
@@ -1267,7 +1267,7 @@
       "badge": "left",
       "bar": false
     },
-    "views": 61,
+    "views": 62,
     "likes": 1,
     "comments": 0
   },
@@ -1313,6 +1313,55 @@
       "zoom": 1.3,
       "pace": 0.85,
       "hook": 0.11,
+      "badge": "right",
+      "bar": false
+    },
+    "views": 3,
+    "likes": 0,
+    "comments": 0
+  },
+  {
+    "date": "2026-12-16T11:54:14+00:00",
+    "video_id": "rzzlyHT-8dg",
+    "format": "red_flags",
+    "ending": "mic_drop",
+    "title": "Spot Signs of Emotional Manipulation in Relationships",
+    "hook": "They apologized, but somehow you ended up saying sorry.",
+    "script": "They apologized, but somehow you ended up saying sorry. Watch for these signs of emotional manipulation in relationships. One: your sister says sorry, then blames your reaction. Two: she demands comfort. Now watch what happens next. Three: your pain becomes her punishment. Silence tests their sincerity.",
+    "next_teaser": "Why manipulators hate quiet boundaries",
+    "setting": "apology",
+    "lens": "scene",
+    "stance": "friend",
+    "title_shape": "challenge",
+    "searches": [
+      "toxic family stories",
+      "signs of narcissistic manipulation",
+      "early signs of manipulation",
+      "toxic family members",
+      "signs of emotional manipulation in relationships",
+      "toxic family relationship"
+    ],
+    "target_search": "signs of emotional manipulation in relationships",
+    "hook_type": "scene",
+    "voice": "en-US-ChristopherNeural",
+    "theme": "red",
+    "duration": 22.7,
+    "clips": [
+      "pb167329",
+      "pb65903",
+      "pb385408",
+      "pb181864",
+      "pb226516",
+      "pb171272",
+      "pb5798",
+      "pb220338"
+    ],
+    "style": {
+      "grade": "teal",
+      "cap": "mid",
+      "zoom": 1.2,
+      "pace": 1.2,
+      "hook": 0.15,
       "badge": "right",
       "bar": false
     }

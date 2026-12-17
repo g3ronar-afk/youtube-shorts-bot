@@ -1,40 +1,5 @@
 {
-  "active": {
-    "id": "s20261216232251938",
-    "name": "Responding To Narcissist Irrational Anger",
-    "started": "2026-12-16T23:22:51+00:00",
-    "target_search": "how to respond to a narcissist irrational anger",
-    "playlist_id": "PLf9rftniGXm8",
-    "parts": [
-      {
-        "n": 1,
-        "topic": "This video explains why setting unyielding quiet boundaries disarms a manipulator trying to provoke an emotional reaction.",
-        "promise": "Why manipulators hate quiet boundaries",
-        "search": "how to respond to a narcissist irrational anger",
-        "format": "stoic_rule",
-        "video_id": "dhmCro6oM0Y",
-        "title": "How to Respond to a Narcissist Irrational Anger (Part 1)"
-      },
-      {
-        "n": 2,
-        "topic": "This video gives the exact sentence to use when a manipulator explodes with irrational anger to maintain control without arguing.",
-        "promise": "Exact sentence that stops irrational rage",
-        "search": "how to respond to a narcissist",
-        "format": "exact_words",
-        "video_id": "HSo6C7GkUhA",
-        "title": "How Smart People Respond to a Narcissist Text (Part 2)"
-      },
-      {
-        "n": 3,
-        "topic": "This video reveals the most common mistake made immediately after standing firm during an argument and how to stay grounded.",
-        "promise": "How to survive the quiet discard phase",
-        "search": "how to react to a narcissist",
-        "format": "after_mistake",
-        "video_id": null,
-        "title": null
-      }
-    ]
-  },
+  "active": null,
   "finished": [
     {
       "id": "s20261214144319109",
@@ -78,6 +43,42 @@
           "format": "after_mistake",
           "video_id": "pxYAdLhXQvE",
           "title": "Why Your Written Proof Backfires At Work (Part 4)"
+        }
+      ]
+    },
+    {
+      "id": "s20261216232251938",
+      "name": "Responding To Narcissist Irrational Anger",
+      "started": "2026-12-16T23:22:51+00:00",
+      "target_search": "how to respond to a narcissist irrational anger",
+      "playlist_id": "PLf9rftniGXm8",
+      "parts": [
+        {
+          "n": 1,
+          "topic": "This video explains why setting unyielding quiet boundaries disarms a manipulator trying to provoke an emotional reaction.",
+          "promise": "Why manipulators hate quiet boundaries",
+          "search": "how to respond to a narcissist irrational anger",
+          "format": "stoic_rule",
+          "video_id": "dhmCro6oM0Y",
+          "title": "How to Respond to a Narcissist Irrational Anger (Part 1)"
+        },
+        {
+          "n": 2,
+          "topic": "This video gives the exact sentence to use when a manipulator explodes with irrational anger to maintain control without arguing.",
+          "promise": "Exact sentence that stops irrational rage",
+          "search": "how to respond to a narcissist",
+          "format": "exact_words",
+          "video_id": "HSo6C7GkUhA",
+          "title": "How Smart People Respond to a Narcissist Text (Part 2)"
+        },
+        {
+          "n": 3,
+          "topic": "This video reveals the most common mistake made immediately after standing firm during an argument and how to stay grounded.",
+          "promise": "How to survive the quiet discard phase",
+          "search": "how to react to a narcissist",
+          "format": "after_mistake",
+          "video_id": "jAUVxXavPhs",
+          "title": "Why Your Silence Ruins Their Control (Part 3)"
         }
       ]
     }

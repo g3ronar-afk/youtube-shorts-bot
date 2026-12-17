@@ -279,7 +279,7 @@
     "voice": "en-US-BrianNeural",
     "theme": "gold",
     "duration": 13.1,
-    "views": 385,
+    "views": 386,
     "likes": 4,
     "comments": 0,
     "a_views": 385,
@@ -383,8 +383,8 @@
     "views": 331,
     "likes": 4,
     "comments": 0,
-    "a_views": 329,
-    "avp": 103.9,
+    "a_views": 331,
+    "avp": 104.1,
     "avd": 15.0,
     "subs": 0
   },
@@ -785,8 +785,8 @@
     "views": 589,
     "likes": 8,
     "comments": 0,
-    "a_views": 588,
-    "avp": 59.0,
+    "a_views": 589,
+    "avp": 58.9,
     "avd": 12.0,
     "subs": 0
   },
@@ -810,11 +810,11 @@
       "pb4954",
       "pb172759"
     ],
-    "views": 309,
+    "views": 317,
     "likes": 5,
     "comments": 0,
-    "a_views": 307,
-    "avp": 96.6,
+    "a_views": 309,
+    "avp": 95.8,
     "avd": 17.0,
     "subs": 0
   },
@@ -865,7 +865,7 @@
     "views": 156,
     "likes": 1,
     "comments": 0,
-    "a_views": 154,
+    "a_views": 155,
     "avp": 87.4,
     "avd": 21.0,
     "subs": 0
@@ -969,8 +969,8 @@
     "views": 250,
     "likes": 1,
     "comments": 0,
-    "a_views": 249,
-    "avp": 57.2,
+    "a_views": 250,
+    "avp": 56.8,
     "avd": 9.0,
     "subs": 0
   },
@@ -1122,12 +1122,12 @@
       "badge": "right",
       "bar": false
     },
-    "views": 147,
+    "views": 150,
     "likes": 0,
     "comments": 0,
-    "a_views": 131,
-    "avp": 69.5,
-    "avd": 13.0,
+    "a_views": 148,
+    "avp": 67.7,
+    "avd": 12.0,
     "subs": 0
   },
   {
@@ -1173,12 +1173,12 @@
       "badge": "left",
       "bar": true
     },
-    "views": 160,
+    "views": 162,
     "likes": 0,
     "comments": 0,
-    "a_views": 140,
-    "avp": 90.0,
-    "avd": 13.0,
+    "a_views": 169,
+    "avp": 85.1,
+    "avd": 12.0,
     "subs": 0
   },
   {
@@ -1225,9 +1225,13 @@
       "badge": "right",
       "bar": true
     },
-    "views": 95,
+    "views": 102,
     "likes": 1,
-    "comments": 0
+    "comments": 0,
+    "a_views": 91,
+    "avp": 65.8,
+    "avd": 11.0,
+    "subs": 0
   },
   {
     "date": "2026-12-15T19:45:45+00:00",
@@ -1271,9 +1275,13 @@
       "badge": "left",
       "bar": false
     },
-    "views": 67,
+    "views": 69,
     "likes": 1,
-    "comments": 0
+    "comments": 0,
+    "a_views": 61,
+    "avp": 94.4,
+    "avd": 14.0,
+    "subs": 0
   },
   {
     "date": "2026-12-16T08:03:58+00:00",
@@ -1320,7 +1328,7 @@
       "badge": "right",
       "bar": false
     },
-    "views": 12,
+    "views": 15,
     "likes": 0,
     "comments": 0
   },
@@ -1369,7 +1377,7 @@
       "badge": "right",
       "bar": false
     },
-    "views": 194,
+    "views": 220,
     "likes": 1,
     "comments": 0
   },
@@ -1417,7 +1425,7 @@
       "badge": "left",
       "bar": true
     },
-    "views": 157,
+    "views": 268,
     "likes": 1,
     "comments": 0
   },
@@ -1466,6 +1474,53 @@
       "hook": 0.11,
       "badge": "right",
       "bar": false
+    },
+    "views": 332,
+    "likes": 4,
+    "comments": 0
+  },
+  {
+    "date": "2026-12-17T21:03:29+00:00",
+    "video_id": "jAUVxXavPhs",
+    "format": "after_mistake",
+    "ending": "mic_drop",
+    "title": "Why Your Silence Ruins Their Control (Part 3)",
+    "hook": "They expect a guilt text after the weekend handoff.",
+    "script": "They expect a guilt text after the weekend handoff. Knowing how to react to a narcissist requires quiet. At the curb, they say you ruined everything. Here is what changes everything. They mean: your calm broke my control. Silence is your ultimate power.",
+    "next_teaser": "",
+    "setting": "coparent",
+    "lens": "translate",
+    "stance": "coach",
+    "title_shape": "truth",
+    "searches": [
+      "how to react to a narcissist"
+    ],
+    "target_search": "how to react to a narcissist",
+    "hook_type": "forbidden",
+    "series_id": "s20261216232251938",
+    "series_name": "Responding To Narcissist Irrational Anger",
+    "series_part": 3,
+    "series_of": 3,
+    "voice": "en-US-GuyNeural",
+    "theme": "red",
+    "duration": 17.1,
+    "clips": [
+      "pb135035",
+      "pb208770",
+      "pb63241",
+      "pb61292",
+      "pb149590",
+      "pb258796",
+      "pb43630"
+    ],
+    "style": {
+      "grade": "teal",
+      "cap": "high",
+      "zoom": 1.3,
+      "pace": 1.0,
+      "hook": 0.15,
+      "badge": "left",
+      "bar": true
     }
   }
 ]

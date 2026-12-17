@@ -466,7 +466,7 @@
       "pb258796",
       "pb224387"
     ],
-    "views": 866,
+    "views": 867,
     "likes": 13,
     "comments": 0,
     "a_views": 866,
@@ -862,7 +862,7 @@
       "badge": "right",
       "bar": false
     },
-    "views": 155,
+    "views": 156,
     "likes": 1,
     "comments": 0,
     "a_views": 154,
@@ -1018,7 +1018,7 @@
       "badge": "left",
       "bar": false
     },
-    "views": 281,
+    "views": 282,
     "likes": 1,
     "comments": 0,
     "a_views": 281,
@@ -1225,7 +1225,7 @@
       "badge": "right",
       "bar": true
     },
-    "views": 94,
+    "views": 95,
     "likes": 1,
     "comments": 0
   },
@@ -1271,7 +1271,7 @@
       "badge": "left",
       "bar": false
     },
-    "views": 64,
+    "views": 67,
     "likes": 1,
     "comments": 0
   },
@@ -1369,7 +1369,7 @@
       "badge": "right",
       "bar": false
     },
-    "views": 185,
+    "views": 194,
     "likes": 1,
     "comments": 0
   },
@@ -1416,6 +1416,56 @@
       "hook": 0.11,
       "badge": "left",
       "bar": true
+    },
+    "views": 157,
+    "likes": 1,
+    "comments": 0
+  },
+  {
+    "date": "2026-12-17T06:23:27+00:00",
+    "video_id": "HSo6C7GkUhA",
+    "format": "exact_words",
+    "ending": "next_part",
+    "title": "How Smart People Respond to a Narcissist Text (Part 2)",
+    "hook": "Their angry text demands a fight.",
+    "script": "Their angry text demands a fight. Send this instead. Send this instead. Here is how to respond to a narcissist. When your long-distance partner spams angry paragraphs, text: I hear your frustration. Now watch what happens next. Validation starves their drama loop. Mute your phone for ten minutes. Part 3 reveals how to survive the quiet discard phase.",
+    "next_teaser": "How to survive the quiet discard phase",
+    "setting": "online",
+    "lens": "next10",
+    "stance": "witness",
+    "title_shape": "how",
+    "searches": [
+      "how to respond to a narcissist"
+    ],
+    "target_search": "how to respond to a narcissist",
+    "hook_type": "scene",
+    "series_id": "s20261216232251938",
+    "series_name": "Responding To Narcissist Irrational Anger",
+    "series_part": 2,
+    "series_of": 3,
+    "voice": "en-US-GuyNeural",
+    "theme": "red",
+    "duration": 25.4,
+    "clips": [
+      "pb263962",
+      "pb272633",
+      "pb204526",
+      "pb226516",
+      "pb258796",
+      "pb134872",
+      "pb220350",
+      "pb159306",
+      "pb28412",
+      "pb58142"
+    ],
+    "style": {
+      "grade": "cool",
+      "cap": "low",
+      "zoom": 1.3,
+      "pace": 1.0,
+      "hook": 0.11,
+      "badge": "right",
+      "bar": false
     }
   }
 ]

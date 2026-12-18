@@ -609,7 +609,7 @@
       "pb81162",
       "pb160975"
     ],
-    "views": 808,
+    "views": 809,
     "likes": 11,
     "comments": 2,
     "a_views": 807,
@@ -810,7 +810,7 @@
       "pb4954",
       "pb172759"
     ],
-    "views": 317,
+    "views": 318,
     "likes": 5,
     "comments": 0,
     "a_views": 309,
@@ -1173,7 +1173,7 @@
       "badge": "left",
       "bar": true
     },
-    "views": 162,
+    "views": 163,
     "likes": 0,
     "comments": 0,
     "a_views": 169,
@@ -1225,7 +1225,7 @@
       "badge": "right",
       "bar": true
     },
-    "views": 102,
+    "views": 104,
     "likes": 1,
     "comments": 0,
     "a_views": 91,
@@ -1328,7 +1328,7 @@
       "badge": "right",
       "bar": false
     },
-    "views": 15,
+    "views": 17,
     "likes": 0,
     "comments": 0
   },
@@ -1377,7 +1377,7 @@
       "badge": "right",
       "bar": false
     },
-    "views": 220,
+    "views": 237,
     "likes": 1,
     "comments": 0
   },
@@ -1425,7 +1425,7 @@
       "badge": "left",
       "bar": true
     },
-    "views": 268,
+    "views": 285,
     "likes": 1,
     "comments": 0
   },
@@ -1475,7 +1475,7 @@
       "badge": "right",
       "bar": false
     },
-    "views": 332,
+    "views": 401,
     "likes": 4,
     "comments": 0
   },
@@ -1519,6 +1519,55 @@
       "zoom": 1.3,
       "pace": 1.0,
       "hook": 0.15,
+      "badge": "left",
+      "bar": true
+    },
+    "views": 176,
+    "likes": 0,
+    "comments": 0
+  },
+  {
+    "date": "2026-12-18T05:51:39+00:00",
+    "video_id": "ehfdZxCQAGw",
+    "format": "numbered_list",
+    "ending": "mic_drop",
+    "title": "5 Punishments When A Narcissist Says I Love You",
+    "hook": "If they say I love you, expect five punishments.",
+    "script": "If they say I love you, expect five punishments. When a narcissist says I love you, the last punishment is what breaks you. Number one. The sudden freeze. Sitting on the couch, they pull their hand away and go silent. They manufacture anxiety so you chase their approval. Number two. Shifting rules. In the kitchen, they snap because you greeted them wrong. Moving the goalposts keeps you constantly auditioning for safety. Number three. Debt collection. At dinner, they list every favor they ever did for you. They treat affection as debt you must constantly repay. Number four. Manufactured jealousy. At a party, they whisper with someone while watching your face. They trigger insecurity to control your attention. And this last punishment destroys kind people. Number five. Weaponized empathy. In your bedroom, they claim your boundary broke their heart. Smart people apologize. Instead, pause, breathe, and refuse to manage their emotions. Their guilt is not your debt.",
+    "next_teaser": "The three words that end gaslighting",
+    "setting": "partner",
+    "lens": "mistake",
+    "stance": "mentor",
+    "title_shape": "number_first",
+    "searches": [
+      "stoicism on toxic people",
+      "narcissist says i love you"
+    ],
+    "target_search": "narcissist says i love you",
+    "hook_type": "callout",
+    "voice": "en-US-AndrewNeural",
+    "theme": "gold",
+    "duration": 55.8,
+    "clips": [
+      "pb178472",
+      "pb9490",
+      "pb272632",
+      "pb272633",
+      "pb43040",
+      "pb208770",
+      "pb160975",
+      "pb336603",
+      "pb184539",
+      "pb341767",
+      "pb225112",
+      "pb148054"
+    ],
+    "style": {
+      "grade": "cool",
+      "cap": "low",
+      "zoom": 1.3,
+      "pace": 1.2,
+      "hook": 0.11,
       "badge": "left",
       "bar": true
     }

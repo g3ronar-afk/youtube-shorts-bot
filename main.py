@@ -133,6 +133,7 @@ WINNING_SHORTS = [
     "How manipulators turn your boundaries against you",
     "Say these four words to end their game",
     "Say this phrase when they force you to defend yourself",
+    "5 Punishments When A Narcissist Says I Love You",
 ]
 # Studio, 28 days: ~60% of viewers swipe away in the first seconds. The Short that kept the most viewers
 # (58% stayed to watch, most new subscribers) made a direct claim about boundaries; the one that kept the
@@ -141,15 +142,18 @@ RETENTION_LESSON = (
     "RETENTION LESSON from this channel's Studio data: about 60% of viewers swipe away in the first "
     "seconds. The best Short kept 58% of them (a direct claim about boundaries); a Short titled like a "
     "label ('Recognize This Subtle Guilt Trip Tactic') kept only 29%. Open inside a tense moment or "
-    "with a bold claim, never with a label or a title read aloud.\n"
+    "with a bold claim, never with a label or a title read aloud. The Shorts that kept people named ONE "
+    "specific situation ('When they force you to defend yourself', 'When a narcissist says I love you'), "
+    "and a 56-second list held viewers for 49 seconds.\n"
 )
 # Until real data exists, lean toward formats that match those winners (1.0 = neutral).
 FORMAT_PRIOR = {"numbered_list": 14.0, "say_this": 2.5, "exact_words": 2.0, "red_flags": 1.0,
                 "decode_tactic": 1.5, "reframe": 1.2}
 
-# Long numbered-list Shorts (about 55-80 s of narration).
-LONG_WORDS = (150, 225)             # words the script should aim for
-LONG_HARD_WORDS = (110, 260)        # absolute limits (outside = rejected)
+# Numbered-list Shorts (about 45-55 s of narration). Studio: a 56 s list held viewers for 49 s, far more
+# watch time per viewer than a 15 s clip, so the lists stay long but no longer run past a minute.
+LONG_WORDS = (125, 150)             # words the script should aim for (at about 2.75 words/s = 45-55 s)
+LONG_HARD_WORDS = (100, 180)        # absolute limits (outside = rejected)
 LONG_ENDING_WEIGHTS = {"comment": 5, "mic_drop": 4}
 ORDINALS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7}
 
@@ -640,7 +644,7 @@ def studio_notes(history):
 # ============================================================
 FORMATS = [
     {"name": "numbered_list", "long": True,
-     "brief": "A NUMBERED COUNTDOWN of 5 to 7 items about ONE of: the stages of narcissistic abuse, "
+     "brief": "A NUMBERED COUNTDOWN of 4 to 6 items about ONE of: the stages of narcissistic abuse, "
               "ways narcissists punish or control you, phrases narcissists use, signs someone is "
               "manipulating you, or phrases to say back. This is the channel's best-converting "
               "kind of video. Every item gets a 2-4 word label, one real-life example (what they "
@@ -940,6 +944,72 @@ def ideate_hooks(fmt, history, teaser, notes, concept=None):
     return hooks
 
 
+HOOK_REFINE = os.environ.get("HOOK_REFINE", "1").strip().lower() not in ("0", "false", "no", "off")
+_HOOK_SCORES = {}           # opening -> adjusted critic score from the last pick_best_hook call
+
+
+def prompt_refine(shortlist, fmt=None):
+    numbered = "\n".join(f"{i}. {h}" for i, h in enumerate(shortlist))
+    is_long = bool(fmt and fmt.get("long"))
+    return (
+        "You sharpen the OPENING LINE of YouTube Shorts for a US audience in the niche of narcissistic "
+        "manipulation and Stoic resilience. About 60% of viewers swipe away in the first 2 seconds, so the "
+        "first five words decide everything.\n\n"
+        "For EACH line below write 2 sharper rewrites of 4 to 9 words. Keep its idea and its kind of opening, "
+        "but put the tension in the FIRST FIVE WORDS: a person in one specific moment, the exact words they "
+        "say, or a bold claim. A specific situation beats a general statement ('When they force you to "
+        "defend yourself' beats 'Manipulators twist your words'). Plain spoken English, no emojis, never a "
+        "label or a title read aloud.\n"
+        + ("Every rewrite must keep the NUMBER of items as a word and the topic.\n" if is_long else "")
+        + f"\nLINES:\n{numbered}\n\n"
+        'Return ONLY valid JSON: {"rewrites": [{"from": <index of the line>, "line": "..."}, ... 6 items]}'
+    )
+
+
+def refine_hooks(shortlist, fmt=None):
+    """Sharper rewrites of the critic's top openings (same filters as the first round)."""
+    data = extract_json(call_gemini(prompt_refine(shortlist, fmt), 0.9))
+    raw = data.get("rewrites") if isinstance(data, dict) else data
+    out = []
+    for item in raw or []:
+        src = None
+        if isinstance(item, dict):
+            try:
+                src = int(item.get("from"))
+            except (TypeError, ValueError):
+                src = None
+            item = item.get("line") or item.get("hook") or item.get("text") or ""
+        h = clean_text(_strip_hashtags(str(item))).strip('" ')
+        if not (4 <= len(h.split()) <= 12) or h in shortlist or h in out:
+            continue
+        if any(h.lower().startswith(b) for b in BAD_STARTS) or not hook_ok(h):
+            continue
+        out.append(h)
+        if src is not None and 0 <= src < len(shortlist) and shortlist[src] in _HOOK_TYPE_OF:
+            _HOOK_TYPE_OF[h] = _HOOK_TYPE_OF[shortlist[src]]
+    return out[:6]
+
+
+def pick_hook(hooks, history=None, fmt=None):
+    """Round 1: the critic scores every opening. Round 2 (extra time on the first two seconds): the top 3
+    are rewritten sharper and everything is scored again. Any failure in round 2 keeps the round-1 winner."""
+    best = pick_best_hook(hooks, history)
+    if not HOOK_REFINE or len(_HOOK_SCORES) < 3 or best not in _HOOK_SCORES:
+        return best
+    top = sorted(_HOOK_SCORES, key=_HOOK_SCORES.get, reverse=True)[:3]
+    try:
+        extra = refine_hooks(top, fmt)
+        if not extra:
+            return best
+        winner = pick_best_hook(top + extra, history)
+        log(f"[Hooks] second round: {len(extra)} sharper rewrites scored with the top 3 -> "
+            + ("a rewrite won" if winner in extra else "the original held"))
+        return winner
+    except Exception as e:
+        log(f"[Hooks] second round skipped ({str(e)[:100]}); keeping the first winner")
+        return best
+
+
 def hook_type_bonus(history, min_videos=3, min_total=8):
     """{hook type: -1.5..+1.5} from the REAL retention (average % watched) of the bot's own videos.
     {} until there is enough data (it needs the YouTube Analytics token, see get_token.py)."""
@@ -992,6 +1062,7 @@ def prompt_pick(hooks):
 
 
 def pick_best_hook(hooks, history=None):
+    _HOOK_SCORES.clear()
     data = extract_json(call_gemini(prompt_pick(hooks), 0.2))
     scores = data.get("scores") if isinstance(data, dict) else None
     best = None
@@ -1000,6 +1071,7 @@ def pick_best_hook(hooks, history=None):
             scores = [float(s) for s in scores]
             adj = [scores[i] + hook_adjust(hooks[i], history) for i in range(len(hooks))]
             best = max(range(len(hooks)), key=lambda i: adj[i])
+            _HOOK_SCORES.update(zip(hooks, adj))
             log("[Hooks] scores: " + ", ".join(f"{s:.0f}" for s in scores)
                 + (" | adjusted: " + ", ".join(f"{a:.1f}" for a in adj) if adj != scores else ""))
         except (TypeError, ValueError):
@@ -1043,8 +1115,8 @@ def prompt_script(fmt, ending, target, hook, history, teaser, notes, concept=Non
             "the one nobody warns you about.'); then the items in order. EVERY item starts with "
             "the exact words 'Number one.' 'Number two.' and so on (spelled as words, never "
             "digits). Never use the word 'number' anywhere else. Each item = a 2-4 word label, one real-life example (what they say or do) "
-            "and one short insight, about 25-35 words in total. Choose the number of items (5 to "
-            "7) so the whole script fits the word count. Then the ending.")
+            "and one short insight, about 18-22 words in total. Choose the number of items (4 to "
+            "6) so the whole script fits the word count (the whole video runs about 50 seconds). Then the ending.")
         loop_rule = ("Keep the open loop alive: the LAST item is the most painful or most useful "
                      "one and it pays off the tease. No filler intro, no recap.")
     else:
@@ -1062,17 +1134,21 @@ def prompt_script(fmt, ending, target, hook, history, teaser, notes, concept=Non
                       + ". Do not copy the example. If it reads naturally, use the main words of "
                       "target_search. No hashtags, no quotation marks, different opening words from "
                       "the recent titles below.")
-        banner_rule = ("the number and the topic in 3 to 7 words, e.g. '4 STAGES OF NARCISSISTIC "
-                       "ABUSE'. Readable in one second with the SOUND OFF.")
+        banner_rule = ("the number plus the SPECIFIC situation or tactic in 3 to 8 words, e.g. '5 PUNISHMENTS "
+                       "WHEN A NARCISSIST SAYS I LOVE YOU' or '4 STAGES OF NARCISSISTIC ABUSE'. Readable in "
+                       "one second with the SOUND OFF.")
     else:
         title_rule = ("max 60 characters. Title shape for THIS video: "
                       + ((concept or {}).get("title_text") or "curiosity or a direct challenge")
                       + ". Do not copy the example. If it reads naturally, use the main words of "
                       "target_search. No hashtags, no quotation marks, different opening words from "
                       "the recent titles below.")
-        banner_rule = ("3 to 7 words shown on screen during the first 3 seconds. Must make sense "
-                       "with the SOUND OFF and be readable in one second. Complement the spoken "
-                       "hook, do not copy it.")
+        banner_rule = ("3 to 7 words shown on screen from frame 1 (first 3 seconds). Call out ONE SPECIFIC "
+                       "SITUATION the viewer lives through, never a broad topic. Shapes that work (vary "
+                       "them): 'WHEN THEY FORCE YOU TO DEFEND YOURSELF', 'IF THEY SAY I LOVE YOU AGAIN', "
+                       "'THEY SAY YOU ARE TOO SENSITIVE'. Bad: 'GASLIGHTING', 'NARCISSIST TACTICS'. Must "
+                       "make sense with the SOUND OFF and be readable in one second. Complement the "
+                       "spoken hook, do not copy it.")
     n_queries = 10 if is_long else 6
     return (
         "You write viral YouTube Shorts for a US audience in the niche of narcissistic "
@@ -1232,6 +1308,10 @@ def validate_post(post, history, lo=SCRIPT_MIN_WORDS, hi=SCRIPT_MAX_WORDS):
         soft.append("weak hook opening")
     if len(post["hook"].split()) > 12:
         soft.append("hook too long")
+    ob = str(post.get("on_screen_hook") or "").lower()
+    if ob and not re.search(r"\b(they|them|their|you|your|he|she|says?|said|when|if|why|how|one|two|three|"
+                            r"four|five|six|seven)\b|\d|[\"']", ob):
+        soft.append("on-screen text is a broad topic, not a specific situation")
     if any(a in low for a in AI_ISMS):
         soft.append("AI-sounding filler")
     sents = split_sentences(post["script"])
@@ -1531,7 +1611,7 @@ def generate_post(history, series_state=None):
     hook = None
     try:
         hooks = ideate_hooks(fmt, history, teaser, notes, concept)
-        hook = pick_best_hook(hooks, history)
+        hook = pick_hook(hooks, history, fmt)
         log(f"[Hooks] winner ({_HOOK_TYPE_OF.get(hook, 'type unknown')}): {hook}")
     except QuotaExhausted:
         raise
@@ -2349,12 +2429,12 @@ def render_hook(text, font_path, theme):
     return img
 
 
-def render_cta(lines, font_path, theme):
+def render_cta(lines, font_path, theme, size0=66):
     """Follow prompt: large (readable on a phone), long lines wrap instead of shrinking."""
     lines = [l.upper() for l in lines if l]
     pad_x, pad_y, gap = 40, 18, 6
     max_w = W * 0.90 - 2 * pad_x
-    size = 66
+    size = size0
     while True:
         font = load_font(font_path, size)
         rows = []                                          # (text, belongs to the last input line)
@@ -2390,6 +2470,38 @@ def cta_window(total):
     t1 = total - 0.10
     t0 = max(HOOK_SECONDS + 1.0, t1 - dur)
     return t0, max(t1, t0 + 0.5)
+
+
+# Studio: ask for the follow right AFTER a line lands, not only at the very end after people swiped away.
+MID_CTA_ON = os.environ.get("MID_CTA", "1").strip().lower() not in ("0", "false", "no", "off")
+MID_CTA_TEXTS = ["FOLLOW FOR THE NEXT ONE", "FOLLOW SO YOU DON'T MISS IT", "FOLLOW FOR MORE LIKE THIS"]
+
+
+def mid_cta_text(post, rng):
+    sr = post.get("series")
+    if sr and sr.get("n") and sr["n"] < sr.get("of", 0):
+        return f"FOLLOW FOR PART {sr['n'] + 1}"
+    return rng.choice(MID_CTA_TEXTS)
+
+
+def mid_cta_window(timings, total, cta_t0, avoid=(), dur=1.9):
+    """(t0, t1) of a small follow cue that starts when a sentence has just finished, between 58% and 80% of
+    the video, nearest to 66%, never on top of a pattern interrupt and with room before the end card.
+    None for short videos or when no such moment exists."""
+    if total < 14 or not timings:
+        return None
+    lo = max(HOOK_SECONDS + 3.0, 0.58 * total)
+    hi = min(0.80 * total, cta_t0 - dur - 0.8)
+    best = None
+    for w in timings:
+        if not re.search(r"[.!?][\"')]*$", str(w.get("word", "")).strip()):
+            continue
+        t = w["end"] + 0.15
+        if not (lo <= t <= hi) or any(-0.5 <= t - a <= 0.8 for a in avoid):
+            continue
+        if best is None or abs(t - 0.66 * total) < abs(best - 0.66 * total):
+            best = t
+    return (best, best + dur) if best is not None else None
 
 
 def render_badge(n, count, font_path, theme):
@@ -2607,7 +2719,7 @@ def segment_frames(clip, seg, n_frames):
             proc.wait()
 
 
-def build_composer(timings, post, theme, font_path, total, markers=()):
+def build_composer(timings, post, theme, font_path, total, markers=(), avoid=()):
     style = {**DEFAULT_STYLE, **(post.get("style") or {})}
     shade = build_shade(style["grade"])
     hook_img = render_hook(post["on_screen_hook"], font_path, theme)
@@ -2621,6 +2733,12 @@ def build_composer(timings, post, theme, font_path, total, markers=()):
     cta_img = render_cta(post["cta_lines"], font_path, theme)
     cta_y = min(max(int(H * 0.60), cap_cy + 130), int(H * 0.775) - cta_img.height - 24)   # below the captions, above YouTube's bottom UI
     cta_t0, cta_t1 = cta_window(total)
+    mid = mid_cta_window(timings, total, cta_t0, avoid) if MID_CTA_ON else None
+    mid_text = mid_cta_text(post, _rng) if mid else ""
+    mid_img = render_cta([mid_text], font_path, theme, size0=54) if mid else None
+    if mid:
+        log(f"[Video] follow cue '{mid_text}' at {mid[0]:.1f}s")
+    mid_y = (min(max(int(H * 0.60), cap_cy + 130), int(H * 0.775) - mid_img.height - 24) if mid else 0)
     count = max((n for _, n in markers), default=0)
     badges = {n: render_badge(n, count, font_path, theme) for n in {n for _, n in markers}}
     marker_t = [t for t, _ in markers]
@@ -2679,6 +2797,9 @@ def build_composer(timings, post, theme, font_path, total, markers=()):
             fill_to = bar_x0 + max(10, int((bar_x1 - bar_x0) * min(t / total, 1.0)))
             d.rounded_rectangle([bar_x0, bar_y, fill_to, bar_y + 10], radius=5, fill=theme["hook_bg"])
 
+        if mid and mid[0] <= t < mid[1]:                  # follow cue right after a line landed
+            mi = mid_img if t - mid[0] >= 0.15 else popped(mid_img, "mid", 0.92)
+            img.paste(mi, ((W - mi.width) // 2, mid_y + (mid_img.height - mi.height) // 2), mi)
         if cta_t0 <= t < cta_t1:
             img.paste(cta_img, (0, cta_y), cta_img)
         return img
@@ -2775,7 +2896,7 @@ def create_video(post, output_path="final_output.mp4"):
     mix_path = WORK_DIR / "mix.wav"
     mix_audio(voice_path, lead, music_path, total, mix_path)
 
-    compose = build_composer(timings, post, theme, font_path, total, markers)
+    compose = build_composer(timings, post, theme, font_path, total, markers, avoid=punches)
     log("[Video] Rendering 1080x1920 ...")
     t0 = time.time()
     render_video(segments, clips, compose, total, mix_path, output_path)
@@ -3107,6 +3228,43 @@ def upload_to_youtube(youtube, video_file_path, title, description, tags):
 # ============================================================
 # MAIN
 # ============================================================
+LINK_COMMENTS = os.environ.get("LINK_COMMENTS", "1").strip().lower() not in ("0", "false", "no", "off")
+
+
+def post_comment(youtube, video_id, text):
+    """A top-level comment from the channel on one of its own videos (50 quota units). The API cannot PIN
+    a comment (pinning stays a Studio click) but a plain comment with a link works and links are clickable
+    there. Never raises: the upload is already done and a comment is a bonus."""
+    try:
+        youtube.commentThreads().insert(part="snippet", body={"snippet": {
+            "videoId": video_id,
+            "topLevelComment": {"snippet": {"textOriginal": str(text)[:9000]}}}}).execute()
+        log(f"[Comment] posted on {video_id}")
+        return True
+    except HttpError as e:
+        status = getattr(getattr(e, "resp", None), "status", "")
+        hint = (" - the token cannot write comments; run get_token.py again (it asks for youtube.force-ssl)"
+                if status in (401, 403) else "")
+        log(f"[Comment] not posted on {video_id} ({status}): {_err_text(e)}{hint}")
+    except Exception as e:
+        log(f"[Comment] not posted on {video_id}: {str(e)[:120]}")
+    return False
+
+
+def series_link_comments(youtube, series, part_n, video_id, playlist_id):
+    """Binge path between the parts (Studio: only ~3% of viewers come back): the NEW part gets a comment with
+    the whole series in order, and the PREVIOUS part gets a comment with a link to this new part."""
+    posted = 0
+    if playlist_id and post_comment(
+            youtube, video_id, f"Watch the whole series in order: https://www.youtube.com/playlist?list={playlist_id}"):
+        posted += 1
+    prev = next((p for p in (series.get("parts") or []) if p.get("n") == part_n - 1 and p.get("video_id")), None)
+    if prev and post_comment(youtube, prev["video_id"],
+                             f"Part {part_n} is out. Watch it next: https://youtu.be/{video_id}"):
+        posted += 1
+    return posted
+
+
 def pinned_comment(post):
     q = "Which part hit home for you? Tell me below."
     sr = post.get("series")
@@ -3117,7 +3275,7 @@ def pinned_comment(post):
     return q
 
 
-def summary_note(post, video_id, ideas_left=None):
+def summary_note(post, video_id, ideas_left=None, posted=0):
     """GitHub 'run summary': what to do by hand in Studio (Related video, pinned comment)."""
     path = os.environ.get("GITHUB_STEP_SUMMARY")
     if not path:
@@ -3130,6 +3288,9 @@ def summary_note(post, video_id, ideas_left=None):
             if post.get("format") == "numbered_list":
                 f.write("- Optional: set **Related video** to your long-form video here "
                         "(Studio > Content > this Short > Related video).\n")
+            if posted:
+                f.write(f"- The bot posted {posted} link comment(s) (next part / whole series). Optional: pin the "
+                        "playlist one in Studio (the API cannot pin).\n")
             f.write(f"- Pinned comment to paste: {pinned_comment(post)}\n")
             if post.get("series"):
                 sr = post["series"]
@@ -3207,6 +3368,7 @@ def main():
             "series_part": post["series"]["n"], "series_of": post["series"]["of"]} if post.get("series") else {}),
         **meta,
     })
+    posted = 0
     if post.get("series") and series_state is not None:
         sr = post["series"]
         s_done = record_part(series_state, sr["id"], sr["n"], video_id, post["title"])
@@ -3214,8 +3376,13 @@ def main():
             pid = series_playlist(youtube, s_done)
             if pid:
                 add_to_playlist(youtube, pid, video_id)
+            if LINK_COMMENTS:
+                try:
+                    posted = series_link_comments(youtube, s_done, sr["n"], video_id, pid)
+                except Exception as e:                       # a comment must never undo an upload
+                    log(f"[Comment] skipped: {str(e)[:120]}")
         save_series(series_state)
-    summary_note(post, video_id, ideas_left=len(unused_ideas(history)))
+    summary_note(post, video_id, ideas_left=len(unused_ideas(history)), posted=posted)
     log("=== DONE ===")
 
 

@@ -2,9 +2,11 @@ name: Auto YouTube Short
 
 on:
   schedule:
+    # ONE Short a day (Studio: fewer, stronger Shorts - the extra time goes into the first 2 seconds).
     # No Shorts on Sundays (Philippine time) - Sunday night is reserved for the weekly long-form video.
-    - cron: "0 17 * * 0-5"   # 1:00 AM Manila, Mon-Sat (12:00 PM ET lunch scroll). Skips Sunday 1:00 AM.
     - cron: "30 0 * * 1-6"   # 8:30 AM Manila, Mon-Sat (7:30 PM ET evening prime time). Skips Sunday 8:30 AM.
+    # To go back to two a day, remove the # in front of the next line:
+    # - cron: "0 17 * * 0-5"   # 1:00 AM Manila, Mon-Sat (12:00 PM ET lunch scroll). Skips Sunday 1:00 AM.
   workflow_dispatch:
     inputs:
       dry_run:
@@ -75,6 +77,12 @@ jobs:
           YOUTUBE_CREDENTIALS: ${{ secrets.YOUTUBE_CREDENTIALS }}
           CLIP_RERANK: ${{ vars.CLIP_RERANK || '' }}          # optional repo Variable: true
           MUSIC_RMS: ${{ vars.MUSIC_RMS || '' }}              # optional repo Variable: music loudness, 0.03-0.09
+          # Optional repo Variables (Settings > Secrets and variables > Actions > Variables). Value 0 switches a part off:
+          SERIES: ${{ vars.SERIES || '' }}                    # connected Part 1, 2, 3 series
+          RETENTION: ${{ vars.RETENTION || '' }}              # reading YouTube Analytics (retention learning)
+          HOOK_REFINE: ${{ vars.HOOK_REFINE || '' }}          # second round that sharpens the opening line
+          MID_CTA: ${{ vars.MID_CTA || '' }}                  # small follow cue in the middle of the Short
+          LINK_COMMENTS: ${{ vars.LINK_COMMENTS || '' }}      # link comments between the parts of a series
         run: python main.py
 
       - name: Attach preview video (dry run only)

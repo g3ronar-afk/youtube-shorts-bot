@@ -1424,7 +1424,7 @@ def set_thumbnail(youtube, video_id, jpg):
             "upload thumbnail.jpg manually in Studio if needed.")
 
 
-def summary_note_long(plan, video_id):
+def summary_note_long(plan, video_id, linked=0):
     """GitHub run summary: the few steps that only a person can do in Studio (YouTube has no API for them)."""
     path = os.environ.get("GITHUB_STEP_SUMMARY")
     if not path:
@@ -1438,6 +1438,9 @@ def summary_note_long(plan, video_id):
                           for i, v in enumerate(src["short_ids"][:5]))
         steps.append("**Related video** (the only clickable Short-to-video link YouTube allows, Studio only, needs "
                      f"advanced features): open each source Short, pick this video, Save: {links}")
+    if linked:
+        steps.append(f"Done by the bot: a comment with the link to this video was posted under {linked} source Short(s) "
+                     "(clickable in comments; the API cannot set Related video or pin).")
     steps.append("Optional: thumbnails - download the `thumbnail` artifact (3 versions) and upload your favourite.")
     steps.append(f"Optional: post this comment under the video and pin it: > {plan['pinned_comment']}")
     steps.append("Optional: Studio > Editor > End screen: add *Subscribe* over the last 10-15 seconds.")
@@ -1449,6 +1452,32 @@ def summary_note_long(plan, video_id):
                     + "\n" + "\n".join(f"{n}. {t}" for n, t in enumerate(steps, 1)) + "\n")
     except OSError:
         pass
+
+
+LINK_TEXTS = [
+    "This Short is the quick version. The full breakdown, step by step: https://youtu.be/{id}",
+    "Want the whole story behind this? I go through it in detail here: https://youtu.be/{id}",
+    "{title} - more depth and real examples: https://youtu.be/{id}",
+]
+
+
+def link_shorts_to_longform(youtube, plan, video_id):
+    """Studio's advice is the Related video link on each Short. YouTube's API cannot set it, but a comment with
+    the link can be posted (links are clickable in comments), so every Short this video expands points to it.
+    Max 5 Shorts, 50 quota units each. Skipped for a private video (a dead link). Returns how many were posted."""
+    if not youtube or not core.LINK_COMMENTS or PRIVACY not in ("public", "unlisted"):
+        return 0
+    ids = [v for v in ((plan.get("source") or {}).get("short_ids") or []) if v][:5]
+    posted = 0
+    for i, sid in enumerate(ids):
+        try:
+            text = LINK_TEXTS[i % len(LINK_TEXTS)].format(id=video_id, title=plan.get("title", "Full breakdown"))
+            if core.post_comment(youtube, sid, text):
+                posted += 1
+            time.sleep(1.0)
+        except Exception as e:                               # a comment must never undo an upload
+            log(f"[Comment] skipped ({str(e)[:100]})")
+    return posted
 
 
 def file_into_playlist(youtube, plan, video_id):
@@ -1519,6 +1548,7 @@ def main():
     if thumb:
         set_thumbnail(youtube, video_id, thumb)
     file_into_playlist(youtube, plan, video_id)
+    linked = link_shorts_to_longform(youtube, plan, video_id)
     src = plan.get("source") or {}
     save_long_history(history, {
         "date": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
@@ -1526,11 +1556,11 @@ def main():
         "chapters": [c["heading"] for c in plan["chapters"]], "numbered": plan.get("numbered", False),
         "words": plan["words"], "privacy": PRIVACY,
         "source_series": [src["series_id"]] if src.get("kind") == "series" else [],
-        "source_shorts": src.get("short_ids", []), **meta,
+        "source_shorts": src.get("short_ids", []), "linked_shorts": linked, **meta,
     })
     if PRIVACY != "public":
         log(f"Uploaded {PRIVACY.upper()}. Nobody can find it yet: open YouTube Studio and set it to Public to publish.")
-    summary_note_long(plan, video_id)
+    summary_note_long(plan, video_id, linked)
     log(f"[Pinned comment] {plan['pinned_comment']}")
     log("=== DONE ===")
 

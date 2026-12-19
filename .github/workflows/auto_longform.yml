@@ -41,6 +41,7 @@ jobs:
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
       LONGFORM_PRIVACY: ${{ vars.LONGFORM_PRIVACY || 'public' }}      # repo Variable: public | unlisted | private
       TTS_ENGINE: ${{ vars.TTS_ENGINE || 'auto' }}                    # auto | edge | kokoro
+      LINK_COMMENTS: ${{ vars.LINK_COMMENTS || '' }}                  # repo Variable: 0 = do not comment links under the source Shorts
       # Length: manual runs use the "minutes" input; scheduled runs use the repo Variable LONG_TARGET_MIN (default 5.5)
       LONG_TARGET_MIN: ${{ github.event_name == 'workflow_dispatch' && inputs.minutes || vars.LONG_TARGET_MIN || '5.5' }}
 

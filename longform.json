@@ -49,5 +49,35 @@
     "engine": "kokoro",
     "duration": 234.8,
     "theme": "cyan"
+  },
+  {
+    "date": "2026-12-20T18:33:04+00:00",
+    "video_id": "eE0GEs3nZ5s",
+    "title": "How to Respond to Narcissist Irrational Anger: 5 Stoic Rules",
+    "structure": "case_file",
+    "chapters": [
+      "Beat One The Sudden Explosive Accusation",
+      "Rule One Applying The Stoic Pause",
+      "Beat Two Shifting Blame And Gaslighting",
+      "Rule Two Employing Neutral Fogging Technique",
+      "Beat Three Personal Attacks And Goalpost Shifting",
+      "Rule Three Anchoring To Verifiable Facts",
+      "Rules Four And Five Strategic Disengagement"
+    ],
+    "numbered": false,
+    "words": 858,
+    "privacy": "public",
+    "source_series": [
+      "s20261216232251938"
+    ],
+    "source_shorts": [
+      "dhmCro6oM0Y",
+      "HSo6C7GkUhA",
+      "jAUVxXavPhs"
+    ],
+    "linked_shorts": 3,
+    "engine": "edge",
+    "duration": 294.7,
+    "theme": "cyan"
   }
 ]

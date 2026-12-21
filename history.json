@@ -117,10 +117,10 @@
     "voice": "en-US-ChristopherNeural",
     "theme": "cyan",
     "duration": 20.9,
-    "views": 1191,
+    "views": 1193,
     "likes": 32,
     "comments": 0,
-    "a_views": 1191,
+    "a_views": 1193,
     "avp": 123.5,
     "avd": 25.0,
     "subs": 6
@@ -243,7 +243,7 @@
     "voice": "en-US-BrianNeural",
     "theme": "gold",
     "duration": 15.7,
-    "views": 1136,
+    "views": 1138,
     "likes": 25,
     "comments": 0,
     "a_views": 1136,
@@ -264,7 +264,7 @@
     "views": 238,
     "likes": 4,
     "comments": 0,
-    "a_views": 237,
+    "a_views": 238,
     "avp": 221.1,
     "avd": 37.0,
     "subs": 0
@@ -282,7 +282,7 @@
     "views": 386,
     "likes": 4,
     "comments": 0,
-    "a_views": 385,
+    "a_views": 386,
     "avp": 92.4,
     "avd": 12.0,
     "subs": 2
@@ -469,7 +469,7 @@
     "views": 867,
     "likes": 13,
     "comments": 0,
-    "a_views": 866,
+    "a_views": 867,
     "avp": 85.1,
     "avd": 11.0,
     "subs": 0
@@ -609,11 +609,11 @@
       "pb81162",
       "pb160975"
     ],
-    "views": 809,
+    "views": 811,
     "likes": 11,
     "comments": 2,
-    "a_views": 807,
-    "avp": 117.3,
+    "a_views": 809,
+    "avp": 117.1,
     "avd": 11.0,
     "subs": 2
   },
@@ -813,8 +813,8 @@
     "views": 318,
     "likes": 5,
     "comments": 0,
-    "a_views": 309,
-    "avp": 95.8,
+    "a_views": 318,
+    "avp": 96.8,
     "avd": 17.0,
     "subs": 0
   },
@@ -865,8 +865,8 @@
     "views": 156,
     "likes": 1,
     "comments": 0,
-    "a_views": 155,
-    "avp": 87.4,
+    "a_views": 156,
+    "avp": 86.3,
     "avd": 21.0,
     "subs": 0
   },
@@ -1021,8 +1021,8 @@
     "views": 282,
     "likes": 1,
     "comments": 0,
-    "a_views": 281,
-    "avp": 64.8,
+    "a_views": 282,
+    "avp": 64.2,
     "avd": 14.0,
     "subs": 0
   },
@@ -1125,8 +1125,8 @@
     "views": 150,
     "likes": 0,
     "comments": 0,
-    "a_views": 148,
-    "avp": 67.7,
+    "a_views": 150,
+    "avp": 67.3,
     "avd": 12.0,
     "subs": 0
   },
@@ -1173,11 +1173,11 @@
       "badge": "left",
       "bar": true
     },
-    "views": 163,
+    "views": 165,
     "likes": 0,
     "comments": 0,
-    "a_views": 169,
-    "avp": 85.1,
+    "a_views": 163,
+    "avp": 85.0,
     "avd": 12.0,
     "subs": 0
   },
@@ -1228,8 +1228,8 @@
     "views": 104,
     "likes": 1,
     "comments": 0,
-    "a_views": 91,
-    "avp": 65.8,
+    "a_views": 104,
+    "avp": 66.0,
     "avd": 11.0,
     "subs": 0
   },
@@ -1275,12 +1275,12 @@
       "badge": "left",
       "bar": false
     },
-    "views": 69,
+    "views": 73,
     "likes": 1,
     "comments": 0,
-    "a_views": 61,
-    "avp": 94.4,
-    "avd": 14.0,
+    "a_views": 68,
+    "avp": 100.3,
+    "avd": 15.0,
     "subs": 0
   },
   {
@@ -1328,9 +1328,13 @@
       "badge": "right",
       "bar": false
     },
-    "views": 17,
+    "views": 19,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "a_views": 19,
+    "avp": 47.9,
+    "avd": 10.0,
+    "subs": 0
   },
   {
     "date": "2026-12-16T11:54:14+00:00",
@@ -1377,9 +1381,13 @@
       "badge": "right",
       "bar": false
     },
-    "views": 237,
+    "views": 257,
     "likes": 1,
-    "comments": 0
+    "comments": 0,
+    "a_views": 253,
+    "avp": 59.5,
+    "avd": 13.0,
+    "subs": 0
   },
   {
     "date": "2026-12-16T23:28:42+00:00",
@@ -1425,9 +1433,13 @@
       "badge": "left",
       "bar": true
     },
-    "views": 285,
+    "views": 374,
     "likes": 1,
-    "comments": 0
+    "comments": 1,
+    "a_views": 372,
+    "avp": 61.1,
+    "avd": 12.0,
+    "subs": 0
   },
   {
     "date": "2026-12-17T06:23:27+00:00",
@@ -1475,9 +1487,13 @@
       "badge": "right",
       "bar": false
     },
-    "views": 401,
+    "views": 432,
     "likes": 4,
-    "comments": 0
+    "comments": 1,
+    "a_views": 433,
+    "avp": 67.0,
+    "avd": 17.0,
+    "subs": 0
   },
   {
     "date": "2026-12-17T21:03:29+00:00",
@@ -1522,9 +1538,13 @@
       "badge": "left",
       "bar": true
     },
-    "views": 176,
-    "likes": 0,
-    "comments": 0
+    "views": 405,
+    "likes": 1,
+    "comments": 1,
+    "a_views": 289,
+    "avp": 79.2,
+    "avd": 14.0,
+    "subs": 0
   },
   {
     "date": "2026-12-18T05:51:39+00:00",
@@ -1570,6 +1590,57 @@
       "hook": 0.11,
       "badge": "left",
       "bar": true
+    },
+    "views": 1244,
+    "likes": 25,
+    "comments": 0,
+    "a_views": 1221,
+    "avp": 87.4,
+    "avd": 48.0,
+    "subs": 1
+  },
+  {
+    "date": "2026-12-21T06:10:39+00:00",
+    "video_id": "4Y_-_BZVbNQ",
+    "format": "red_flags",
+    "ending": "next_part",
+    "title": "Reject Love Bombing Signs Before They Control You (Part 1)",
+    "hook": "She calls you daughter after one dinner.",
+    "script": "She calls you daughter after one dinner. Spot these love bombing signs early. One, rushed closeness. Two, forced family loyalty. Now watch what happens next. Three, demanding your spare key. Pace your answers. Part 2 reveals why intense early praise hooks you.",
+    "next_teaser": "Understand why intense early praise hooks you",
+    "setting": "inlaws",
+    "lens": "motive",
+    "stance": "storyteller",
+    "title_shape": "challenge",
+    "searches": [
+      "love bombing signs"
+    ],
+    "target_search": "love bombing signs",
+    "hook_type": "scene",
+    "series_id": "s20261221060012945",
+    "series_name": "Love Bombing Manipulation Explained",
+    "series_part": 1,
+    "series_of": 4,
+    "voice": "en-US-BrianNeural",
+    "theme": "gold",
+    "duration": 15.5,
+    "clips": [
+      "pb78731",
+      "pb43459",
+      "pb4073",
+      "pb218954",
+      "pb263962",
+      "pb44438",
+      "pb159306"
+    ],
+    "style": {
+      "grade": "dusk",
+      "cap": "mid",
+      "zoom": 1.12,
+      "pace": 1.0,
+      "hook": 0.11,
+      "badge": "left",
+      "bar": false
     }
   }
 ]

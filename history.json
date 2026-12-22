@@ -612,7 +612,7 @@
     "views": 811,
     "likes": 11,
     "comments": 2,
-    "a_views": 809,
+    "a_views": 810,
     "avp": 117.1,
     "avd": 11.0,
     "subs": 2
@@ -810,7 +810,7 @@
       "pb4954",
       "pb172759"
     ],
-    "views": 318,
+    "views": 321,
     "likes": 5,
     "comments": 0,
     "a_views": 318,
@@ -966,7 +966,7 @@
       "badge": "right",
       "bar": true
     },
-    "views": 250,
+    "views": 254,
     "likes": 1,
     "comments": 0,
     "a_views": 250,
@@ -1173,10 +1173,10 @@
       "badge": "left",
       "bar": true
     },
-    "views": 165,
+    "views": 167,
     "likes": 0,
     "comments": 0,
-    "a_views": 163,
+    "a_views": 165,
     "avp": 85.0,
     "avd": 12.0,
     "subs": 0
@@ -1436,7 +1436,7 @@
     "views": 374,
     "likes": 1,
     "comments": 1,
-    "a_views": 372,
+    "a_views": 373,
     "avp": 61.1,
     "avd": 12.0,
     "subs": 0
@@ -1487,10 +1487,10 @@
       "badge": "right",
       "bar": false
     },
-    "views": 432,
+    "views": 433,
     "likes": 4,
     "comments": 1,
-    "a_views": 433,
+    "a_views": 432,
     "avp": 67.0,
     "avd": 17.0,
     "subs": 0
@@ -1541,9 +1541,9 @@
     "views": 405,
     "likes": 1,
     "comments": 1,
-    "a_views": 289,
-    "avp": 79.2,
-    "avd": 14.0,
+    "a_views": 405,
+    "avp": 72.8,
+    "avd": 13.0,
     "subs": 0
   },
   {
@@ -1591,11 +1591,11 @@
       "badge": "left",
       "bar": true
     },
-    "views": 1244,
+    "views": 1251,
     "likes": 25,
     "comments": 0,
-    "a_views": 1221,
-    "avp": 87.4,
+    "a_views": 1232,
+    "avp": 87.3,
     "avd": 48.0,
     "subs": 1
   },
@@ -1639,6 +1639,54 @@
       "zoom": 1.12,
       "pace": 1.0,
       "hook": 0.11,
+      "badge": "left",
+      "bar": false
+    },
+    "views": 956,
+    "likes": 2,
+    "comments": 1
+  },
+  {
+    "date": "2026-12-22T06:57:17+00:00",
+    "video_id": "dyl4e7Dhc2I",
+    "format": "uncomfortable_truth",
+    "ending": "next_part",
+    "title": "Why Does Love Bombing Feel Like Safety? (Part 2)",
+    "hook": "Your boss calls you a genius on day one.",
+    "script": "Your boss calls you a genius on day one. Here is love bombing explained when praise hooks you. He promotes your idea before knowing your name. But speed is not sincerity. Unhealed longing makes early validation feel like real safety. Part 3 shows how to evaluate actions over words.",
+    "next_teaser": "Use Stoic detachment against emotional manipulation",
+    "setting": "work",
+    "lens": "scene",
+    "stance": "coach",
+    "title_shape": "question",
+    "searches": [
+      "love bombing explained"
+    ],
+    "target_search": "love bombing explained",
+    "hook_type": "scene",
+    "series_id": "s20261221060012945",
+    "series_name": "Love Bombing Manipulation Explained",
+    "series_part": 2,
+    "series_of": 4,
+    "voice": "en-US-ChristopherNeural",
+    "theme": "gold",
+    "duration": 19.3,
+    "clips": [
+      "pb271466",
+      "pb83875",
+      "pb8252",
+      "pb44571",
+      "pb258796",
+      "pb61294",
+      "pb63771",
+      "pb159306"
+    ],
+    "style": {
+      "grade": "warm",
+      "cap": "high",
+      "zoom": 1.12,
+      "pace": 1.0,
+      "hook": 0.15,
       "badge": "left",
       "bar": false
     }

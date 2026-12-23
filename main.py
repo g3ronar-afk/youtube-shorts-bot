@@ -58,6 +58,7 @@ import json
 import time
 import wave
 import bisect
+import math
 import random
 import shutil
 import asyncio
@@ -337,6 +338,83 @@ def format_performance(history):
     return {k: statistics.median(v) for k, v in by.items() if k and len(v) >= 2}
 
 
+def stay_score(h):
+    """0-100: how well one video held the viewer. Averages the share of views that got PAST the opening
+    seconds (engagedViews / views: the closest thing the API has to 'viewed vs swiped away') and the average
+    percent watched. Uses only the average percent watched when engaged views are missing. None without data."""
+    avp = h.get("avp")
+    if not isinstance(avp, (int, float)):
+        return None
+    avp = min(100.0, float(avp))
+    er = h.get("eng_ratio")
+    if isinstance(er, (int, float)):
+        return (avp + 100.0 * max(0.0, min(1.0, float(er)))) / 2.0
+    return avp
+
+
+def _stay_rows(history, key, min_views=100):
+    return [(h[key], stay_score(h)) for h in aged_entries(history)
+            if h.get(key) and stay_score(h) is not None and (h.get("a_views") or h.get("views") or 0) >= min_views]
+
+
+def format_stay(history, min_total=8, min_videos=2):
+    """{format: average stay score}: which kinds of Shorts keep people watching. {} until enough data."""
+    rows = _stay_rows(history, "format")
+    if len(rows) < min_total:
+        return {}
+    by = {}
+    for f, v in rows:
+        by.setdefault(f, []).append(v)
+    return {f: statistics.mean(v) for f, v in by.items() if len(v) >= min_videos}
+
+
+def feature_bonus(history, key, min_total=8, min_videos=2, cap=0.5):
+    """{value of one concept feature (setting, angle, voice, title shape): -cap..+cap} from the real stay
+    score of the bot's own videos. Used to WEIGH the pick, never to remove variety. {} until enough data."""
+    rows = _stay_rows(history, key)
+    if len(rows) < min_total:
+        return {}
+    vals = [v for _, v in rows]
+    mu, sd = statistics.mean(vals), (statistics.pstdev(vals) or 1.0)
+    by = {}
+    for k, v in rows:
+        by.setdefault(k, []).append(v)
+    return {k: max(-cap, min(cap, cap * 2 * (statistics.mean(v) - mu) / sd * min(1.0, len(v) / 4.0)))
+            for k, v in by.items() if len(v) >= min_videos}
+
+
+def swipe_summary(history, last=14):
+    """{'n', 'stayed', 'avp'}: median share of views that got past the opening, and median average percent
+    watched, over the newest `last` aged videos with Analytics data. None when there is no data."""
+    rows = [h for h in aged_entries(history) if isinstance(h.get("eng_ratio"), (int, float))
+            and (h.get("a_views") or 0) >= 50][-last:]
+    if len(rows) < 3:
+        return None
+    return {"n": len(rows),
+            "stayed": statistics.median(h["eng_ratio"] for h in rows),
+            "avp": statistics.median(h["avp"] for h in rows if isinstance(h.get("avp"), (int, float))) if any(
+                isinstance(h.get("avp"), (int, float)) for h in rows) else None}
+
+
+def swipe_notes(history):
+    sm = swipe_summary(history)
+    if not sm:
+        return ""
+    txt = (f"SWIPE-AWAY DATA: in the newest {sm['n']} videos a median of {sm['stayed'] * 100:.0f}% of the views got "
+           f"past the opening seconds, so about {100 - sm['stayed'] * 100:.0f}% swiped away at once. The first 2 "
+           "seconds decide everything: the first words must already carry the tension, and the on-screen "
+           "text must name a concrete situation.\n")
+    best = [h for h in aged_entries(history) if isinstance(h.get("eng_ratio"), (int, float))
+            and (h.get("a_views") or 0) >= 100 and h.get("hook")]
+    if len(best) >= 6:
+        best.sort(key=lambda h: h["eng_ratio"], reverse=True)
+        txt += ("Openings that kept viewers past the first seconds (learn the pattern, never copy):\n"
+                + "\n".join(f"- {h['hook']} ({h['eng_ratio'] * 100:.0f}% stayed)" for h in best[:4]) + "\n"
+                "Openings people swiped away from (avoid this style):\n"
+                + "\n".join(f"- {h['hook']} ({h['eng_ratio'] * 100:.0f}% stayed)" for h in best[-3:]) + "\n")
+    return txt + "\n"
+
+
 def winners_notes():
     return (
         "PROVEN WINNERS on this channel (its most-viewed Shorts so far). The numbered lists "
@@ -352,16 +430,19 @@ def performance_notes(history):
     aged = aged_entries(history)
     if len(aged) < 10:
         return winners_notes() + studio_notes(history)
-    held = [h for h in aged if isinstance(h.get("avp"), (int, float)) and (h.get("a_views") or h["views"]) >= 100]
+    held = [h for h in aged if stay_score(h) is not None and (h.get("a_views") or h["views"]) >= 100]
     if len(held) >= 8:      # real retention (YouTube Analytics) beats raw views as the thing to imitate
-        ranked, label = sorted(held, key=lambda h: h["avp"], reverse=True), "average percent of the video watched"
+        ranked = sorted(held, key=stay_score, reverse=True)
+        label = ("share of viewers who stayed past the opening, averaged with the percent of the video watched"
+                 if any(isinstance(h.get("eng_ratio"), (int, float)) for h in held)
+                 else "average percent of the video watched")
     else:
         ranked, label = sorted(aged, key=lambda h: h["views"], reverse=True), "views"
     best = [h.get("hook", "") for h in ranked[:5] if h.get("hook")]
     worst = [h.get("hook", "") for h in ranked[-3:] if h.get("hook")]
     if not best:
         return winners_notes() + studio_notes(history)
-    return winners_notes() + studio_notes(history) + (
+    return winners_notes() + studio_notes(history) + swipe_notes(history) + (
         f"REAL PERFORMANCE DATA from the bot's own recent videos ({label}). Learn the pattern, "
         "do not copy:\n"
         "BEST hooks:\n" + "\n".join(f"- {b}" for b in best) + "\n"
@@ -413,14 +494,19 @@ def unused_ideas(history, path=None):
 
 
 # ---- concept of this video (setting / angle / voice / title shape) -------------------------
-def _least_recent(keys, recent, rng):
-    """Random pick among the half of `keys` that was used least recently (never used = oldest)."""
+def _least_recent(keys, recent, rng, bonus=None):
+    """Random pick among the half of `keys` that was used least recently (never used = oldest).
+    With `bonus` ({key: -0.5..+0.5}, from feature_bonus) the pick inside that half is weighted toward the
+    choices whose videos kept viewers watching; variety is untouched (recent choices are still excluded)."""
     seen = {k: -1 for k in keys}
     for i, k in enumerate(recent):
         if k in seen:
             seen[k] = i
     ranked = sorted(keys, key=lambda k: seen[k])
-    return rng.choice(ranked[: max(1, (len(ranked) + 1) // 2)])
+    half = ranked[: max(1, (len(ranked) + 1) // 2)]
+    if bonus and any(k in bonus for k in half):
+        return rng.choices(half, weights=[max(0.3, 1.0 + bonus.get(k, 0.0)) for k in half])[0]
+    return rng.choice(half)
 
 
 def youtube_suggest(seed):
@@ -460,14 +546,18 @@ def pick_concept(history, idea=None, is_long=False, next_idea=None, searches=Non
     recent = history[-14:]
     c = {"idea": idea["text"] if idea else None, "next_idea": next_idea["text"] if next_idea else None,
          "setting": None, "setting_text": None, "searches": list(searches or [])}
+    learn = not is_long                       # the stay scores come from Shorts
     if not idea:
-        c["setting"] = _least_recent([k for k, _ in SETTINGS], [h.get("setting") for h in recent], _rng)
+        c["setting"] = _least_recent([k for k, _ in SETTINGS], [h.get("setting") for h in recent], _rng,
+                                     feature_bonus(history, "setting") if learn else None)
         c["setting_text"] = dict(SETTINGS)[c["setting"]]
     for name, table in (("lens", LENSES), ("stance", STANCES)):
-        k = _least_recent([k for k, _ in table], [h.get(name) for h in recent], _rng)
+        k = _least_recent([k for k, _ in table], [h.get(name) for h in recent], _rng,
+                          feature_bonus(history, name) if learn else None)
         c[name], c[name + "_text"] = k, dict(table)[k]
     shapes = TITLE_SHAPES_LONG if is_long else TITLE_SHAPES_SHORT
-    k = _least_recent([k for k, _ in shapes], [h.get("title_shape") for h in recent], _rng)
+    k = _least_recent([k for k, _ in shapes], [h.get("title_shape") for h in recent], _rng,
+                      feature_bonus(history, "title_shape") if learn else None)
     c["title_shape"], c["title_text"] = k, dict(shapes)[k]
     return c
 
@@ -1011,11 +1101,10 @@ def pick_hook(hooks, history=None, fmt=None):
 
 
 def hook_type_bonus(history, min_videos=3, min_total=8):
-    """{hook type: -1.5..+1.5} from the REAL retention (average % watched) of the bot's own videos.
-    {} until there is enough data (it needs the YouTube Analytics token, see get_token.py)."""
-    rows = [(h["hook_type"], float(h["avp"])) for h in aged_entries(history)
-            if h.get("hook_type") and isinstance(h.get("avp"), (int, float))
-            and (h.get("a_views") or h.get("views") or 0) >= 100]
+    """{hook type: -1.5..+1.5} from the REAL retention of the bot's own videos (stay score: share of views past
+    the opening seconds + average % watched). {} until there is enough data (it needs the YouTube Analytics
+    token, see get_token.py)."""
+    rows = _stay_rows(history, "hook_type")
     if len(rows) < min_total:
         return {}
     vals = [v for _, v in rows]
@@ -1357,12 +1446,14 @@ def pick_format(history):
     # variety: no format twice in a row; short formats also skip the one before that
     # (the long list may come back every other video - it is the channel's best converter)
     pool = [f for f in FORMATS if f["name"] != last and (f.get("long") or f["name"] not in recent)] or FORMATS
+    stay = format_stay(history)                            # which formats keep viewers past the opening
     subs_rate = format_subs_rate(history)                  # subscribers per 1,000 views beats raw views
-    perf = subs_rate or format_performance(history)
+    perf = stay or subs_rate or format_performance(history)
     in_pool = [(perf[f["name"]], f) for f in pool if f["name"] in perf]
     if len(in_pool) >= 3 and _rng.random() < 0.6:
         top = [f for _, f in sorted(in_pool, key=lambda x: x[0], reverse=True)[:2]]
-        log(("[Learn] exploiting formats that win subscribers: " if subs_rate
+        log(("[Learn] exploiting formats that keep viewers watching (not swiping away): " if stay
+             else "[Learn] exploiting formats that win subscribers: " if subs_rate
              else "[Learn] exploiting best-performing formats: ") + ", ".join(f["name"] for f in top))
         return _rng.choice(top)
     weights = [FORMAT_PRIOR.get(f["name"], 1.0) for f in pool]
@@ -3015,6 +3106,177 @@ def build_tags(post):
     return tags
 
 
+# ---- hashtag scan: what the channel's niche really uses right now ------------------------------------
+# YouTube shows the first 3 hashtags of a description above the title. Instead of trusting only the model's
+# guess, the bot reads the recent, most-viewed videos of the niche (Data API: search.list 100 units per query,
+# videos.list 1 unit per 50 videos), counts the hashtags they use, and lets Gemini keep only the ones that
+# fit THIS video. Everything is best-effort: no token / no quota / no answer = the usual hashtags.
+TRENDS_ON = os.environ.get("TRENDS", "1").strip().lower() not in ("0", "false", "no", "off")
+TREND_DAYS = 30                       # how recent the scanned videos are
+TREND_QUERIES = 2                     # search.list calls per scan (100 quota units each)
+_TREND_MEMO = {}                      # (query, kind) -> {tag: [videos using it, weight]} within one run
+HASHTAG_SKIP = {
+    "shorts", "short", "youtubeshorts", "ytshorts", "shortsvideo", "shortsfeed", "fyp", "foryou", "foryoupage",
+    "viral", "viralvideo", "viralshorts", "trending", "trend", "subscribe", "like", "follow", "explore", "youtube",
+    "reels", "tiktok", "video", "videos", "new", "fypシ", "love", "life", "motivation", "memes", "funny", "music",
+    "dance", "challenge", "comedy", "news", "live", "sub", "ytviral", "shortvideo", "reel", "foryourpage",
+}
+NICHE_STEMS = ("narciss", "manipul", "gaslight", "toxic", "stoic", "boundar", "abus", "relationship", "trauma",
+               "heal", "psycholog", "emotion", "mindset", "selfrespect", "selflove", "empath", "codepend", "ghost",
+               "lovebomb", "hoover", "grayrock", "greyrock", "silenttreat", "darvo", "triangul", "redflag", "breakup",
+               "divorce", "coparent", "mentalhealth", "selfgrowth", "selfimprovement", "marcusaurelius", "epictetus",
+               "seneca", "discipline", "resilien", "innerpeace", "peoplepleas", "attachment", "therapy", "recovery")
+
+
+def _hashtags_in(text):
+    out = []
+    for t in re.findall(r"#([A-Za-z][A-Za-z0-9_]{2,29})", text or ""):
+        t = t.lower().replace("_", "")
+        if t not in out:
+            out.append(t)
+    return out
+
+
+def _valid_trend_tag(t):
+    return bool(re.fullmatch(r"[a-z][a-z0-9]{2,24}", t or "")) and t not in HASHTAG_SKIP and "shorts" not in t
+
+
+def scan_niche_hashtags(youtube, query, long_form=False):
+    """{hashtag: [videos using it, weight]} from the most-viewed videos of the last TREND_DAYS days for one
+    search. The weight is the sum of log10(views). {} on any problem (never raises)."""
+    key = (query, bool(long_form))
+    if key in _TREND_MEMO:
+        return _TREND_MEMO[key]
+    out = {}
+    try:
+        after = (datetime.datetime.now(datetime.timezone.utc)
+                 - datetime.timedelta(days=TREND_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        found = youtube.search().list(
+            part="id", q=query, type="video", order="viewCount", publishedAfter=after, maxResults=25,
+            relevanceLanguage="en", videoDuration="medium" if long_form else "short").execute()
+        ids = [it["id"]["videoId"] for it in found.get("items", []) if (it.get("id") or {}).get("videoId")]
+        if ids:
+            info = youtube.videos().list(part="snippet,statistics", id=",".join(ids[:50])).execute()
+            for it in info.get("items", []):
+                sn, st = it.get("snippet", {}), it.get("statistics", {})
+                w = math.log10(10 + int(st.get("viewCount", 0) or 0))
+                for t in _hashtags_in(sn.get("title", "") + " " + sn.get("description", "")):
+                    if _valid_trend_tag(t):
+                        n, tot = out.get(t, [0, 0.0])
+                        out[t] = [n + 1, tot + w]
+            log(f"[Trends] '{query}': {len(ids)} recent top videos, {len(out)} hashtags seen")
+    except HttpError as e:
+        why = "daily quota used up" if "quota" in str(getattr(e, "content", b"")).lower() else f"HTTP {e.resp.status}"
+        log(f"[Trends] scan of '{query}' skipped ({why})")
+    except Exception as e:
+        log(f"[Trends] scan of '{query}' skipped ({str(e)[:100]})")
+    _TREND_MEMO[key] = out
+    return out
+
+
+def trend_queries(post, long_form=False):
+    """The specific search of this video + one broader niche search (2 scans = 200 quota units)."""
+    specific = clean_text(str(post.get("target_search") or post.get("title") or "")).lower().strip(' ."\'')
+    specific = " ".join(specific.split()[:7])
+    topic = topic_hashtag(post)
+    broad = {"stoicism": "stoic mindset", "selfrespect": "self respect narcissist"}.get(
+        topic, (topic + " narcissist") if topic and topic != "narcissist" else "narcissistic abuse")
+    out = []
+    for q in (specific, broad):
+        if q and q not in out:
+            out.append(q)
+    return out[:TREND_QUERIES]
+
+
+def merge_scans(scans):
+    merged = {}
+    for sc in scans:
+        for t, (n, w) in sc.items():
+            m_ = merged.setdefault(t, [0, 0.0])
+            m_[0] += n
+            m_[1] += w
+    return merged
+
+
+def trend_relevance(tag, post):
+    """0..3: does the hashtag fit this video? (its words appear in the title/script/target search = 3,
+    it is a niche word = 1)."""
+    text = f"{post.get('title') or ''} {post.get('target_search') or ''} {post.get('script') or post.get('description') or ''}".lower()
+    flat = re.sub(r"[^a-z0-9]", "", text)
+    score = 0
+    if tag in flat or any(len(w) >= 5 and (w in tag) for w in re.findall(r"[a-z]+", text)):
+        score += 2
+    if any(st in tag for st in NICHE_STEMS):
+        score += 1
+    return score
+
+
+def prompt_pick_hashtags(post, cands, k):
+    listing = ", ".join(f"#{t} (used by {n} of the top videos)" for t, n, _ in cands)
+    return (
+        "You choose the hashtags for one YouTube video of a channel about narcissistic manipulation and Stoic "
+        "resilience. Below are hashtags that the MOST-VIEWED recent videos of this niche really use.\n\n"
+        f"VIDEO TITLE: {post.get('title')}\nOPENING LINE: {post.get('hook') or ''}\n"
+        f"WHAT IT SAYS: {str(post.get('script') or post.get('description') or '')[:420]}\n\n"
+        f"CANDIDATES: {listing}\n\n"
+        f"Pick up to {k} that a viewer of THIS video would really follow: they must describe what this video is about "
+        "(its tactic, its situation, its audience). Skip anything generic, off-topic, spammy or only loosely related. "
+        "Use ONLY hashtags from the candidate list, written exactly as listed, without the # symbol. "
+        'Return ONLY valid JSON: {"hashtags": ["tag1", "tag2"]}')
+
+
+def pick_trend_hashtags(post, merged, k=3):
+    """Up to k hashtags from the scan that fit this video: Gemini chooses among the best candidates; if that
+    fails, the ones that match the video's own words. [] when nothing fits."""
+    pool = [(t, n, w) for t, (n, w) in merged.items() if trend_relevance(t, post) >= 1]
+    pool.sort(key=lambda x: (trend_relevance(x[0], post), x[2]), reverse=True)
+    pool = pool[:25]
+    if not pool:
+        return []
+    allowed = {t for t, _, _ in pool}
+    picks = []
+    try:
+        data = extract_json(call_gemini(prompt_pick_hashtags(post, pool, k), temperature=0.3))
+        raw = data.get("hashtags", []) if isinstance(data, dict) else []
+        for t in raw:
+            t = re.sub(r"[^a-z0-9]", "", str(t).lower())
+            if t in allowed and t not in picks:
+                picks.append(t)
+    except Exception as e:                                   # includes QuotaExhausted: a hashtag must never stop an upload
+        log(f"[Trends] Gemini pick skipped ({str(e)[:90]}); using the best word matches")
+    if not picks:
+        picks = [t for t, _, _ in pool if trend_relevance(t, post) >= 3][:k]
+    return picks[:k]
+
+
+def apply_trends(youtube, post, long_form=False):
+    """Scan the niche, then put the compatible trending hashtags FIRST in post['hashtags'] (Shorts show topic +
+    these; long-form shows 3). Records them as post['trend_tags']. Never raises, never blocks an upload."""
+    if not TRENDS_ON or youtube is None:
+        return post
+    try:
+        qs = trend_queries(post, long_form)
+        merged = merge_scans([scan_niche_hashtags(youtube, q, long_form) for q in qs])
+        if not merged:
+            return post
+        picks = pick_trend_hashtags(post, merged, k=2 if long_form else 3)
+        top = ", ".join(f"#{t}({n})" for t, (n, _) in sorted(merged.items(), key=lambda x: -x[1][1])[:8])
+        log(f"[Trends] most used in the niche now: {top}")
+        if picks:
+            own = [t for t in (post.get("hashtags") or []) if t not in picks]
+            if long_form:
+                post["hashtags"] = own[:1] + picks + own[1:]
+            else:
+                post["hashtags"] = picks + own
+            post["trend_tags"] = picks
+            log("[Trends] hashtags that fit this video: " + " ".join("#" + t for t in picks))
+        else:
+            log("[Trends] nothing in the scan fits this video: keeping its own hashtags")
+    except Exception as e:
+        log(f"[Trends] skipped ({str(e)[:100]})")
+    return post
+
+
 def refresh_stats(youtube, history):
     """Attach views/likes/comments to past videos. Needs a token with read access; skips if not."""
     ids = [h["video_id"] for h in history if h.get("video_id")][-50:]
@@ -3176,16 +3438,74 @@ def refresh_retention(history, analytics=None):
         if not d:
             continue
         h["a_views"] = int(d.get("views") or 0)
+        if d.get("engagedViews") is not None and h["a_views"] >= 30:     # past the opening seconds / all views
+            h["eng"] = int(d.get("engagedViews") or 0)
+            h["eng_ratio"] = round(max(0.0, min(1.0, h["eng"] / h["a_views"])), 3)
         h["avp"] = round(float(d.get("averageViewPercentage") or 0), 1)
         h["avd"] = round(float(d.get("averageViewDuration") or 0), 1)
         h["subs"] = int(d.get("subscribersGained") or 0)
         n += 1
     log(f"[Retention] updated {n} videos from YouTube Analytics")
+    sm = swipe_summary(history)
+    if sm:
+        log(f"[Retention] newest {sm['n']} videos: median {sm['stayed'] * 100:.0f}% of views got past the opening "
+            f"({100 - sm['stayed'] * 100:.0f}% swiped away)" + (f", average watched {sm['avp']:.0f}%" if sm["avp"] is not None else ""))
     bonus = hook_type_bonus(history)
     if bonus:
         log("[Retention] hook types by real retention: " + ", ".join(
             f"{k}={v:+.1f}" for k, v in sorted(bonus.items(), key=lambda x: -x[1])))
     return n
+
+
+# ---- is the video really public? ----------------------------------------------------------------------
+# YouTube locks videos uploaded through an API project that has not passed its compliance audit to PRIVATE,
+# whatever privacyStatus the upload asked for. A private video has no views and no watch hours, so every
+# upload is checked afterwards, fixed when it can be, and the reason is said plainly when it cannot.
+STATUS_WRITABLE = ("privacyStatus", "embeddable", "license", "publicStatsViewable", "selfDeclaredMadeForKids",
+                   "containsSyntheticMedia")
+LOCK_HELP = ("YouTube kept it {state}. API uploads from a Google Cloud project that has not passed YouTube's API "
+             "compliance audit are locked to private, and no API call can lift that (it shows in Studio as a "
+             "restricted/locked video). Fix: apply for the audit at https://support.google.com/youtube/contact/yt_api_form "
+             "(until then, set each long video to Public by hand in Studio).")
+
+
+def read_video_status(youtube, video_id):
+    for attempt in (1, 2):
+        items = youtube.videos().list(part="status", id=video_id).execute().get("items", [])
+        if items:
+            return items[0].get("status", {})
+        if attempt == 1:
+            time.sleep(3)                                    # a video that was just uploaded may need a moment
+    return None
+
+
+def verify_published(youtube, video_id, want="public", fix=True):
+    """Check (1 quota unit) that the video has the visibility the bot asked for; if it is private/unlisted but
+    should be public, flip it (50 units). Returns (state, text): state is ok | fixed | locked | failed | unknown.
+    Never raises."""
+    try:
+        st = read_video_status(youtube, video_id)
+        if st is None:
+            return "unknown", "the video is not visible to the API yet"
+        if st.get("uploadStatus") in ("rejected", "failed"):
+            why = st.get("rejectionReason") or st.get("failureReason") or st["uploadStatus"]
+            return "failed", f"YouTube did not accept the upload ({why})"
+        cur = st.get("privacyStatus")
+        if cur == want or want != "public":
+            return "ok", cur or "unknown"
+        if not fix:
+            return "locked", f"it is {cur}, not public"
+        body = {k: st[k] for k in STATUS_WRITABLE if k in st}
+        body["privacyStatus"] = "public"
+        youtube.videos().update(part="status", body={"id": video_id, "status": body}).execute()
+        st2 = read_video_status(youtube, video_id) or {}
+        if st2.get("privacyStatus") == "public":
+            return "fixed", f"it was {cur}; now public"
+        return "locked", LOCK_HELP.format(state=st2.get("privacyStatus") or cur)
+    except HttpError as e:
+        return "unknown", f"could not check ({_err_text(e)})"
+    except Exception as e:
+        return "unknown", f"could not check ({str(e)[:100]})"
 
 
 def upload_to_youtube(youtube, video_file_path, title, description, tags):
@@ -3275,7 +3595,7 @@ def pinned_comment(post):
     return q
 
 
-def summary_note(post, video_id, ideas_left=None, posted=0):
+def summary_note(post, video_id, ideas_left=None, posted=0, publish=None):
     """GitHub 'run summary': what to do by hand in Studio (Related video, pinned comment)."""
     path = os.environ.get("GITHUB_STEP_SUMMARY")
     if not path:
@@ -3285,6 +3605,10 @@ def summary_note(post, video_id, ideas_left=None, posted=0):
             f.write(f"### Uploaded: {post['title']}\n"
                     f"- Format: `{post['format']}`\n"
                     f"- Edit in Studio: https://studio.youtube.com/video/{video_id}/edit\n")
+            if publish and publish[0] == "fixed":
+                f.write(f"- Visibility: the upload came out non-public; the bot checked and made it public ({publish[1]}).\n")
+            elif publish and publish[0] in ("locked", "failed"):
+                f.write(f"- **WARNING - this Short is NOT public:** {publish[1]}\n")
             if post.get("format") == "numbered_list":
                 f.write("- Optional: set **Related video** to your long-form video here "
                         "(Studio > Content > this Short > Related video).\n")
@@ -3333,6 +3657,7 @@ def main():
     series_state = load_series() if SERIES_ENABLED else None
     log("=== 1) Generating script ===")
     post = generate_post(history, series_state)
+    apply_trends(youtube, post)                            # hashtags the niche really uses, filtered to fit this video
     log(f"Format : {post['format']} / ending: {post['ending']}")
     log(f"Title  : {post['title']}")
     log(f"Banner : {post['on_screen_hook']}")
@@ -3353,6 +3678,9 @@ def main():
     log("=== 3) Uploading to YouTube ===")
     video_id = upload_to_youtube(
         youtube, video_path, post["title"], build_description(post), build_tags(post))
+    pub_state, pub_text = verify_published(youtube, video_id, "public")
+    if pub_state != "ok":
+        log(f"[Publish] {pub_state.upper()}: {pub_text}")
     save_history(history, {
         "date": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         "video_id": video_id,
@@ -3363,7 +3691,8 @@ def main():
         "script": post["script"],
         "next_teaser": post["next_teaser"],
         **{k: post[k] for k in ("idea", "setting", "lens", "stance", "title_shape", "searches", "target_search",
-                                "hook_type") if post.get(k)},
+                                "hook_type", "trend_tags") if post.get(k)},
+        **({"banner": post["on_screen_hook"]} if post.get("on_screen_hook") else {}),
         **({"series_id": post["series"]["id"], "series_name": post["series"]["name"],
             "series_part": post["series"]["n"], "series_of": post["series"]["of"]} if post.get("series") else {}),
         **meta,
@@ -3382,7 +3711,8 @@ def main():
                 except Exception as e:                       # a comment must never undo an upload
                     log(f"[Comment] skipped: {str(e)[:120]}")
         save_series(series_state)
-    summary_note(post, video_id, ideas_left=len(unused_ideas(history)), posted=posted)
+    summary_note(post, video_id, ideas_left=len(unused_ideas(history)), posted=posted,
+                 publish=(pub_state, pub_text))
     log("=== DONE ===")
 
 

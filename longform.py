@@ -1424,12 +1424,16 @@ def set_thumbnail(youtube, video_id, jpg):
             "upload thumbnail.jpg manually in Studio if needed.")
 
 
-def summary_note_long(plan, video_id, linked=0):
+def summary_note_long(plan, video_id, linked=0, publish=None):
     """GitHub run summary: the few steps that only a person can do in Studio (YouTube has no API for them)."""
     path = os.environ.get("GITHUB_STEP_SUMMARY")
     if not path:
         return
     steps = []
+    if publish and publish[0] == "fixed":
+        steps.append(f"The bot checked the upload and made it public ({publish[1]}).")
+    elif publish and publish[0] in ("locked", "failed"):
+        steps.append(f"**WARNING - this video is NOT public.** {publish[1]}")
     if PRIVACY == "private":
         steps.append("Watch it, then set Visibility to **Public** (a private video gets no views and cannot be linked).")
     src = plan.get("source") or {}
@@ -1527,6 +1531,7 @@ def main():
 
     log("=== 1) Planning the video ===")
     plan = generate_plan(history)
+    core.apply_trends(youtube, plan, long_form=True)      # hashtags the niche really uses, filtered to fit this video
     log(f"Title   : {plan['title']}")
     log(f"Words   : {plan['words']} | thumbnail text: {plan['thumbnail_text']}")
 
@@ -1547,8 +1552,11 @@ def main():
     video_id = upload_long(youtube, path, plan["title"], description, build_tags(plan), PRIVACY)
     if thumb:
         set_thumbnail(youtube, video_id, thumb)
+    pub_state, pub_text = core.verify_published(youtube, video_id, PRIVACY)   # public? (flips it if it is not)
+    if pub_state != "ok":
+        log(f"[Publish] {pub_state.upper()}: {pub_text}")
     file_into_playlist(youtube, plan, video_id)
-    linked = link_shorts_to_longform(youtube, plan, video_id)
+    linked = 0 if pub_state in ("locked", "failed") else link_shorts_to_longform(youtube, plan, video_id)
     src = plan.get("source") or {}
     save_long_history(history, {
         "date": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
@@ -1556,11 +1564,12 @@ def main():
         "chapters": [c["heading"] for c in plan["chapters"]], "numbered": plan.get("numbered", False),
         "words": plan["words"], "privacy": PRIVACY,
         "source_series": [src["series_id"]] if src.get("kind") == "series" else [],
-        "source_shorts": src.get("short_ids", []), "linked_shorts": linked, **meta,
+        "source_shorts": src.get("short_ids", []), "linked_shorts": linked, "publish": pub_state,
+        **({"trend_tags": plan["trend_tags"]} if plan.get("trend_tags") else {}), **meta,
     })
     if PRIVACY != "public":
         log(f"Uploaded {PRIVACY.upper()}. Nobody can find it yet: open YouTube Studio and set it to Public to publish.")
-    summary_note_long(plan, video_id, linked)
+    summary_note_long(plan, video_id, linked, publish=(pub_state, pub_text))
     log(f"[Pinned comment] {plan['pinned_comment']}")
     log("=== DONE ===")
 

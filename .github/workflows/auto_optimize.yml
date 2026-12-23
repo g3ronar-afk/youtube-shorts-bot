@@ -1,0 +1,68 @@
+name: Channel Optimizer
+
+# A small agent that checks the channel's real numbers four times a day and acts on them:
+#   - reads views + "stayed past the opening" (the closest number to swiped away) + average watched + subscribers
+#   - makes the bot's long-form videos PUBLIC if one was left private/unlisted (only while LONGFORM_PRIVACY is public)
+#   - gives a Short that is far below the channel's normal reach (1-5 days old) a fresh title + niche hashtags
+#   - writes a report table in the run summary (Actions > this run > Summary)
+# First try it by hand with dry_run = true (default for manual runs): it only REPORTS what it would do.
+# Switch parts off with repo Variables (Settings > Secrets and variables > Actions > Variables):
+#   OPTIMIZE = 0          the whole agent       OPTIMIZE_RESCUE = 0   no title/hashtag edits on old Shorts
+#   TRENDS = 0            no hashtag scan       LONGFORM_PRIVACY = private/unlisted  -> it will not publish anything
+on:
+  schedule:
+    - cron: "50 2,8,14,20 * * *"     # 4 times a day (UTC), away from the 00:30 Short and the 14:00 long-form
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only REPORT what would change - edit nothing on YouTube"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write                    # lets the job commit optimizer.json back to the repo
+
+concurrency:
+  group: auto-optimize
+  cancel-in-progress: false
+
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install Python deps
+        run: pip install -r requirements.txt
+
+      - name: Run the optimizer
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YOUTUBE_CREDENTIALS: ${{ secrets.YOUTUBE_CREDENTIALS }}
+          LONGFORM_PRIVACY: ${{ vars.LONGFORM_PRIVACY || 'public' }}
+          OPTIMIZE: ${{ vars.OPTIMIZE || '' }}
+          OPTIMIZE_RESCUE: ${{ vars.OPTIMIZE_RESCUE || '' }}
+          TRENDS: ${{ vars.TRENDS || '' }}
+          RETENTION: ${{ vars.RETENTION || '' }}
+        run: python optimizer.py
+
+      - name: Save optimizer state
+        if: ${{ env.DRY_RUN != 'true' }}
+        continue-on-error: true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add optimizer.json 2>/dev/null || true
+          git diff --staged --quiet || git commit -m "chore: update optimizer state [skip ci]"
+          git push || (git pull --rebase && git push)

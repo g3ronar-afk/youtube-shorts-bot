@@ -246,7 +246,7 @@
     "views": 1138,
     "likes": 25,
     "comments": 0,
-    "a_views": 1136,
+    "a_views": 1138,
     "avp": 84.6,
     "avd": 13.0,
     "subs": 4
@@ -351,7 +351,7 @@
     "voice": "en-US-GuyNeural",
     "theme": "cyan",
     "duration": 18.0,
-    "views": 378,
+    "views": 379,
     "likes": 8,
     "comments": 0,
     "a_views": 378,
@@ -612,7 +612,7 @@
     "views": 811,
     "likes": 11,
     "comments": 2,
-    "a_views": 810,
+    "a_views": 811,
     "avp": 117.1,
     "avd": 11.0,
     "subs": 2
@@ -966,7 +966,7 @@
       "badge": "right",
       "bar": true
     },
-    "views": 254,
+    "views": 255,
     "likes": 1,
     "comments": 0,
     "a_views": 250,
@@ -1225,7 +1225,7 @@
       "badge": "right",
       "bar": true
     },
-    "views": 104,
+    "views": 105,
     "likes": 1,
     "comments": 0,
     "a_views": 104,
@@ -1278,8 +1278,8 @@
     "views": 73,
     "likes": 1,
     "comments": 0,
-    "a_views": 68,
-    "avp": 100.3,
+    "a_views": 73,
+    "avp": 100.8,
     "avd": 15.0,
     "subs": 0
   },
@@ -1381,11 +1381,11 @@
       "badge": "right",
       "bar": false
     },
-    "views": 257,
+    "views": 262,
     "likes": 1,
     "comments": 0,
-    "a_views": 253,
-    "avp": 59.5,
+    "a_views": 257,
+    "avp": 59.1,
     "avd": 13.0,
     "subs": 0
   },
@@ -1436,8 +1436,8 @@
     "views": 374,
     "likes": 1,
     "comments": 1,
-    "a_views": 373,
-    "avp": 61.1,
+    "a_views": 374,
+    "avp": 60.6,
     "avd": 12.0,
     "subs": 0
   },
@@ -1591,11 +1591,11 @@
       "badge": "left",
       "bar": true
     },
-    "views": 1251,
+    "views": 1253,
     "likes": 25,
     "comments": 0,
-    "a_views": 1232,
-    "avp": 87.3,
+    "a_views": 1244,
+    "avp": 87.2,
     "avd": 48.0,
     "subs": 1
   },
@@ -1642,9 +1642,13 @@
       "badge": "left",
       "bar": false
     },
-    "views": 956,
+    "views": 1021,
     "likes": 2,
-    "comments": 1
+    "comments": 2,
+    "a_views": 904,
+    "avp": 52.7,
+    "avd": 8.0,
+    "subs": 0
   },
   {
     "date": "2026-12-22T06:57:17+00:00",
@@ -1689,6 +1693,52 @@
       "hook": 0.15,
       "badge": "left",
       "bar": false
+    },
+    "views": 973,
+    "likes": 6,
+    "comments": 1
+  },
+  {
+    "date": "2026-12-23T06:25:41+00:00",
+    "video_id": "2GwOIws4tJM",
+    "format": "stoic_rule",
+    "ending": "next_part",
+    "title": "How to Spot Love Bombing Manipulation Tactics (Part 3)",
+    "hook": "Your landlord's sudden gifts are actually future leverage.",
+    "script": "Your landlord's sudden gifts are actually future leverage. When love bombing manipulation disguises control as generosity, you miss the trap. Evaluate their actions over their words to stay grounded. Watch how their deeds always demand repayment. Part 4 teaches one response to neutralize this pressure.",
+    "next_teaser": "Neutralize premature pressure with one response",
+    "setting": "housing",
+    "lens": "reply",
+    "stance": "mentor",
+    "title_shape": "how",
+    "searches": [
+      "love bombing manipulation"
+    ],
+    "target_search": "love bombing manipulation",
+    "hook_type": "contradiction",
+    "series_id": "s20261221060012945",
+    "series_name": "Love Bombing Manipulation Explained",
+    "series_part": 3,
+    "series_of": 4,
+    "voice": "en-US-AndrewNeural",
+    "theme": "green",
+    "duration": 16.1,
+    "clips": [
+      "pb370568",
+      "pb86867",
+      "pb167329",
+      "pb263962",
+      "pb122355",
+      "pb153507"
+    ],
+    "style": {
+      "grade": "neutral",
+      "cap": "mid",
+      "zoom": 1.12,
+      "pace": 1.2,
+      "hook": 0.15,
+      "badge": "left",
+      "bar": true
     }
   }
 ]

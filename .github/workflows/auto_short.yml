@@ -83,6 +83,7 @@ jobs:
           HOOK_REFINE: ${{ vars.HOOK_REFINE || '' }}          # second round that sharpens the opening line
           MID_CTA: ${{ vars.MID_CTA || '' }}                  # small follow cue in the middle of the Short
           LINK_COMMENTS: ${{ vars.LINK_COMMENTS || '' }}      # link comments between the parts of a series
+          TRENDS: ${{ vars.TRENDS || '' }}                    # hashtag scan of the niche's most-viewed recent videos
         run: python main.py
 
       - name: Attach preview video (dry run only)

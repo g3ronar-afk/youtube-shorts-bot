@@ -1,49 +1,5 @@
 {
-  "active": {
-    "id": "s20261221060012945",
-    "name": "Love Bombing Manipulation Explained",
-    "started": "2026-12-21T06:00:12+00:00",
-    "target_search": "love bombing signs",
-    "playlist_id": "PLfcMm8Lvtnhw",
-    "parts": [
-      {
-        "n": 1,
-        "topic": "Early red flags reveal how fast-paced affection is used to bypass your natural emotional boundaries.",
-        "promise": "Spot love bombing before fast attachment begins",
-        "search": "love bombing signs",
-        "format": "red_flags",
-        "video_id": "4Y_-_BZVbNQ",
-        "title": "Reject Love Bombing Signs Before They Control You (Part 1)"
-      },
-      {
-        "n": 2,
-        "topic": "People often accept love bombing because unhealed longing makes intense early validation feel like safety rather than control.",
-        "promise": "Understand why intense early praise hooks you",
-        "search": "love bombing explained",
-        "format": "uncomfortable_truth",
-        "video_id": "dyl4e7Dhc2I",
-        "title": "Why Does Love Bombing Feel Like Safety? (Part 2)"
-      },
-      {
-        "n": 3,
-        "topic": "Marcus Aurelius teaches that evaluating actions over words prevents emotional manipulation from sweeping you away.",
-        "promise": "Use Stoic detachment against emotional manipulation",
-        "search": "love bombing manipulation",
-        "format": "stoic_rule",
-        "video_id": "2GwOIws4tJM",
-        "title": "How to Spot Love Bombing Manipulation Tactics (Part 3)"
-      },
-      {
-        "n": 4,
-        "topic": "Responding with calm pace-setting phrases neutralizes the pressure of artificial urgency without starting a fight.",
-        "promise": "Neutralize premature pressure with one response",
-        "search": "how to respond to love bombing",
-        "format": "exact_words",
-        "video_id": null,
-        "title": null
-      }
-    ]
-  },
+  "active": null,
   "finished": [
     {
       "id": "s20261214144319109",
@@ -123,6 +79,51 @@
           "format": "after_mistake",
           "video_id": "jAUVxXavPhs",
           "title": "Why Your Silence Ruins Their Control (Part 3)"
+        }
+      ]
+    },
+    {
+      "id": "s20261221060012945",
+      "name": "Love Bombing Manipulation Explained",
+      "started": "2026-12-21T06:00:12+00:00",
+      "target_search": "love bombing signs",
+      "playlist_id": "PLfcMm8Lvtnhw",
+      "parts": [
+        {
+          "n": 1,
+          "topic": "Early red flags reveal how fast-paced affection is used to bypass your natural emotional boundaries.",
+          "promise": "Spot love bombing before fast attachment begins",
+          "search": "love bombing signs",
+          "format": "red_flags",
+          "video_id": "4Y_-_BZVbNQ",
+          "title": "Reject Love Bombing Signs Before They Control You (Part 1)"
+        },
+        {
+          "n": 2,
+          "topic": "People often accept love bombing because unhealed longing makes intense early validation feel like safety rather than control.",
+          "promise": "Understand why intense early praise hooks you",
+          "search": "love bombing explained",
+          "format": "uncomfortable_truth",
+          "video_id": "dyl4e7Dhc2I",
+          "title": "Why Does Love Bombing Feel Like Safety? (Part 2)"
+        },
+        {
+          "n": 3,
+          "topic": "Marcus Aurelius teaches that evaluating actions over words prevents emotional manipulation from sweeping you away.",
+          "promise": "Use Stoic detachment against emotional manipulation",
+          "search": "love bombing manipulation",
+          "format": "stoic_rule",
+          "video_id": "2GwOIws4tJM",
+          "title": "How to Spot Love Bombing Manipulation Tactics (Part 3)"
+        },
+        {
+          "n": 4,
+          "topic": "Responding with calm pace-setting phrases neutralizes the pressure of artificial urgency without starting a fight.",
+          "promise": "Neutralize premature pressure with one response",
+          "search": "how to respond to love bombing",
+          "format": "exact_words",
+          "video_id": "i7SyhQErNkw",
+          "title": "Stop Letting Them Rush You: How to Respond to Love (Part 4)"
         }
       ]
     }

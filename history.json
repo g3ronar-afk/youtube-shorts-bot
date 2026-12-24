@@ -33,7 +33,9 @@
     "a_views": 123,
     "avp": 66.8,
     "avd": 12.0,
-    "subs": 0
+    "subs": 0,
+    "eng": 39,
+    "eng_ratio": 0.317
   },
   {
     "date": "2026-11-18T23:21:13+00:00",
@@ -51,7 +53,9 @@
     "a_views": 1498,
     "avp": 76.5,
     "avd": 12.0,
-    "subs": 2
+    "subs": 2,
+    "eng": 738,
+    "eng_ratio": 0.493
   },
   {
     "date": "2026-11-19T23:28:35+00:00",
@@ -69,7 +73,9 @@
     "a_views": 547,
     "avp": 107.9,
     "avd": 22.0,
-    "subs": 0
+    "subs": 0,
+    "eng": 212,
+    "eng_ratio": 0.388
   },
   {
     "date": "2026-11-20T07:40:10+00:00",
@@ -87,7 +93,9 @@
     "a_views": 1051,
     "avp": 68.1,
     "avd": 14.0,
-    "subs": 1
+    "subs": 1,
+    "eng": 409,
+    "eng_ratio": 0.389
   },
   {
     "date": "2026-11-20T23:01:44+00:00",
@@ -105,7 +113,9 @@
     "a_views": 1125,
     "avp": 83.4,
     "avd": 14.0,
-    "subs": 1
+    "subs": 1,
+    "eng": 516,
+    "eng_ratio": 0.459
   },
   {
     "date": "2026-11-21T07:35:48+00:00",
@@ -123,7 +133,9 @@
     "a_views": 1193,
     "avp": 123.5,
     "avd": 25.0,
-    "subs": 6
+    "subs": 6,
+    "eng": 569,
+    "eng_ratio": 0.477
   },
   {
     "date": "2026-11-21T22:06:39+00:00",
@@ -141,7 +153,9 @@
     "a_views": 1032,
     "avp": 63.7,
     "avd": 13.0,
-    "subs": 2
+    "subs": 2,
+    "eng": 329,
+    "eng_ratio": 0.319
   },
   {
     "date": "2026-11-22T07:17:35+00:00",
@@ -159,7 +173,9 @@
     "a_views": 36,
     "avp": 226.3,
     "avd": 45.0,
-    "subs": 0
+    "subs": 0,
+    "eng": 16,
+    "eng_ratio": 0.444
   },
   {
     "date": "2026-11-22T22:23:07+00:00",
@@ -177,7 +193,9 @@
     "a_views": 681,
     "avp": 79.7,
     "avd": 16.0,
-    "subs": 2
+    "subs": 2,
+    "eng": 270,
+    "eng_ratio": 0.396
   },
   {
     "date": "2026-11-23T08:00:55+00:00",
@@ -195,7 +213,9 @@
     "a_views": 556,
     "avp": 415.4,
     "avd": 66.0,
-    "subs": 2
+    "subs": 2,
+    "eng": 191,
+    "eng_ratio": 0.344
   },
   {
     "date": "2026-11-24T10:16:05+00:00",
@@ -213,7 +233,9 @@
     "a_views": 474,
     "avp": 54.0,
     "avd": 11.0,
-    "subs": 3
+    "subs": 3,
+    "eng": 187,
+    "eng_ratio": 0.395
   },
   {
     "date": "2026-11-25T01:18:38+00:00",
@@ -231,7 +253,9 @@
     "a_views": 127,
     "avp": 67.2,
     "avd": 11.0,
-    "subs": 0
+    "subs": 0,
+    "eng": 32,
+    "eng_ratio": 0.252
   },
   {
     "date": "2026-11-25T08:59:16+00:00",
@@ -249,7 +273,9 @@
     "a_views": 1138,
     "avp": 84.6,
     "avd": 13.0,
-    "subs": 4
+    "subs": 4,
+    "eng": 531,
+    "eng_ratio": 0.467
   },
   {
     "date": "2026-11-26T00:55:16+00:00",
@@ -267,7 +293,9 @@
     "a_views": 238,
     "avp": 221.1,
     "avd": 37.0,
-    "subs": 0
+    "subs": 0,
+    "eng": 60,
+    "eng_ratio": 0.252
   },
   {
     "date": "2026-11-26T08:47:03+00:00",
@@ -285,7 +313,9 @@
     "a_views": 386,
     "avp": 92.4,
     "avd": 12.0,
-    "subs": 2
+    "subs": 2,
+    "eng": 94,
+    "eng_ratio": 0.244
   },
   {
     "date": "2026-11-27T01:00:07+00:00",
@@ -303,7 +333,9 @@
     "a_views": 232,
     "avp": 84.2,
     "avd": 15.0,
-    "subs": 1
+    "subs": 1,
+    "eng": 85,
+    "eng_ratio": 0.366
   },
   {
     "date": "2026-11-27T08:58:20+00:00",
@@ -321,7 +353,9 @@
     "a_views": 107,
     "avp": 248.3,
     "avd": 34.0,
-    "subs": 1
+    "subs": 1,
+    "eng": 38,
+    "eng_ratio": 0.355
   },
   {
     "date": "2026-11-28T00:25:42+00:00",
@@ -339,7 +373,9 @@
     "a_views": 239,
     "avp": 345.2,
     "avd": 75.0,
-    "subs": 1
+    "subs": 1,
+    "eng": 99,
+    "eng_ratio": 0.414
   },
   {
     "date": "2026-11-28T08:17:40+00:00",
@@ -357,7 +393,9 @@
     "a_views": 378,
     "avp": 83.6,
     "avd": 15.0,
-    "subs": 0
+    "subs": 0,
+    "eng": 134,
+    "eng_ratio": 0.354
   },
   {
     "date": "2026-11-28T22:45:22+00:00",
@@ -386,7 +424,9 @@
     "a_views": 331,
     "avp": 104.1,
     "avd": 15.0,
-    "subs": 0
+    "subs": 0,
+    "eng": 128,
+    "eng_ratio": 0.387
   },
   {
     "date": "2026-11-29T23:02:07+00:00",
@@ -415,7 +455,9 @@
     "a_views": 332,
     "avp": 176.2,
     "avd": 24.0,
-    "subs": 0
+    "subs": 0,
+    "eng": 104,
+    "eng_ratio": 0.313
   },
   {
     "date": "2026-11-30T08:50:20+00:00",
@@ -444,7 +486,9 @@
     "a_views": 907,
     "avp": 88.3,
     "avd": 17.0,
-    "subs": 1
+    "subs": 1,
+    "eng": 410,
+    "eng_ratio": 0.452
   },
   {
     "date": "2026-12-01T07:35:49+00:00",
@@ -472,7 +516,9 @@
     "a_views": 867,
     "avp": 85.1,
     "avd": 11.0,
-    "subs": 0
+    "subs": 0,
+    "eng": 336,
+    "eng_ratio": 0.388
   },
   {
     "date": "2026-12-02T21:57:00+00:00",
@@ -501,7 +547,9 @@
     "a_views": 436,
     "avp": 111.7,
     "avd": 17.0,
-    "subs": 1
+    "subs": 1,
+    "eng": 139,
+    "eng_ratio": 0.319
   },
   {
     "date": "2026-12-03T18:45:41+00:00",
@@ -530,7 +578,9 @@
     "a_views": 139,
     "avp": 67.8,
     "avd": 12.0,
-    "subs": 0
+    "subs": 0,
+    "eng": 41,
+    "eng_ratio": 0.295
   },
   {
     "date": "2026-12-04T01:21:56+00:00",
@@ -559,7 +609,9 @@
     "a_views": 561,
     "avp": 63.0,
     "avd": 11.0,
-    "subs": 1
+    "subs": 1,
+    "eng": 175,
+    "eng_ratio": 0.312
   },
   {
     "date": "2026-12-04T23:42:47+00:00",
@@ -588,7 +640,9 @@
     "a_views": 422,
     "avp": 57.5,
     "avd": 13.0,
-    "subs": 0
+    "subs": 0,
+    "eng": 101,
+    "eng_ratio": 0.239
   },
   {
     "date": "2026-12-05T08:10:09+00:00",
@@ -615,7 +669,9 @@
     "a_views": 811,
     "avp": 117.1,
     "avd": 11.0,
-    "subs": 2
+    "subs": 2,
+    "eng": 215,
+    "eng_ratio": 0.265
   },
   {
     "date": "2026-12-06T23:19:04+00:00",
@@ -644,7 +700,9 @@
     "a_views": 381,
     "avp": 86.2,
     "avd": 13.0,
-    "subs": 0
+    "subs": 0,
+    "eng": 108,
+    "eng_ratio": 0.283
   },
   {
     "date": "2026-12-07T09:01:59+00:00",
@@ -672,7 +730,9 @@
     "a_views": 110,
     "avp": 122.0,
     "avd": 15.0,
-    "subs": 0
+    "subs": 0,
+    "eng": 41,
+    "eng_ratio": 0.373
   },
   {
     "date": "2026-12-08T05:37:58+00:00",
@@ -704,7 +764,9 @@
     "a_views": 309,
     "avp": 52.9,
     "avd": 33.0,
-    "subs": 1
+    "subs": 1,
+    "eng": 166,
+    "eng_ratio": 0.537
   },
   {
     "date": "2026-12-08T11:07:30+00:00",
@@ -732,7 +794,9 @@
     "a_views": 147,
     "avp": 72.1,
     "avd": 10.0,
-    "subs": 0
+    "subs": 0,
+    "eng": 37,
+    "eng_ratio": 0.252
   },
   {
     "date": "2026-12-09T02:23:12+00:00",
@@ -760,7 +824,9 @@
     "a_views": 801,
     "avp": 87.6,
     "avd": 14.0,
-    "subs": 0
+    "subs": 0,
+    "eng": 340,
+    "eng_ratio": 0.424
   },
   {
     "date": "2026-12-09T11:48:00+00:00",
@@ -788,7 +854,9 @@
     "a_views": 589,
     "avp": 58.9,
     "avd": 12.0,
-    "subs": 0
+    "subs": 0,
+    "eng": 240,
+    "eng_ratio": 0.407
   },
   {
     "date": "2026-12-10T06:40:05+00:00",
@@ -810,13 +878,15 @@
       "pb4954",
       "pb172759"
     ],
-    "views": 321,
+    "views": 322,
     "likes": 5,
     "comments": 0,
-    "a_views": 318,
-    "avp": 96.8,
+    "a_views": 321,
+    "avp": 95.7,
     "avd": 17.0,
-    "subs": 0
+    "subs": 0,
+    "eng": 90,
+    "eng_ratio": 0.28
   },
   {
     "date": "2026-12-10T14:41:50+00:00",
@@ -868,7 +938,9 @@
     "a_views": 156,
     "avp": 86.3,
     "avd": 21.0,
-    "subs": 0
+    "subs": 0,
+    "eng": 49,
+    "eng_ratio": 0.314
   },
   {
     "date": "2026-12-11T08:29:56+00:00",
@@ -922,7 +994,9 @@
     "a_views": 68,
     "avp": 43.2,
     "avd": 31.0,
-    "subs": 0
+    "subs": 0,
+    "eng": 33,
+    "eng_ratio": 0.485
   },
   {
     "date": "2026-12-11T15:38:17+00:00",
@@ -969,10 +1043,12 @@
     "views": 255,
     "likes": 1,
     "comments": 0,
-    "a_views": 250,
+    "a_views": 254,
     "avp": 56.8,
     "avd": 9.0,
-    "subs": 0
+    "subs": 0,
+    "eng": 66,
+    "eng_ratio": 0.26
   },
   {
     "date": "2026-12-12T08:40:56+00:00",
@@ -1024,7 +1100,9 @@
     "a_views": 282,
     "avp": 64.2,
     "avd": 14.0,
-    "subs": 0
+    "subs": 0,
+    "eng": 76,
+    "eng_ratio": 0.27
   },
   {
     "date": "2026-12-12T15:00:05+00:00",
@@ -1076,7 +1154,9 @@
     "a_views": 149,
     "avp": 78.4,
     "avd": 18.0,
-    "subs": 0
+    "subs": 0,
+    "eng": 42,
+    "eng_ratio": 0.282
   },
   {
     "date": "2026-12-14T07:02:10+00:00",
@@ -1128,7 +1208,9 @@
     "a_views": 150,
     "avp": 67.3,
     "avd": 12.0,
-    "subs": 0
+    "subs": 0,
+    "eng": 54,
+    "eng_ratio": 0.36
   },
   {
     "date": "2026-12-14T14:59:57+00:00",
@@ -1176,10 +1258,12 @@
     "views": 167,
     "likes": 0,
     "comments": 0,
-    "a_views": 165,
-    "avp": 85.0,
+    "a_views": 167,
+    "avp": 85.5,
     "avd": 12.0,
-    "subs": 0
+    "subs": 0,
+    "eng": 48,
+    "eng_ratio": 0.287
   },
   {
     "date": "2026-12-15T13:16:23+00:00",
@@ -1231,7 +1315,9 @@
     "a_views": 104,
     "avp": 66.0,
     "avd": 11.0,
-    "subs": 0
+    "subs": 0,
+    "eng": 24,
+    "eng_ratio": 0.231
   },
   {
     "date": "2026-12-15T19:45:45+00:00",
@@ -1275,13 +1361,15 @@
       "badge": "left",
       "bar": false
     },
-    "views": 73,
+    "views": 77,
     "likes": 1,
     "comments": 0,
     "a_views": 73,
     "avp": 100.8,
     "avd": 15.0,
-    "subs": 0
+    "subs": 0,
+    "eng": 20,
+    "eng_ratio": 0.274
   },
   {
     "date": "2026-12-16T08:03:58+00:00",
@@ -1381,13 +1469,15 @@
       "badge": "right",
       "bar": false
     },
-    "views": 262,
+    "views": 264,
     "likes": 1,
     "comments": 0,
     "a_views": 257,
     "avp": 59.1,
     "avd": 13.0,
-    "subs": 0
+    "subs": 0,
+    "eng": 111,
+    "eng_ratio": 0.432
   },
   {
     "date": "2026-12-16T23:28:42+00:00",
@@ -1439,7 +1529,9 @@
     "a_views": 374,
     "avp": 60.6,
     "avd": 12.0,
-    "subs": 0
+    "subs": 0,
+    "eng": 87,
+    "eng_ratio": 0.233
   },
   {
     "date": "2026-12-17T06:23:27+00:00",
@@ -1490,10 +1582,12 @@
     "views": 433,
     "likes": 4,
     "comments": 1,
-    "a_views": 432,
-    "avp": 67.0,
+    "a_views": 433,
+    "avp": 66.6,
     "avd": 17.0,
-    "subs": 0
+    "subs": 0,
+    "eng": 156,
+    "eng_ratio": 0.36
   },
   {
     "date": "2026-12-17T21:03:29+00:00",
@@ -1544,7 +1638,9 @@
     "a_views": 405,
     "avp": 72.8,
     "avd": 13.0,
-    "subs": 0
+    "subs": 0,
+    "eng": 87,
+    "eng_ratio": 0.215
   },
   {
     "date": "2026-12-18T05:51:39+00:00",
@@ -1591,13 +1687,15 @@
       "badge": "left",
       "bar": true
     },
-    "views": 1253,
+    "views": 1255,
     "likes": 25,
     "comments": 0,
-    "a_views": 1244,
+    "a_views": 1251,
     "avp": 87.2,
     "avd": 48.0,
-    "subs": 1
+    "subs": 1,
+    "eng": 651,
+    "eng_ratio": 0.52
   },
   {
     "date": "2026-12-21T06:10:39+00:00",
@@ -1645,10 +1743,12 @@
     "views": 1021,
     "likes": 2,
     "comments": 2,
-    "a_views": 904,
-    "avp": 52.7,
+    "a_views": 1050,
+    "avp": 53.5,
     "avd": 8.0,
-    "subs": 0
+    "subs": 0,
+    "eng": 360,
+    "eng_ratio": 0.343
   },
   {
     "date": "2026-12-22T06:57:17+00:00",
@@ -1694,9 +1794,15 @@
       "badge": "left",
       "bar": false
     },
-    "views": 973,
+    "views": 974,
     "likes": 6,
-    "comments": 1
+    "comments": 2,
+    "a_views": 164,
+    "eng": 47,
+    "eng_ratio": 0.287,
+    "avp": 51.0,
+    "avd": 10.0,
+    "subs": 1
   },
   {
     "date": "2026-12-23T06:25:41+00:00",
@@ -1739,6 +1845,57 @@
       "hook": 0.15,
       "badge": "left",
       "bar": true
+    },
+    "views": 387,
+    "likes": 1,
+    "comments": 1
+  },
+  {
+    "date": "2026-12-24T06:33:49+00:00",
+    "video_id": "i7SyhQErNkw",
+    "format": "exact_words",
+    "ending": "mic_drop",
+    "title": "Stop Letting Them Rush You: How to Respond to Love (Part 4)",
+    "hook": "They text \"we need your answer right now.",
+    "script": "They text \"we need your answer right now. In the group chat, type: \"I will review this tomorrow.\" Notice how their fake panic vanishes. Manipulators use rush tactics to block your logic. Delaying your reply breaks their artificial control. You control the clock, not them.",
+    "next_teaser": "",
+    "setting": "team",
+    "lens": "myth",
+    "stance": "storyteller",
+    "title_shape": "challenge",
+    "searches": [
+      "how to respond to love bombing"
+    ],
+    "target_search": "how to respond to love bombing",
+    "hook_type": "scene",
+    "trend_tags": [
+      "lovebombing",
+      "narcissist",
+      "manipulation"
+    ],
+    "banner": "WHEN THEY DEMAND AN IMMEDIATE ANSWER",
+    "series_id": "s20261221060012945",
+    "series_name": "Love Bombing Manipulation Explained",
+    "series_part": 4,
+    "series_of": 4,
+    "voice": "en-US-BrianNeural",
+    "theme": "red",
+    "duration": 14.5,
+    "clips": [
+      "pb10822",
+      "pb736",
+      "pb88687",
+      "pb153507",
+      "pb215472"
+    ],
+    "style": {
+      "grade": "warm",
+      "cap": "high",
+      "zoom": 1.2,
+      "pace": 1.2,
+      "hook": 0.11,
+      "badge": "right",
+      "bar": false
     }
   }
 ]

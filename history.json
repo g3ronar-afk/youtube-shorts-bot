@@ -227,7 +227,7 @@
     "voice": "en-US-GuyNeural",
     "theme": "cyan",
     "duration": 21.0,
-    "views": 474,
+    "views": 475,
     "likes": 7,
     "comments": 0,
     "a_views": 474,
@@ -390,7 +390,7 @@
     "views": 379,
     "likes": 8,
     "comments": 0,
-    "a_views": 378,
+    "a_views": 379,
     "avp": 83.6,
     "avd": 15.0,
     "subs": 0,
@@ -1043,12 +1043,12 @@
     "views": 255,
     "likes": 1,
     "comments": 0,
-    "a_views": 254,
-    "avp": 56.8,
+    "a_views": 255,
+    "avp": 56.1,
     "avd": 9.0,
     "subs": 0,
-    "eng": 66,
-    "eng_ratio": 0.26
+    "eng": 67,
+    "eng_ratio": 0.263
   },
   {
     "date": "2026-12-12T08:40:56+00:00",
@@ -1312,12 +1312,12 @@
     "views": 105,
     "likes": 1,
     "comments": 0,
-    "a_views": 104,
-    "avp": 66.0,
-    "avd": 11.0,
+    "a_views": 105,
+    "avp": 64.5,
+    "avd": 10.0,
     "subs": 0,
-    "eng": 24,
-    "eng_ratio": 0.231
+    "eng": 25,
+    "eng_ratio": 0.238
   },
   {
     "date": "2026-12-15T19:45:45+00:00",
@@ -1361,7 +1361,7 @@
       "badge": "left",
       "bar": false
     },
-    "views": 77,
+    "views": 76,
     "likes": 1,
     "comments": 0,
     "a_views": 73,
@@ -1472,12 +1472,12 @@
     "views": 264,
     "likes": 1,
     "comments": 0,
-    "a_views": 257,
-    "avp": 59.1,
-    "avd": 13.0,
+    "a_views": 262,
+    "avp": 67.0,
+    "avd": 15.0,
     "subs": 0,
-    "eng": 111,
-    "eng_ratio": 0.432
+    "eng": 112,
+    "eng_ratio": 0.427
   },
   {
     "date": "2026-12-16T23:28:42+00:00",
@@ -1690,7 +1690,7 @@
     "views": 1255,
     "likes": 25,
     "comments": 0,
-    "a_views": 1251,
+    "a_views": 1253,
     "avp": 87.2,
     "avd": 48.0,
     "subs": 1,
@@ -1740,15 +1740,15 @@
       "badge": "left",
       "bar": false
     },
-    "views": 1021,
+    "views": 1020,
     "likes": 2,
     "comments": 2,
-    "a_views": 1050,
-    "avp": 53.5,
+    "a_views": 1021,
+    "avp": 53.3,
     "avd": 8.0,
     "subs": 0,
     "eng": 360,
-    "eng_ratio": 0.343
+    "eng_ratio": 0.353
   },
   {
     "date": "2026-12-22T06:57:17+00:00",
@@ -1794,12 +1794,12 @@
       "badge": "left",
       "bar": false
     },
-    "views": 974,
+    "views": 1008,
     "likes": 6,
     "comments": 2,
-    "a_views": 164,
-    "eng": 47,
-    "eng_ratio": 0.287,
+    "a_views": 981,
+    "eng": 300,
+    "eng_ratio": 0.306,
     "avp": 51.0,
     "avd": 10.0,
     "subs": 1
@@ -1846,9 +1846,15 @@
       "badge": "left",
       "bar": true
     },
-    "views": 387,
+    "views": 388,
     "likes": 1,
-    "comments": 1
+    "comments": 2,
+    "a_views": 402,
+    "eng": 87,
+    "eng_ratio": 0.216,
+    "avp": 58.7,
+    "avd": 9.0,
+    "subs": 0
   },
   {
     "date": "2026-12-24T06:33:49+00:00",
@@ -1896,6 +1902,60 @@
       "hook": 0.11,
       "badge": "right",
       "bar": false
+    },
+    "views": 304,
+    "likes": 1,
+    "comments": 1
+  },
+  {
+    "date": "2026-12-25T06:41:47+00:00",
+    "video_id": "83unFFLSomI",
+    "format": "decode_tactic",
+    "ending": "loop",
+    "title": "What to Do When They Accuse You and Block",
+    "hook": "\"You're cheating,\" they text, right before blocking you.",
+    "script": "\"You're cheating,\" they text, right before blocking you. This is classic gaslighting in relationships. They accuse you so you panic and defend yourself. But that is not the real trap. Ask yourself: did you break trust, or are you just chasing control? Do not jump to another app to explain. Remember this standard pattern whenever",
+    "next_teaser": "The single word that stops hoovering",
+    "setting": "online",
+    "lens": "selftest",
+    "stance": "witness",
+    "title_shape": "say",
+    "searches": [
+      "narcissistic personality disorder",
+      "gaslighting in relationships",
+      "gaslighting abbie steely dan",
+      "narcissist avery anna"
+    ],
+    "target_search": "gaslighting in relationships",
+    "hook_type": "prediction",
+    "trend_tags": [
+      "gaslighting",
+      "narcissisticabuse",
+      "ghosting"
+    ],
+    "banner": "WHEN THEY ACCUSE YOU AND BLOCK",
+    "voice": "en-US-ChristopherNeural",
+    "theme": "cyan",
+    "duration": 22.1,
+    "clips": [
+      "pb263962",
+      "pb272633",
+      "pb123514",
+      "pb226516",
+      "pb215472",
+      "pb3172",
+      "pb129422",
+      "pb4615",
+      "pb27498"
+    ],
+    "style": {
+      "grade": "warm",
+      "cap": "high",
+      "zoom": 1.3,
+      "pace": 1.0,
+      "hook": 0.15,
+      "badge": "right",
+      "bar": true
     }
   }
 ]

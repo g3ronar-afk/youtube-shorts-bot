@@ -17,6 +17,8 @@ break an upload, and it only EDITS metadata - it never deletes anything)
              A bet, not a guarantee: the video file itself cannot be changed after upload, so a weak opening
              can only be fixed in the NEXT videos (main.py learns from the same numbers before each Short).
   4. REPORTS A table in the GitHub run summary (views, stayed past the opening, average watched, subscribers),
+             which TOPICS pull views (the bot steers the next videos with it), a long-form table (views, average
+             watched, subscribers and - when the YouTube Reporting API is switched on - impressions and CTR),
              the trend against a week ago and every action taken.
 
 Environment: YOUTUBE_CREDENTIALS, GEMINI_API_KEY (same secrets as the other workflows), DRY_RUN=true (report only),
@@ -314,6 +316,146 @@ def run_publish_check(youtube, long_history, state, now=None, dry=False):
 
 
 # ============================================================
+# 4b. long-form numbers: views / watched (Analytics API) and impressions / CTR (Reporting API)
+# ============================================================
+REACH_REPORT = "channel_reach_basic_a1"      # YouTube Reporting API: video_thumbnail_impressions + ..._ctr
+REACH_REPORTS_MAX = 35                       # daily files read per run
+
+
+def long_rows(youtube, long_history, last=5):
+    """Fresh stats for the newest long-form videos (copies: longform.json is never written here)."""
+    rows = [dict(e) for e in long_history if e.get("video_id")][-last:]
+    if rows:
+        core.refresh_stats(youtube, rows)
+        core.refresh_retention(rows, quiet=True)
+    return rows
+
+
+def get_reporting():
+    """(YouTube Reporting API service, authorised HTTP session) - same token as everything else."""
+    from google.auth.transport.requests import AuthorizedSession
+    creds = core._credentials()
+    return (core.build("youtubereporting", "v1", credentials=creds, cache_discovery=False),
+            AuthorizedSession(creds))
+
+
+def parse_reach_csv(text, wanted):
+    """{video_id: [impressions, impressions x ctr]} summed from one daily reach report (CSV text). The CTR column
+    is read as a fraction unless a value above 1 shows that it is a percentage."""
+    import csv
+    import io
+    rows = list(csv.DictReader(io.StringIO(text or "")))
+    if not rows or "video_id" not in rows[0] or "video_thumbnail_impressions" not in rows[0]:
+        return {}, False
+    has_ctr = "video_thumbnail_impressions_ctr" in rows[0]
+    out, pct = {}, False
+    for r in rows:
+        vid = r.get("video_id")
+        if vid not in wanted:
+            continue
+        try:
+            impr = float(r.get("video_thumbnail_impressions") or 0)
+            ctr = float(r.get("video_thumbnail_impressions_ctr") or 0) if has_ctr else 0.0
+        except ValueError:
+            continue
+        pct = pct or ctr > 1.0
+        o = out.setdefault(vid, [0.0, 0.0])
+        o[0] += impr
+        o[1] += impr * ctr
+    return out, pct
+
+
+def fetch_reach(video_ids, dry=False, service=None, session=None):
+    """({video_id: {'impressions', 'ctr' (fraction)}}, status). status: ok | api_off | created | pending | dry | error:<text>.
+    The first run creates the reporting job (YouTube then prepares the files; the first ones take about a day).
+    Never raises."""
+    wanted = set(video_ids)
+    if not wanted:
+        return {}, "ok"
+    try:
+        if service is None:
+            service, session = get_reporting()
+        jobs = service.jobs().list().execute().get("jobs", [])
+        job = next((j for j in jobs if j.get("reportTypeId") == REACH_REPORT), None)
+        if not job:
+            if dry:
+                return {}, "dry"
+            service.jobs().create(body={"reportTypeId": REACH_REPORT, "name": "reach and CTR (channel bot)"}).execute()
+            return {}, "created"
+        reports = service.jobs().reports().list(jobId=job["id"]).execute().get("reports", [])
+        reports.sort(key=lambda r: r.get("startTime", ""), reverse=True)
+        total, any_pct = {}, False
+        for r in reports[:REACH_REPORTS_MAX]:
+            if not r.get("downloadUrl"):
+                continue
+            resp = session.get(r["downloadUrl"], timeout=60)
+            if getattr(resp, "status_code", 200) != 200:
+                continue
+            part, pct = parse_reach_csv(resp.text, wanted)
+            any_pct = any_pct or pct
+            for vid, (impr, weighted) in part.items():
+                t = total.setdefault(vid, [0.0, 0.0])
+                t[0] += impr
+                t[1] += weighted
+        if not total:
+            return {}, "pending"
+        out = {}
+        for vid, (impr, weighted) in total.items():
+            ctr = (weighted / impr) if impr else None
+            if ctr is not None and any_pct:
+                ctr /= 100.0
+            out[vid] = {"impressions": int(impr), "ctr": ctr}
+        return out, "ok"
+    except core.HttpError as e:
+        body = str(getattr(e, "content", b"")).lower()
+        if e.resp.status in (401, 403) and ("not been used" in body or "accessnotconfigured" in body or "disabled" in body):
+            return {}, "api_off"
+        if e.resp.status in (401, 403):
+            return {}, "error:the token cannot read the Reporting API (run get_token.py again)"
+        return {}, f"error:{core._err_text(e)}"
+    except Exception as e:
+        return {}, f"error:{str(e)[:100]}"
+
+
+REACH_NOTES = {
+    "api_off": "CTR/impressions are off: enable **YouTube Reporting API** in Google Cloud (APIs & Services > Library), "
+               "the same way you enabled the Analytics API. The bot then creates the report job by itself.",
+    "created": "CTR/impressions: the bot just created the report job. YouTube needs about a day to prepare the first files; "
+               "the numbers appear in a later report.",
+    "pending": "CTR/impressions: the report job exists but YouTube has not delivered files with these videos yet (normal in the first 1-2 days).",
+    "dry": "CTR/impressions: the report job does not exist yet (a real run creates it; a dry run changes nothing).",
+}
+
+
+def long_report_lines(rows, reach, reach_status, state, now):
+    if not rows:
+        return []
+    L = ["", "**Long-form**", "",
+         "| Video | age | views | impressions | CTR | avg watched | avg duration | subs | public? |", "|---|---|---|---|---|---|---|---|---|"]
+    for e in rows[::-1]:
+        a = age_hours(e, now)
+        r = reach.get(e["video_id"]) or {}
+        ctr = r.get("ctr")
+        ctr_txt = "-" if ctr is None else f"{ctr * 100:.1f}%" + (" (low)" if ctr < 0.02 and (r.get("impressions") or 0) >= 300 else "")
+        avd = e.get("avd")
+        L.append(f"| [{(e.get('title') or e['video_id']).replace('|', '/')[:46]}](https://youtu.be/{e['video_id']}) | "
+                 f"{'-' if a is None else (str(round(a / 24, 1)) + ' d')} | {e.get('views', '-')} | "
+                 f"{r.get('impressions', '-')} | {ctr_txt} | "
+                 f"{('-' if e.get('avp') is None else str(round(e['avp'])) + '%')} | "
+                 f"{('-' if not avd else f'{int(avd // 60)}:{int(avd % 60):02d}')} | {e.get('subs', '-')} | "
+                 f"{state['public'].get(e['video_id'], {}).get('state', 'not checked yet')} |")
+    note = REACH_NOTES.get(reach_status)
+    if note:
+        L += ["", f"_{note}_"]
+    elif reach_status.startswith("error:"):
+        L += ["", f"_CTR/impressions could not be read ({reach_status[6:]})._"]
+    elif reach_status == "ok":
+        L += ["", "_A CTR under about 2% with 300+ impressions (my rule of thumb, not a YouTube rule) points at the title or "
+                  "thumbnail rather than at the video itself._"]
+    return L
+
+
+# ============================================================
 # 4. the report
 # ============================================================
 def take_snapshot(history, state, now=None):
@@ -349,7 +491,25 @@ def _pct(x):
     return "-" if x is None else f"{x * 100:.0f}%"
 
 
-def build_report(history, long_history, state, actions, publish_notes, now=None, dry=False):
+def topic_report_lines(history):
+    st = core.topic_stats(history)
+    if not st:
+        return []
+    tb = core.topic_bonus(history)
+    L = ["", "**Topics** (views corrected for age; the bot steers the next videos with this)", "",
+         "| Topic | videos | typical views | stayed past opening / avg watched | steering |", "|---|---|---|---|---|"]
+    for t, v in sorted(st.items(), key=lambda x: -x[1]["views"]):
+        b = tb.get(t)
+        steer = "not enough data" if b is None else ("more of it" if b > 0.1 else "less of it" if b < -0.1 else "neutral")
+        stay = "-" if v["stay"] is None else f"{v['stay']:.0f}"
+        L.append(f"| {core.TOPIC_LABELS.get(t, t)} | {v['n']} | {v['views']:.0f} | {stay} | {steer} |")
+    if not core.TOPIC_LEARN:
+        L.append("\n_TOPIC_LEARN=0: the steering is switched off._")
+    return L
+
+
+def build_report(history, long_history, state, actions, publish_notes, now=None, dry=False,
+                 long_stats=None, reach=None, reach_status=""):
     now = now or now_utc()
     L = [f"### Channel agent report ({now.strftime('%Y-%m-%d %H:%M')} UTC){' - DRY RUN, nothing was changed' if dry else ''}"]
     snap = take_snapshot(history, state, now)
@@ -393,13 +553,16 @@ def build_report(history, long_history, state, actions, publish_notes, now=None,
         L += ["", "**What the bot has learned so far** (it picks the next videos with this): " + " | ".join(learn)]
     elif sm is None:
         L += ["", "**Learning:** not enough Analytics data yet. The bot needs about 8 Shorts with at least 100 views each."]
+    L += topic_report_lines(history)
     if actions or publish_notes:
         L += ["", "**Actions this run**"]
         L += [f"- {a}" for a in actions] + [f"- Long-form: {n}" for n in publish_notes]
     else:
         L += ["", "**Actions this run:** none needed."]
     longs = [e for e in long_history if e.get("video_id")][-3:]
-    if longs:
+    if long_stats:
+        L += long_report_lines(long_stats, reach or {}, reach_status, state, now)
+    elif longs:
         L += ["", "Long-form: " + "; ".join(
             f"[{(e.get('title') or e['video_id'])[:40]}](https://youtu.be/{e['video_id']}) "
             f"({state['public'].get(e['video_id'], {}).get('state', 'not checked yet')})" for e in longs)]
@@ -457,7 +620,17 @@ def main():
         state["actions"] += [{"at": stamp, "what": a} for a in actions]
         state["actions"] += [{"at": stamp, "what": "long-form: " + n} for n in publish_notes]
 
-    write_summary(build_report(history, long_history, state, actions, publish_notes, dry=DRY_RUN))
+    lrows, reach, reach_status = [], {}, ""
+    try:
+        lrows = long_rows(youtube, long_history)
+        reach, reach_status = fetch_reach([e["video_id"] for e in lrows], dry=DRY_RUN)
+        if reach_status not in ("ok", "created", "pending", "dry"):
+            log(f"[Reach] {reach_status}")
+    except Exception as e:
+        log(f"[Optimizer] long-form numbers failed: {str(e)[:120]}")
+
+    write_summary(build_report(history, long_history, state, actions, publish_notes, dry=DRY_RUN,
+                               long_stats=lrows, reach=reach, reach_status=reach_status))
     if not DRY_RUN:
         save_state(state)
     log("[Optimizer] done")

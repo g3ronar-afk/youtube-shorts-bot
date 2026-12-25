@@ -415,6 +415,139 @@ def swipe_notes(history):
     return txt + "\n"
 
 
+# ---- topic learning: WHAT the video is about decides the views more than anything else ----------------
+# The stay score above says which openings hold people; this says which SUBJECTS get watched at all. Each video is
+# sorted into a topic (keywords in its title, series name, hook, search and script), the views are corrected for
+# age, and the bot leans toward the subjects that pull and away from the ones that do not. It only LEANS: a weak
+# topic keeps a small chance, so the data can change its mind. TOPIC_LEARN=0 switches it off.
+TOPIC_LEARN = os.environ.get("TOPIC_LEARN", "1").strip().lower() not in ("0", "false", "no", "off")
+TOPIC_EXPLORE = 0.15            # chance that a weak-topic series is accepted anyway (keeps testing it)
+TOPIC_LABELS = {
+    "love": "relationships and love bombing", "work": "the workplace (boss, coworkers)",
+    "family": "family and in-laws", "friends": "friends and groups",
+    "coparent": "co-parenting and children", "mind": "Stoic mindset and self-respect",
+}
+TOPIC_WORDS = {   # priority order = tie-break order
+    "love": r"love[ -]?bomb|i love you|\bdating\b|boyfriend|girlfriend|\bpartner\b|husband|\bwife\b|relationship|"
+            r"\bex\b|break ?up|discard|soul ?mate|romantic|romance|honeymoon|marriage|\bspouse\b|hoover|ghosting",
+    "family": r"mother|\bmom\b|father|\bdad\b|\bparents?\b|family|sibling|brother|sister|in-?laws?|holiday|"
+              r"grandparent|\bson\b|daughter",
+    "coparent": r"co-?parent|custody|children|\bkids?\b|\bchild\b",
+    "work": r"\bboss\b|workplace|co-?workers?|colleague|manager|\boffice\b|\bwork\b|\bjob\b|career|\bhr\b|"
+            r"promotion|employee|performance review|\bteam\b|meeting",
+    "friends": r"\bfriends?\b|group chat|social circle",
+    "mind": r"stoic|marcus aurelius|epictetus|seneca|inner peace|self[- ]respect|self[- ]worth|mindset|healing",
+}
+_TOPIC_RE = {k: re.compile(v) for k, v in TOPIC_WORDS.items()}
+SETTING_TOPIC = {"work": "work", "team": "work", "family": "family", "inlaws": "family", "partner": "love",
+                 "aftermath": "love", "online": "love", "friends": "friends", "coparent": "coparent"}
+
+
+def topic_of_text(text):
+    """The topic cluster whose keywords appear most in `text` ('' when none does)."""
+    t = (text or "").lower()
+    best, best_n = "", 0
+    for name, rx in _TOPIC_RE.items():                    # dict order = priority on a tie
+        n = len(rx.findall(t))
+        if n > best_n:
+            best, best_n = name, n
+    return best
+
+
+def topic_of(h):
+    """Topic cluster of one history entry. The title and the series name count double: they say what it is about."""
+    head = f"{h.get('title') or ''} {h.get('series_name') or ''}"
+    return topic_of_text(f"{head} {head} {h.get('target_search') or ''} {h.get('hook') or ''} "
+                         f"{h.get('idea') or ''} {str(h.get('script') or '')[:240]}")
+
+
+def view_maturity(age_h):
+    """Share of its eventual views a typical Short has by this age (about 68% at 36 h, 100% from day three)."""
+    return max(0.45, min(1.0, 0.35 + age_h / 110.0))
+
+
+def topic_stats(history):
+    """{topic: {'n', 'views' (median, age-corrected), 'score' (mean log10 views), 'stay' (mean stay score)}}"""
+    now = datetime.datetime.now(datetime.timezone.utc)
+    by = {}
+    for h in aged_entries(history):
+        d = _parse_date(h.get("date"))
+        t = topic_of(h)
+        if not d or not t:
+            continue
+        adj = h["views"] / view_maturity((now - d).total_seconds() / 3600.0)
+        by.setdefault(t, []).append((adj, stay_score(h)))
+    out = {}
+    for t, rows in by.items():
+        stays = [x for _, x in rows if x is not None]
+        out[t] = {"n": len(rows), "views": statistics.median(a for a, _ in rows),
+                  "score": statistics.mean(math.log10(a + 10) for a, _ in rows),
+                  "stay": statistics.mean(stays) if stays else None}
+    return out
+
+
+def topic_bonus(history, cap=0.5, min_total=8, min_n=3):
+    """{topic: -cap..+cap}: positive = the channel's views for this subject are above its own average. {} until
+    there are `min_total` classified videos; topics with fewer than `min_n` videos are left out."""
+    if not TOPIC_LEARN:
+        return {}
+    st = topic_stats(history)
+    if sum(v["n"] for v in st.values()) < min_total:
+        return {}
+    now = datetime.datetime.now(datetime.timezone.utc)
+    scores = []
+    for h in aged_entries(history):
+        d = _parse_date(h.get("date"))
+        if d and topic_of(h):
+            scores.append(math.log10(h["views"] / view_maturity((now - d).total_seconds() / 3600.0) + 10))
+    mu = statistics.mean(scores)
+    sd = max(0.25, statistics.pstdev(scores))
+    return {t: max(-cap, min(cap, cap * 2 * (v["score"] - mu) / sd * min(1.0, v["n"] / 5.0)))
+            for t, v in st.items() if v["n"] >= min_n}
+
+
+def topic_notes(history):
+    tb = topic_bonus(history)
+    if not tb:
+        return ""
+    st = topic_stats(history)
+    strong = [t for t in sorted(tb, key=tb.get, reverse=True) if tb[t] > 0.1][:2]
+    weak = [t for t in sorted(tb, key=tb.get) if tb[t] < -0.1][:2]
+    if not strong and not weak:
+        return ""
+    lines = ["TOPIC DATA (real views of this channel, corrected for how old each video is):"]
+    for t in strong:
+        lines.append(f"- STRONG: {TOPIC_LABELS.get(t, t)} (typically {st[t]['views']:.0f} views, {st[t]['n']} videos)")
+    for t in weak:
+        lines.append(f"- WEAK: {TOPIC_LABELS.get(t, t)} (typically {st[t]['views']:.0f} views, {st[t]['n']} videos)")
+    lines.append("Pick STRONG subjects most of the time. Do not choose a WEAK subject unless the creator's idea or "
+                 "the series asks for it. Never mention this data in the script.\n")
+    return "\n".join(lines) + "\n"
+
+
+def series_topic_hint(history, avoid=""):
+    tb = topic_bonus(history)
+    if not tb:
+        return ""
+    strong = [TOPIC_LABELS.get(t, t) for t in sorted(tb, key=tb.get, reverse=True) if tb[t] > 0.1][:2]
+    weak = [TOPIC_LABELS.get(t, t) for t in sorted(tb, key=tb.get) if tb[t] < -0.1][:2]
+    txt = "CHANNEL DATA (real views): "
+    if strong:
+        txt += "viewers watch most: " + "; ".join(strong) + ". "
+    if weak:
+        txt += "viewers mostly skip: " + "; ".join(weak) + ". "
+    txt += "Plan the series around a strong subject when it fits the niche. "
+    if avoid:
+        txt += (f"Your previous plan was about {TOPIC_LABELS.get(avoid, avoid)}, which this channel's viewers skip: "
+                "choose a different subject. ")
+    return txt + "\n\n"
+
+
+def series_text(series):
+    return " ".join([series.get("name", "")] * 2 + [p.get("topic", "") + " " + p.get("promise", "") + " "
+                                                     + (p.get("search") or "") for p in series.get("parts", [])])
+
+
 def winners_notes():
     return (
         "PROVEN WINNERS on this channel (its most-viewed Shorts so far). The numbered lists "
@@ -428,8 +561,9 @@ def winners_notes():
 
 def performance_notes(history):
     aged = aged_entries(history)
+    tn = topic_notes(history)
     if len(aged) < 10:
-        return winners_notes() + studio_notes(history)
+        return winners_notes() + studio_notes(history) + tn
     held = [h for h in aged if stay_score(h) is not None and (h.get("a_views") or h["views"]) >= 100]
     if len(held) >= 8:      # real retention (YouTube Analytics) beats raw views as the thing to imitate
         ranked = sorted(held, key=stay_score, reverse=True)
@@ -441,8 +575,8 @@ def performance_notes(history):
     best = [h.get("hook", "") for h in ranked[:5] if h.get("hook")]
     worst = [h.get("hook", "") for h in ranked[-3:] if h.get("hook")]
     if not best:
-        return winners_notes() + studio_notes(history)
-    return winners_notes() + studio_notes(history) + swipe_notes(history) + (
+        return winners_notes() + studio_notes(history) + tn
+    return winners_notes() + studio_notes(history) + tn + swipe_notes(history) + (
         f"REAL PERFORMANCE DATA from the bot's own recent videos ({label}). Learn the pattern, "
         "do not copy:\n"
         "BEST hooks:\n" + "\n".join(f"- {b}" for b in best) + "\n"
@@ -548,8 +682,12 @@ def pick_concept(history, idea=None, is_long=False, next_idea=None, searches=Non
          "setting": None, "setting_text": None, "searches": list(searches or [])}
     learn = not is_long                       # the stay scores come from Shorts
     if not idea:
-        c["setting"] = _least_recent([k for k, _ in SETTINGS], [h.get("setting") for h in recent], _rng,
-                                     feature_bonus(history, "setting") if learn else None)
+        sb = dict(feature_bonus(history, "setting")) if learn else {}
+        if learn:
+            tb = topic_bonus(history)
+            for k, _ in SETTINGS:
+                sb[k] = sb.get(k, 0.0) + tb.get(SETTING_TOPIC.get(k, ""), 0.0)
+        c["setting"] = _least_recent([k for k, _ in SETTINGS], [h.get("setting") for h in recent], _rng, sb or None)
         c["setting_text"] = dict(SETTINGS)[c["setting"]]
     for name, table in (("lens", LENSES), ("stance", STANCES)):
         k = _least_recent([k for k, _ in table], [h.get(name) for h in recent], _rng,
@@ -1523,7 +1661,7 @@ def record_part(state, sid, n, video_id, title):
     return s
 
 
-def prompt_series(n, searches, recent_names, recent_titles, teaser=""):
+def prompt_series(n, searches, recent_names, recent_titles, teaser="", topic_hint=""):
     fmts = "\n".join(f"- {f['name']}: {f['brief'][:100]}" for f in FORMATS)
     real = "\n".join(f"- {q}" for q in searches) or "- (none available)"
     rec = "\n".join(f"- {r}" for r in (recent_names + recent_titles) if r) or "- (none yet)"
@@ -1548,6 +1686,7 @@ def prompt_series(n, searches, recent_names, recent_titles, teaser=""):
         "- Use \"numbered_list\" at most once, and only for a part that really is a list (stages, signs, phrases, "
         "ways).\n\n"
         + (f"PART 1 MUST DELIVER this promise made by the previous video: '{teaser}'.\n\n" if teaser else "")
+        + topic_hint
         + f"REAL YOUTUBE SEARCHES right now:\n{real}\n\n"
         f"FORMATS:\n{fmts}\n\n"
         f"RECENT SERIES AND TITLES (do not repeat or paraphrase):\n{rec}\n\n"
@@ -1595,16 +1734,33 @@ def plan_series(history, searches, state=None, teaser=""):
     names = [s.get("name") for s in (state or {}).get("finished", [])[-8:]]
     names += [h.get("series_name") for h in history[-15:] if h.get("series_name")]
     titles = [h.get("title") for h in history[-12:]]
-    try:
-        series = normalize_series(extract_json(call_gemini(
-            prompt_series(n, searches, list(dict.fromkeys(x for x in names if x)), titles, teaser), 1.0)))
-    except QuotaExhausted:
-        raise
-    except Exception as e:
-        log(f"[Series] planning failed ({str(e)[:80]}); this video is standalone")
-        return None
-    if not series:
-        log("[Series] the plan was unusable; this video is standalone")
+    recent = list(dict.fromkeys(x for x in names if x))
+    tb = topic_bonus(history)
+    series, avoid = None, ""
+    for attempt in (1, 2):
+        try:
+            series = normalize_series(extract_json(call_gemini(
+                prompt_series(n, searches, recent, titles, teaser, series_topic_hint(history, avoid)), 1.0)))
+        except QuotaExhausted:
+            raise
+        except Exception as e:
+            log(f"[Series] planning failed ({str(e)[:80]}); this video is standalone")
+            return None
+        if not series:
+            log("[Series] the plan was unusable; this video is standalone")
+            return None
+        topic = topic_of_text(series_text(series))
+        if not tb or tb.get(topic, 0.0) > -0.25:
+            break                                                   # not a weak topic (or no data): keep it
+        if _rng.random() < TOPIC_EXPLORE:
+            log(f"[Topics] '{series['name']}' is about a weak topic ({TOPIC_LABELS.get(topic, topic)}); "
+                "kept on purpose to keep testing it")
+            break
+        if attempt == 1:
+            log(f"[Topics] the planned series is about a weak topic ({TOPIC_LABELS.get(topic, topic)}): asking for a stronger one")
+            avoid = topic
+            continue
+        log("[Topics] the second plan is weak too: this video is standalone")
         return None
     log(f"[Series] new series '{series['name']}' with {len(series['parts'])} parts: "
         + " | ".join(p["promise"] for p in series["parts"]))
@@ -1675,6 +1831,9 @@ def generate_post(history, series_state=None):
     if part:
         concept["series"] = series_context(s_active, part)
     notes = performance_notes(history)
+    tb_now = topic_bonus(history)
+    if tb_now:
+        log("[Topics] by real views: " + ", ".join(f"{t} {v:+.2f}" for t, v in sorted(tb_now.items(), key=lambda x: -x[1])))
     log(f"[Script] format={fmt['name']} ending={ending} target={target} words"
         + (f" | series '{s_active['name']}' part {part['n']}/{len(s_active['parts'])}" if part else "")
         + (f" | delivering teaser: {teaser}" if teaser else "")
@@ -3392,7 +3551,7 @@ def _rows_by_video(resp):
     return out
 
 
-def refresh_retention(history, analytics=None):
+def refresh_retention(history, analytics=None, quiet=False):
     """Attach average % watched, average view duration and subscribers gained to the bot's videos
     (YouTube Analytics API). The hook / format learning uses them. Skips quietly when the token or the
     Google Cloud project cannot read Analytics - uploads never depend on it."""
@@ -3446,6 +3605,8 @@ def refresh_retention(history, analytics=None):
         h["subs"] = int(d.get("subscribersGained") or 0)
         n += 1
     log(f"[Retention] updated {n} videos from YouTube Analytics")
+    if quiet:                                    # e.g. long-form videos: the Short-learning logs do not apply
+        return n
     sm = swipe_summary(history)
     if sm:
         log(f"[Retention] newest {sm['n']} videos: median {sm['stayed'] * 100:.0f}% of views got past the opening "

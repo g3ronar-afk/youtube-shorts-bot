@@ -10,6 +10,7 @@ name: Channel Optimizer
 #   OPTIMIZE = 0          the whole agent       OPTIMIZE_RESCUE = 0   no title/hashtag edits on old Shorts
 #   TRENDS = 0            no hashtag scan       LONGFORM_PRIVACY = private/unlisted  -> it will not publish anything
 #   TOPIC_LEARN = 0       do not steer topics by real views (the report still shows the table)
+#   DEEP_SHARE / SPOKEN_CTA  the same Variables as the Shorts workflow (so the report shows the right share)
 # The long-form table shows views / average watched / subscribers from the Analytics API. Impressions and CTR come from
 # the YouTube REPORTING API (a second API in Google Cloud, enable it like the Analytics API); the first real run
 # creates the report job and YouTube delivers the first files about a day later. Without it the table just shows "-".
@@ -60,6 +61,8 @@ jobs:
           TRENDS: ${{ vars.TRENDS || '' }}
           TOPIC_LEARN: ${{ vars.TOPIC_LEARN || '' }}
           RETENTION: ${{ vars.RETENTION || '' }}
+          DEEP_SHARE: ${{ vars.DEEP_SHARE || '' }}
+          SPOKEN_CTA: ${{ vars.SPOKEN_CTA || '' }}
         run: python optimizer.py
 
       - name: Save optimizer state

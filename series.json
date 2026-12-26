@@ -1,5 +1,49 @@
 {
-  "active": null,
+  "active": {
+    "id": "s20261226062112717",
+    "name": "Neutralizing Hoovering After Discard",
+    "started": "2026-12-26T06:21:12+00:00",
+    "target_search": "hoovering after discard",
+    "playlist_id": "PLcLDmpTwavBM",
+    "parts": [
+      {
+        "n": 1,
+        "topic": "How saying a neutral one word response destroys an ex's attempt to draw you back into conflict after a discard.",
+        "promise": "The single word that stops hoovering",
+        "search": "hoovering after discard",
+        "format": "exact_words",
+        "video_id": "IZ22zH5FcJo",
+        "title": "Why Hoovering After Discard Is Never A Real Apology (Part 1)"
+      },
+      {
+        "n": 2,
+        "topic": "Why giving any emotional reaction to late night text messages hands back power and resets your personal recovery timeline.",
+        "promise": "Why responding to hoovering hurts you",
+        "search": "hoovering dr ramani",
+        "format": "uncomfortable_truth",
+        "video_id": null,
+        "title": null
+      },
+      {
+        "n": 3,
+        "topic": "Applying Marcus Aurelius's principle of indifference toward external opinions to maintain absolute composure when reached out to.",
+        "promise": "The Stoic rule for extreme self-respect",
+        "search": "no contact with a narcissist",
+        "format": "stoic_rule",
+        "video_id": null,
+        "title": null
+      },
+      {
+        "n": 4,
+        "topic": "Identifying the mental checkpoints that show you have shifted from reactive hurt to permanent emotional independence.",
+        "promise": "3 signs you are ready for no contact",
+        "search": "no contact with an avoidant",
+        "format": "numbered_list",
+        "video_id": null,
+        "title": null
+      }
+    ]
+  },
   "finished": [
     {
       "id": "s20261214144319109",

@@ -230,12 +230,12 @@
     "views": 475,
     "likes": 7,
     "comments": 0,
-    "a_views": 474,
+    "a_views": 475,
     "avp": 54.0,
     "avd": 11.0,
     "subs": 3,
     "eng": 187,
-    "eng_ratio": 0.395
+    "eng_ratio": 0.394
   },
   {
     "date": "2026-11-25T01:18:38+00:00",
@@ -881,7 +881,7 @@
     "views": 322,
     "likes": 5,
     "comments": 0,
-    "a_views": 321,
+    "a_views": 322,
     "avp": 95.7,
     "avd": 17.0,
     "subs": 0,
@@ -988,7 +988,7 @@
       "badge": "left",
       "bar": false
     },
-    "views": 68,
+    "views": 69,
     "likes": 1,
     "comments": 0,
     "a_views": 68,
@@ -1364,12 +1364,12 @@
     "views": 76,
     "likes": 1,
     "comments": 0,
-    "a_views": 73,
-    "avp": 100.8,
-    "avd": 15.0,
+    "a_views": 76,
+    "avp": 96.4,
+    "avd": 14.0,
     "subs": 0,
-    "eng": 20,
-    "eng_ratio": 0.274
+    "eng": 21,
+    "eng_ratio": 0.276
   },
   {
     "date": "2026-12-16T08:03:58+00:00",
@@ -1472,12 +1472,12 @@
     "views": 264,
     "likes": 1,
     "comments": 0,
-    "a_views": 262,
-    "avp": 67.0,
+    "a_views": 264,
+    "avp": 67.4,
     "avd": 15.0,
     "subs": 0,
-    "eng": 112,
-    "eng_ratio": 0.427
+    "eng": 113,
+    "eng_ratio": 0.428
   },
   {
     "date": "2026-12-16T23:28:42+00:00",
@@ -1690,11 +1690,11 @@
     "views": 1255,
     "likes": 25,
     "comments": 0,
-    "a_views": 1253,
-    "avp": 87.2,
+    "a_views": 1255,
+    "avp": 87.1,
     "avd": 48.0,
     "subs": 1,
-    "eng": 651,
+    "eng": 652,
     "eng_ratio": 0.52
   },
   {
@@ -1743,7 +1743,7 @@
     "views": 1020,
     "likes": 2,
     "comments": 2,
-    "a_views": 1021,
+    "a_views": 1020,
     "avp": 53.3,
     "avd": 8.0,
     "subs": 0,
@@ -1794,13 +1794,13 @@
       "badge": "left",
       "bar": false
     },
-    "views": 1008,
+    "views": 1007,
     "likes": 6,
     "comments": 2,
-    "a_views": 981,
-    "eng": 300,
-    "eng_ratio": 0.306,
-    "avp": 51.0,
+    "a_views": 1007,
+    "eng": 307,
+    "eng_ratio": 0.305,
+    "avp": 50.8,
     "avd": 10.0,
     "subs": 1
   },
@@ -1849,9 +1849,9 @@
     "views": 388,
     "likes": 1,
     "comments": 2,
-    "a_views": 402,
+    "a_views": 404,
     "eng": 87,
-    "eng_ratio": 0.216,
+    "eng_ratio": 0.215,
     "avp": 58.7,
     "avd": 9.0,
     "subs": 0
@@ -1903,9 +1903,15 @@
       "badge": "right",
       "bar": false
     },
-    "views": 304,
+    "views": 307,
     "likes": 1,
-    "comments": 1
+    "comments": 1,
+    "a_views": 304,
+    "eng": 54,
+    "eng_ratio": 0.178,
+    "avp": 67.2,
+    "avd": 10.0,
+    "subs": 1
   },
   {
     "date": "2026-12-25T06:41:47+00:00",
@@ -1956,6 +1962,62 @@
       "hook": 0.15,
       "badge": "right",
       "bar": true
+    },
+    "views": 872,
+    "likes": 9,
+    "comments": 2
+  },
+  {
+    "date": "2026-12-26T06:26:25+00:00",
+    "video_id": "IZ22zH5FcJo",
+    "format": "exact_words",
+    "ending": "next_part",
+    "title": "Why Hoovering After Discard Is Never A Real Apology (Part 1)",
+    "hook": "They text 'I'm sorry.' Reply with this.",
+    "script": "They text 'I'm sorry.' Reply with this. This is classic hoovering after discard. Your ex texts from a coffee shop, 'I am sorry for everything.' Now watch what happens next. Reply with one word: 'Okay.' Neutrality destroys their attempt to provoke you. Block their number for ten minutes today. Part 2 reveals why answering late night texts resets your recovery timeline.",
+    "next_teaser": "Why responding to hoovering hurts you",
+    "setting": "apology",
+    "lens": "next10",
+    "stance": "coach",
+    "title_shape": "truth",
+    "searches": [
+      "hoovering after discard"
+    ],
+    "target_search": "hoovering after discard",
+    "hook_type": "scene",
+    "trend_tags": [
+      "hoovering",
+      "discard",
+      "narcissist"
+    ],
+    "banner": "WHEN YOUR EX SENDS A FAKE APOLOGY",
+    "series_id": "s20261226062112717",
+    "series_name": "Neutralizing Hoovering After Discard",
+    "series_part": 1,
+    "series_of": 4,
+    "voice": "en-US-GuyNeural",
+    "theme": "green",
+    "duration": 25.6,
+    "clips": [
+      "pb167329",
+      "pb103",
+      "pb160975",
+      "pb10825",
+      "pb155018",
+      "pb88686",
+      "pb160976",
+      "pb31342",
+      "pb234920",
+      "pb217605"
+    ],
+    "style": {
+      "grade": "teal",
+      "cap": "low",
+      "zoom": 1.3,
+      "pace": 0.85,
+      "hook": 0.15,
+      "badge": "right",
+      "bar": false
     }
   }
 ]

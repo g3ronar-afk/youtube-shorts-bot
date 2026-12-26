@@ -497,7 +497,7 @@ def topic_report_lines(history):
         return []
     tb = core.topic_bonus(history)
     L = ["", "**Topics** (views corrected for age; the bot steers the next videos with this)", "",
-         "| Topic | videos | typical views | stayed past opening / avg watched | steering |", "|---|---|---|---|---|"]
+         "| Topic | videos | typical views | stay score (0-100: share past the opening averaged with % watched) | steering |", "|---|---|---|---|---|"]
     for t, v in sorted(st.items(), key=lambda x: -x[1]["views"]):
         b = tb.get(t)
         steer = "not enough data" if b is None else ("more of it" if b > 0.1 else "less of it" if b < -0.1 else "neutral")
@@ -505,6 +505,74 @@ def topic_report_lines(history):
         L.append(f"| {core.TOPIC_LABELS.get(t, t)} | {v['n']} | {v['views']:.0f} | {stay} | {steer} |")
     if not core.TOPIC_LEARN:
         L.append("\n_TOPIC_LEARN=0: the steering is switched off._")
+    return L
+
+
+def _group_stats(rows):
+    """rows = history entries -> dict(n, views, stay, subs_per_k, subs, tot_views) or None when empty."""
+    if not rows:
+        return None
+    views = [(h.get("a_views") or h.get("views") or 0) for h in rows]
+    stays = [core.stay_score(h) for h in rows if core.stay_score(h) is not None]
+    tot_v = sum(views)
+    subs = sum(h.get("subs") or 0 for h in rows)
+    return {"n": len(rows), "views": statistics.median(views), "stay": statistics.mean(stays) if stays else None,
+            "subs": subs, "tot_views": tot_v, "subs_per_k": (1000.0 * subs / tot_v) if tot_v else None}
+
+
+def _fmt_group(name, g):
+    if not g:
+        return "| " + name + " | 0 | - | - | - |"
+    stay = "-" if g["stay"] is None else "%.0f" % g["stay"]
+    spk = "-" if g["subs_per_k"] is None else "%.1f" % g["subs_per_k"]
+    return "| %s | %d | %.0f | %s | %s (%d subs) |" % (name, g["n"], g["views"], stay, spk, g["subs"])
+
+
+def experiment_report_lines(history, min_each=4):
+    """The two tests Studio's review started: Short length (deep vs std) and the spoken end CTA."""
+    aged = [h for h in core.aged_entries(history) if h.get("len_mode")]
+    L = []
+    if not aged:
+        if core.DEEP_START > 0 or core.SPOKEN_CTA_SHARE > 0:
+            L += ["", "**Tests running** (length and spoken end line): no tested Short has Analytics data yet - "
+                      "the first numbers appear about 2 days after the first tested Short is posted."]
+        return L
+    # ---- length test
+    by = {m: [h for h in aged if h.get("len_mode") == m] for m in ("deep", "std", "list")}
+    L += ["", "**Length test** (deep = 100-125 words, about 40 s; std = 34-56 words; list = numbered list)", "",
+          "| Kind | videos | typical views | stay score (0-100) | subs per 1,000 views |", "|---|---|---|---|---|"]
+    for m, label in (("deep", "deep (about 40 s)"), ("std", "short (about 15-20 s)"), ("list", "numbered list (about 50 s)")):
+        L.append(_fmt_group(label, _group_stats(by[m])))
+    gd, gs = _group_stats(by["deep"]), _group_stats(by["std"])
+    share = core.deep_share(history)
+    if core.DEEP_START <= 0:
+        L.append("\n_DEEP_SHARE=0: the length test is off, every non-list Short is short._")
+    elif gd and gs and gd["n"] >= min_each and gs["n"] >= min_each and gd["stay"] is not None and gs["stay"] is not None:
+        d = gd["stay"] - gs["stay"]
+        verdict = ("deep Shorts hold viewers better" if d >= 4 else
+                   "deep Shorts hold viewers worse" if d <= -4 else "no clear difference yet")
+        L.append(f"\nResult so far: {verdict} (stay score {d:+.0f} points). The bot now writes **{share * 100:.0f}%** of "
+                 "its non-list Shorts deep.")
+    else:
+        L.append(f"\nCollecting data: it needs {min_each} Shorts of each kind with stats before it changes the share "
+                 f"(now {share * 100:.0f}% deep).")
+    # ---- spoken CTA test: only Shorts that END on a mic-drop are comparable
+    mic = [h for h in aged if h.get("ending") == "mic_drop"]
+    with_c = [h for h in mic if h.get("spoken_cta")]
+    without = [h for h in mic if not h.get("spoken_cta")]
+    if core.SPOKEN_CTA_SHARE > 0 or with_c:
+        L += ["", "**Spoken end line test** (Shorts that end on a mic-drop, with vs without 'Follow if ...')", "",
+              "| Kind | videos | typical views | stay score (0-100) | subs per 1,000 views |", "|---|---|---|---|---|",
+              _fmt_group("with spoken follow line", _group_stats(with_c)),
+              _fmt_group("without", _group_stats(without))]
+        gw, gn = _group_stats(with_c), _group_stats(without)
+        if gw and gn and gw["n"] >= 6 and gn["n"] >= 6 and gw["subs_per_k"] is not None and gn["subs_per_k"] is not None:
+            L.append(f"\nResult so far: {gw['subs_per_k'] - gn['subs_per_k']:+.1f} subs per 1,000 views with the line. "
+                     "(Subscriber counts are small, so treat a gap under 1-2 as noise.)")
+        else:
+            L.append("\nCollecting data: it needs 6 Shorts with and 6 without the line before the comparison means anything.")
+        if core.SPOKEN_CTA_SHARE <= 0:
+            L.append("\n_SPOKEN_CTA=0: no new Shorts get the spoken line._")
     return L
 
 
@@ -554,6 +622,7 @@ def build_report(history, long_history, state, actions, publish_notes, now=None,
     elif sm is None:
         L += ["", "**Learning:** not enough Analytics data yet. The bot needs about 8 Shorts with at least 100 views each."]
     L += topic_report_lines(history)
+    L += experiment_report_lines(history)
     if actions or publish_notes:
         L += ["", "**Actions this run**"]
         L += [f"- {a}" for a in actions] + [f"- Long-form: {n}" for n in publish_notes]

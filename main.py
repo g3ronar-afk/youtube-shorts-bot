@@ -156,6 +156,48 @@ FORMAT_PRIOR = {"numbered_list": 14.0, "say_this": 2.5, "exact_words": 2.0, "red
 LONG_WORDS = (125, 150)             # words the script should aim for (at about 2.75 words/s = 45-55 s)
 LONG_HARD_WORDS = (100, 180)        # absolute limits (outside = rejected)
 LONG_ENDING_WEIGHTS = {"comment": 5, "mic_drop": 4}
+
+# ---- length test: "deep" Shorts (about 36-45 s) for the formats that are not a list ----------------------------
+# Studio (Dec 2026): the Short that held viewers longest was a 56 s list; the very short ones lose people. One video
+# is no proof, so this is a TEST the bot judges with its own numbers: a share of the non-list Shorts is written
+# deeper (a concrete example plus a second step, 100-125 words) and the rest stay short (34-56 words). The share
+# follows the data (see deep_share). DEEP_SHARE=0 switches it off, a number between 0 and 1 sets the starting share.
+DEEP_WORDS = (100, 125)             # words to aim for (at about 2.75 words/s = 36-45 s)
+DEEP_HARD_WORDS = (80, 150)         # absolute limits (outside = rejected)
+DEEP_FORMATS = {"red_flags", "reframe", "stoic_rule", "scenario", "uncomfortable_truth", "decode_tactic",
+                "after_mistake"}    # say_this / exact_words are ONE phrase by design, the list is already long
+DEEP_BASE = 0.4
+
+
+def _share_env(name, default):
+    """Variable value -> share 0..1. Off words (0/false/no/off) = 0, a number 0<x<1 = that share, anything else
+    (empty, 1, true, on) = the default."""
+    raw = os.environ.get(name, "").strip().lower()
+    if raw in ("0", "false", "no", "off"):
+        return 0.0
+    try:
+        v = float(raw)
+        if 0.0 < v < 1.0:
+            return v
+    except ValueError:
+        pass
+    return default
+
+
+DEEP_START = _share_env("DEEP_SHARE", DEEP_BASE)
+
+# ---- spoken end CTA test (Studio fix 4) ------------------------------------------------------------------------
+# A short natural line at the very end ("Follow if you have lived this."). It is added ONLY to Shorts that end on a
+# mic-drop (never to a loop ending, a comment question or a part that already promises the next part aloud), to a
+# share of them, so the report can compare subscribers per 1,000 views with and without it. SPOKEN_CTA=0 = off.
+SPOKEN_CTA_SHARE = _share_env("SPOKEN_CTA", 0.35)
+SPOKEN_CTAS = (
+    "Follow if you have lived this.",
+    "Follow if this sounds familiar.",
+    "Follow if you have dealt with this.",
+    "Follow if you needed to hear this.",
+    "Follow for the next one.",
+)
 ORDINALS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7}
 
 # ---- variety -----------------------------------------------------------------------------
@@ -930,6 +972,29 @@ BAD_STARTS = (
     "recognize", "recognise", "signs of", "the truth about", "how to spot", "tips", "learn ", "here are",
     "here is", "in this video", "today we", "okay", "ok ",
 )
+# Studio: the Shorts that opened with a broad question ('Why does love bombing feel like safety?') kept 27-31% of the
+# viewers, the ones that opened inside a moment or with a numbered list kept 52-55%. A broad question is therefore
+# avoided as an opening (soft rule: it is dropped while enough other openings remain, and a script that starts with
+# one is rewritten). A question is fine when it names a person and a moment ('Why does he say sorry at 2 AM?').
+BROAD_Q_STARTS = (
+    "why do ", "why does ", "why is ", "why are ", "why can't ", "why cant ", "why would ",
+    "what is ", "what are ", "what does ", "what makes ", "what happens ", "what if ",
+    "how do ", "how does ", "how can ", "how come ", "how to ",
+    "can you ", "do you ", "does your ", "is your ", "is it ", "are your ", "ever wonder", "ever wondered",
+    "who is ", "who are ",
+)
+_SPECIFIC_Q = re.compile(r"\b(he|she|his|her|him|my|ex|boss|mom|mother|dad|father|husband|wife|partner|boyfriend|"
+                         r"girlfriend|\d+)\b")
+
+
+def broad_question(text):
+    """True for an opening that is a broad question ('Why does love bombing feel like safety?'). A question that
+    names a specific person or a time ('Why does he say sorry at 2 AM?') is fine."""
+    low = (text or "").strip().lower()
+    return (any(low.startswith(b) for b in BROAD_Q_STARTS)
+            and not _SPECIFIC_Q.search(" ".join(low.split()[:14])))
+
+
 AI_ISMS = ("journey", "tapestry", "unlock", "delve", "in today's world", "let's dive",
            "game-changer", "navigate the", "testament")
 
@@ -1126,6 +1191,10 @@ def prompt_hooks(fmt, history, teaser, notes, concept=None):
         "preaching, never a label or a title read aloud.\n"
         "Never start with: 'Stop forgiving', 'You need to', 'Most people', 'Have you ever', "
         "'Did you know', 'Imagine', 'Are you', 'Here\'s the thing', 'Recognize', 'Signs of'.\n"
+        "Never open with a BROAD QUESTION ('Why do narcissists...', 'What is gaslighting', 'How do you "
+        "know if...', 'Do you ever...'): on this channel those kept only 27-31% of viewers past the first "
+        "seconds, openings inside a tense moment or with a number kept 52-55%. Make a statement, a quote "
+        "or a number; a question is allowed only if it names a specific person and moment.\n"
         + ("EVERY line must name the NUMBER of items as a word and the topic, e.g. 'Five stages "
            "every narcissistic relationship goes through.' or 'Seven ways narcissists punish "
            "you for leaving.'\n" if fmt.get("long") else "")
@@ -1140,7 +1209,8 @@ def hook_ok(h):
     """An opening that starts inside a moment or a claim: not a label read aloud, and with a person,
     a 'you' or a number in it."""
     low = h.lower()
-    return not any(low.startswith(b) for b in BAD_STARTS) and bool(HOOK_PULL.search(low))
+    return (not any(low.startswith(b) for b in BAD_STARTS) and not broad_question(low)
+            and bool(HOOK_PULL.search(low)))
 
 
 def ideate_hooks(fmt, history, teaser, notes, concept=None):
@@ -1187,7 +1257,7 @@ def prompt_refine(shortlist, fmt=None):
         "but put the tension in the FIRST FIVE WORDS: a person in one specific moment, the exact words they "
         "say, or a bold claim. A specific situation beats a general statement ('When they force you to "
         "defend yourself' beats 'Manipulators twist your words'). Plain spoken English, no emojis, never a "
-        "label or a title read aloud.\n"
+        "label or a title read aloud, never a broad question ('Why do...', 'What is...', 'How do...').\n"
         + ("Every rewrite must keep the NUMBER of items as a word and the topic.\n" if is_long else "")
         + f"\nLINES:\n{numbered}\n\n"
         'Return ONLY valid JSON: {"rewrites": [{"from": <index of the line>, "line": "..."}, ... 6 items]}'
@@ -1315,7 +1385,9 @@ def pick_best_hook(hooks, history=None):
 
 # ---- stage C: write the full package ----------------------------------------
 def word_limits(fmt):
-    return LONG_HARD_WORDS if fmt.get("long") else (SCRIPT_MIN_WORDS, SCRIPT_MAX_WORDS)
+    if fmt.get("long"):
+        return LONG_HARD_WORDS
+    return DEEP_HARD_WORDS if fmt.get("deep") else (SCRIPT_MIN_WORDS, SCRIPT_MAX_WORDS)
 
 
 def prompt_script(fmt, ending, target, hook, history, teaser, notes, concept=None):
@@ -1323,7 +1395,8 @@ def prompt_script(fmt, ending, target, hook, history, teaser, notes, concept=Non
     recent_block = "\n".join(f"- {r}" for r in recent if r) or "- (none yet)"
     is_long = bool(fmt.get("long"))
     abs_lo, abs_hi = word_limits(fmt)
-    spread = 18 if is_long else 8
+    is_deep = bool(fmt.get("deep")) and not is_long
+    spread = 18 if is_long else (12 if is_deep else 8)
     lo, hi = max(abs_lo, target - spread), min(abs_hi, target + spread)
     if hook:
         hook_rule = f'The FIRST sentence must be EXACTLY: "{hook}"'
@@ -1346,6 +1419,15 @@ def prompt_script(fmt, ending, target, hook, history, teaser, notes, concept=Non
             "6) so the whole script fits the word count (the whole video runs about 50 seconds). Then the ending.")
         loop_rule = ("Keep the open loop alive: the LAST item is the most painful or most useful "
                      "one and it pays off the tease. No filler intro, no recap.")
+    elif is_deep:
+        sentence_rule = "Short sentences, average 7 words, none over 14. Speak directly to 'you'."
+        structure_rule = ("Structure (a deeper Short of about 40 seconds): the hook; then ONE concrete moment "
+                          "with the exact words they say; then what you say or do back, word for word; then "
+                          "what happens next or why it works (a second step, never a repeat of the first); "
+                          "then the insight that reframes it; then the ending. Every sentence adds a NEW "
+                          "fact, example or step. No filler, no recap, no repeating the hook.")
+        loop_rule = ("Keep an open loop: hold the sharpest payoff for the second half. No filler "
+                     "intro, no 'let me explain', no recap.")
     else:
         sentence_rule = "Short sentences, average 7 words, none over 14. Speak directly to 'you'."
         structure_rule = ("Structure: hook, then ONE concrete moment (a short scene, exact phrase "
@@ -1533,6 +1615,8 @@ def validate_post(post, history, lo=SCRIPT_MIN_WORDS, hi=SCRIPT_MAX_WORDS):
     low = post["script"].lower()
     if any(low.startswith(b) for b in BAD_STARTS):
         soft.append("weak hook opening")
+    elif broad_question(low):
+        soft.append("opens with a broad question (state a moment, a quote or a number instead)")
     if len(post["hook"].split()) > 12:
         soft.append("hook too long")
     ob = str(post.get("on_screen_hook") or "").lower()
@@ -1794,6 +1878,67 @@ def ending_rule(ending, concept=None):
     return ENDINGS.get(ending, ENDINGS["mic_drop"])
 
 
+def len_mode_stats(history, min_views=100):
+    """{'deep': [stay scores], 'std': [stay scores]} for videos with a recorded len_mode and real data."""
+    out = {"deep": [], "std": []}
+    for h in aged_entries(history):
+        m = h.get("len_mode")
+        sc = stay_score(h)
+        if m in out and sc is not None and (h.get("a_views") or h.get("views") or 0) >= min_views:
+            out[m].append(sc)
+    return out
+
+
+def deep_share(history, min_each=4, margin=4.0):
+    """Chance that a non-list Short is written 'deep'. DEEP_SHARE sets the start (0 = never). Once there are
+    `min_each` videos of each kind with data: deep clearly better (stay score +margin) -> 0.65, clearly worse -> 0.2,
+    otherwise the start. Always bounded so both kinds keep being tested."""
+    base = DEEP_START
+    if base <= 0:
+        return 0.0
+    st = len_mode_stats(history)
+    if len(st["deep"]) >= min_each and len(st["std"]) >= min_each:
+        diff = statistics.mean(st["deep"]) - statistics.mean(st["std"])
+        if diff >= margin:
+            return max(base, 0.65)
+        if diff <= -margin:
+            return min(base, 0.2)
+    return base
+
+
+def pick_len_mode(fmt, history, rng=None):
+    """fmt (maybe a copy flagged deep=True) for this video. Lists and one-phrase formats are never changed."""
+    if fmt.get("long") or fmt.get("name") not in DEEP_FORMATS or FORCE_FORMAT:
+        return fmt
+    share = deep_share(history)
+    if share > 0 and (rng or _rng).random() < share:
+        return dict(fmt, deep=True)
+    return fmt
+
+
+def len_mode_of(fmt):
+    return "list" if fmt.get("long") else ("deep" if fmt.get("deep") else "std")
+
+
+def add_spoken_cta(post, ending, history, rng=None):
+    """Append one short follow line to a mic-drop Short (a share of them, see SPOKEN_CTA_SHARE). Returns the line
+    or ''. Never touches loop/comment endings or parts that already promise the next part."""
+    if SPOKEN_CTA_SHARE <= 0 or ending != "mic_drop":
+        return ""
+    r = rng or _rng
+    if r.random() >= SPOKEN_CTA_SHARE:
+        return ""
+    used = {(h.get("spoken_cta") or "") for h in history[-3:]}
+    pool = [c for c in SPOKEN_CTAS if c not in used] or list(SPOKEN_CTAS)
+    line = r.choice(pool)
+    script = post["script"].rstrip()
+    if script and script[-1] not in ".!?":
+        script += "."
+    post["script"] = script + " " + line
+    post["spoken_cta"] = line
+    return line
+
+
 def generate_post(history, series_state=None):
     left = unused_ideas(history)
     use_series = series_state is not None and SERIES_ENABLED and not FORCE_FORMAT
@@ -1813,13 +1958,15 @@ def generate_post(history, series_state=None):
         fmt = next((f for f in FORMATS if f["name"] == part["format"]), fmt)
     if idea and idea.get("format") and not FORCE_FORMAT:
         fmt = next((f for f in FORMATS if f["name"] == idea["format"]), fmt)
+    fmt = pick_len_mode(fmt, history)                          # a share of the non-list Shorts are written deeper
     is_long = bool(fmt.get("long"))
     ew = LONG_ENDING_WEIGHTS if is_long else ENDING_WEIGHTS
     if part and part["n"] < len(s_active["parts"]):
         ending = "next_part"                                 # every part but the last promises the next one aloud
     else:
         ending = _rng.choices(list(ew), weights=list(ew.values()))[0]
-    target = _rng.randint(*LONG_WORDS) if is_long else _rng.randint(34, 56)
+    target = (_rng.randint(*LONG_WORDS) if is_long else
+              _rng.randint(*DEEP_WORDS) if fmt.get("deep") else _rng.randint(34, 56))
     if part:
         teaser = part["promise"] if part["n"] > 1 else ""   # the previous part promised exactly this
         searches = [part["search"]] if part.get("search") else []
@@ -1834,7 +1981,7 @@ def generate_post(history, series_state=None):
     tb_now = topic_bonus(history)
     if tb_now:
         log("[Topics] by real views: " + ", ".join(f"{t} {v:+.2f}" for t, v in sorted(tb_now.items(), key=lambda x: -x[1])))
-    log(f"[Script] format={fmt['name']} ending={ending} target={target} words"
+    log(f"[Script] format={fmt['name']} length={len_mode_of(fmt)} ending={ending} target={target} words"
         + (f" | series '{s_active['name']}' part {part['n']}/{len(s_active['parts'])}" if part else "")
         + (f" | delivering teaser: {teaser}" if teaser else "")
         + (f" | creator idea: {idea['text'][:70]}" if idea else
@@ -1845,7 +1992,8 @@ def generate_post(history, series_state=None):
         post.update({"idea": concept["idea"], "setting": concept["setting"], "lens": concept["lens"],
                      "stance": concept["stance"], "title_shape": concept["title_shape"],
                      "searches": concept["searches"], "style": pick_style(history),
-                     "hook_type": _HOOK_TYPE_OF.get(hook) if hook else None})
+                     "hook_type": _HOOK_TYPE_OF.get(hook) if hook else None,
+                     "len_mode": len_mode_of(fmt)})
         sc = concept.get("series")
         if sc:
             post["title"] = title_with_part(post["title"], sc["n"])
@@ -1856,6 +2004,9 @@ def generate_post(history, series_state=None):
             else:                                            # last part: nothing left to promise
                 post["next_teaser"] = ""
                 post["cta_lines"] = [CHANNEL_CTA.upper()]
+        cta = add_spoken_cta(post, ending, history)
+        if cta:
+            log(f"[CTA] spoken end line added: {cta}")
         return post
 
     hook = None
@@ -3783,6 +3934,10 @@ def summary_note(post, video_id, ideas_left=None, posted=0, publish=None):
                         "series playlist)\n")
             if post.get("hook_type"):
                 f.write(f"- Opening type: `{post['hook_type']}` (the retention learning compares these)\n")
+            if post.get("len_mode"):
+                f.write(f"- Length test: `{post['len_mode']}`"
+                        + (f" | spoken end line: \"{post['spoken_cta']}\"" if post.get("spoken_cta") else "")
+                        + " (the Channel Optimizer report compares these)\n")
             if post.get("target_search"):
                 f.write(f"- Target search: `{post['target_search']}` | hashtags: "
                         + " ".join("#" + t for t in seo_hashtags(post)) + "\n")
@@ -3852,7 +4007,7 @@ def main():
         "script": post["script"],
         "next_teaser": post["next_teaser"],
         **{k: post[k] for k in ("idea", "setting", "lens", "stance", "title_shape", "searches", "target_search",
-                                "hook_type", "trend_tags") if post.get(k)},
+                                "hook_type", "trend_tags", "len_mode", "spoken_cta") if post.get(k)},
         **({"banner": post["on_screen_hook"]} if post.get("on_screen_hook") else {}),
         **({"series_id": post["series"]["id"], "series_name": post["series"]["name"],
             "series_part": post["series"]["n"], "series_of": post["series"]["of"]} if post.get("series") else {}),

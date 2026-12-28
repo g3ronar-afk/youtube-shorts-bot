@@ -663,7 +663,7 @@
       "pb81162",
       "pb160975"
     ],
-    "views": 811,
+    "views": 813,
     "likes": 11,
     "comments": 2,
     "a_views": 811,
@@ -788,15 +788,15 @@
       "pb283431",
       "pb342229"
     ],
-    "views": 147,
+    "views": 148,
     "likes": 1,
     "comments": 0,
-    "a_views": 147,
+    "a_views": 148,
     "avp": 72.1,
     "avd": 10.0,
     "subs": 0,
     "eng": 37,
-    "eng_ratio": 0.252
+    "eng_ratio": 0.25
   },
   {
     "date": "2026-12-09T02:23:12+00:00",
@@ -818,10 +818,10 @@
       "pb216500",
       "pb56959"
     ],
-    "views": 801,
+    "views": 802,
     "likes": 10,
     "comments": 0,
-    "a_views": 801,
+    "a_views": 802,
     "avp": 87.6,
     "avd": 14.0,
     "subs": 0,
@@ -848,10 +848,10 @@
       "pb56959",
       "pb258792"
     ],
-    "views": 589,
+    "views": 590,
     "likes": 8,
     "comments": 0,
-    "a_views": 589,
+    "a_views": 590,
     "avp": 58.9,
     "avd": 12.0,
     "subs": 0,
@@ -878,15 +878,15 @@
       "pb4954",
       "pb172759"
     ],
-    "views": 322,
+    "views": 323,
     "likes": 5,
     "comments": 0,
-    "a_views": 322,
+    "a_views": 323,
     "avp": 95.7,
     "avd": 17.0,
     "subs": 0,
     "eng": 90,
-    "eng_ratio": 0.28
+    "eng_ratio": 0.279
   },
   {
     "date": "2026-12-10T14:41:50+00:00",
@@ -932,15 +932,15 @@
       "badge": "right",
       "bar": false
     },
-    "views": 156,
+    "views": 157,
     "likes": 1,
     "comments": 0,
-    "a_views": 156,
+    "a_views": 157,
     "avp": 86.3,
     "avd": 21.0,
     "subs": 0,
     "eng": 49,
-    "eng_ratio": 0.314
+    "eng_ratio": 0.312
   },
   {
     "date": "2026-12-11T08:29:56+00:00",
@@ -988,15 +988,15 @@
       "badge": "left",
       "bar": false
     },
-    "views": 69,
+    "views": 70,
     "likes": 1,
     "comments": 0,
-    "a_views": 68,
+    "a_views": 70,
     "avp": 43.2,
     "avd": 31.0,
     "subs": 0,
     "eng": 33,
-    "eng_ratio": 0.485
+    "eng_ratio": 0.471
   },
   {
     "date": "2026-12-11T15:38:17+00:00",
@@ -1040,15 +1040,15 @@
       "badge": "right",
       "bar": true
     },
-    "views": 255,
+    "views": 256,
     "likes": 1,
     "comments": 0,
-    "a_views": 255,
+    "a_views": 256,
     "avp": 56.1,
     "avd": 9.0,
     "subs": 0,
     "eng": 67,
-    "eng_ratio": 0.263
+    "eng_ratio": 0.262
   },
   {
     "date": "2026-12-12T08:40:56+00:00",
@@ -1094,15 +1094,15 @@
       "badge": "left",
       "bar": false
     },
-    "views": 282,
+    "views": 283,
     "likes": 1,
     "comments": 0,
-    "a_views": 282,
+    "a_views": 283,
     "avp": 64.2,
     "avd": 14.0,
     "subs": 0,
     "eng": 76,
-    "eng_ratio": 0.27
+    "eng_ratio": 0.269
   },
   {
     "date": "2026-12-12T15:00:05+00:00",
@@ -1148,15 +1148,15 @@
       "badge": "right",
       "bar": true
     },
-    "views": 149,
+    "views": 151,
     "likes": 1,
     "comments": 0,
-    "a_views": 149,
-    "avp": 78.4,
+    "a_views": 151,
+    "avp": 78.9,
     "avd": 18.0,
     "subs": 0,
-    "eng": 42,
-    "eng_ratio": 0.282
+    "eng": 43,
+    "eng_ratio": 0.285
   },
   {
     "date": "2026-12-14T07:02:10+00:00",
@@ -1202,15 +1202,15 @@
       "badge": "right",
       "bar": false
     },
-    "views": 150,
+    "views": 151,
     "likes": 0,
     "comments": 0,
-    "a_views": 150,
+    "a_views": 151,
     "avp": 67.3,
     "avd": 12.0,
     "subs": 0,
     "eng": 54,
-    "eng_ratio": 0.36
+    "eng_ratio": 0.358
   },
   {
     "date": "2026-12-14T14:59:57+00:00",
@@ -1255,15 +1255,15 @@
       "badge": "left",
       "bar": true
     },
-    "views": 167,
+    "views": 170,
     "likes": 0,
     "comments": 0,
-    "a_views": 167,
+    "a_views": 168,
     "avp": 85.5,
     "avd": 12.0,
     "subs": 0,
     "eng": 48,
-    "eng_ratio": 0.287
+    "eng_ratio": 0.286
   },
   {
     "date": "2026-12-15T13:16:23+00:00",
@@ -1309,15 +1309,15 @@
       "badge": "right",
       "bar": true
     },
-    "views": 105,
+    "views": 107,
     "likes": 1,
     "comments": 0,
-    "a_views": 105,
+    "a_views": 106,
     "avp": 64.5,
     "avd": 10.0,
     "subs": 0,
     "eng": 25,
-    "eng_ratio": 0.238
+    "eng_ratio": 0.236
   },
   {
     "date": "2026-12-15T19:45:45+00:00",
@@ -1361,15 +1361,15 @@
       "badge": "left",
       "bar": false
     },
-    "views": 76,
+    "views": 78,
     "likes": 1,
     "comments": 0,
-    "a_views": 76,
+    "a_views": 77,
     "avp": 96.4,
     "avd": 14.0,
     "subs": 0,
     "eng": 21,
-    "eng_ratio": 0.276
+    "eng_ratio": 0.273
   },
   {
     "date": "2026-12-16T08:03:58+00:00",
@@ -1416,10 +1416,10 @@
       "badge": "right",
       "bar": false
     },
-    "views": 19,
+    "views": 21,
     "likes": 0,
     "comments": 0,
-    "a_views": 19,
+    "a_views": 20,
     "avp": 47.9,
     "avd": 10.0,
     "subs": 0
@@ -1469,15 +1469,15 @@
       "badge": "right",
       "bar": false
     },
-    "views": 264,
+    "views": 266,
     "likes": 1,
     "comments": 0,
-    "a_views": 264,
+    "a_views": 265,
     "avp": 67.4,
     "avd": 15.0,
     "subs": 0,
     "eng": 113,
-    "eng_ratio": 0.428
+    "eng_ratio": 0.426
   },
   {
     "date": "2026-12-16T23:28:42+00:00",
@@ -1523,15 +1523,15 @@
       "badge": "left",
       "bar": true
     },
-    "views": 374,
+    "views": 377,
     "likes": 1,
     "comments": 1,
-    "a_views": 374,
+    "a_views": 375,
     "avp": 60.6,
     "avd": 12.0,
     "subs": 0,
     "eng": 87,
-    "eng_ratio": 0.233
+    "eng_ratio": 0.232
   },
   {
     "date": "2026-12-17T06:23:27+00:00",
@@ -1579,15 +1579,15 @@
       "badge": "right",
       "bar": false
     },
-    "views": 433,
+    "views": 439,
     "likes": 4,
     "comments": 1,
-    "a_views": 433,
-    "avp": 66.6,
+    "a_views": 434,
+    "avp": 66.5,
     "avd": 17.0,
     "subs": 0,
-    "eng": 156,
-    "eng_ratio": 0.36
+    "eng": 157,
+    "eng_ratio": 0.362
   },
   {
     "date": "2026-12-17T21:03:29+00:00",
@@ -1632,15 +1632,15 @@
       "badge": "left",
       "bar": true
     },
-    "views": 405,
+    "views": 408,
     "likes": 1,
     "comments": 1,
-    "a_views": 405,
-    "avp": 72.8,
+    "a_views": 407,
+    "avp": 73.1,
     "avd": 13.0,
     "subs": 0,
-    "eng": 87,
-    "eng_ratio": 0.215
+    "eng": 88,
+    "eng_ratio": 0.216
   },
   {
     "date": "2026-12-18T05:51:39+00:00",
@@ -1687,14 +1687,14 @@
       "badge": "left",
       "bar": true
     },
-    "views": 1255,
+    "views": 1257,
     "likes": 25,
     "comments": 0,
-    "a_views": 1255,
+    "a_views": 1256,
     "avp": 87.1,
     "avd": 48.0,
     "subs": 1,
-    "eng": 652,
+    "eng": 653,
     "eng_ratio": 0.52
   },
   {
@@ -1740,10 +1740,10 @@
       "badge": "left",
       "bar": false
     },
-    "views": 1020,
+    "views": 1023,
     "likes": 2,
     "comments": 2,
-    "a_views": 1020,
+    "a_views": 1021,
     "avp": 53.3,
     "avd": 8.0,
     "subs": 0,
@@ -1794,13 +1794,13 @@
       "badge": "left",
       "bar": false
     },
-    "views": 1007,
+    "views": 1010,
     "likes": 6,
     "comments": 2,
-    "a_views": 1007,
-    "eng": 307,
-    "eng_ratio": 0.305,
-    "avp": 50.8,
+    "a_views": 1008,
+    "eng": 308,
+    "eng_ratio": 0.306,
+    "avp": 50.7,
     "avd": 10.0,
     "subs": 1
   },
@@ -1846,13 +1846,13 @@
       "badge": "left",
       "bar": true
     },
-    "views": 388,
+    "views": 391,
     "likes": 1,
     "comments": 2,
-    "a_views": 404,
+    "a_views": 389,
     "eng": 87,
-    "eng_ratio": 0.215,
-    "avp": 58.7,
+    "eng_ratio": 0.224,
+    "avp": 57.6,
     "avd": 9.0,
     "subs": 0
   },
@@ -1903,13 +1903,13 @@
       "badge": "right",
       "bar": false
     },
-    "views": 307,
+    "views": 308,
     "likes": 1,
     "comments": 1,
-    "a_views": 304,
-    "eng": 54,
-    "eng_ratio": 0.178,
-    "avp": 67.2,
+    "a_views": 307,
+    "eng": 59,
+    "eng_ratio": 0.192,
+    "avp": 70.1,
     "avd": 10.0,
     "subs": 1
   },
@@ -1963,9 +1963,15 @@
       "badge": "right",
       "bar": true
     },
-    "views": 872,
-    "likes": 9,
-    "comments": 2
+    "views": 1128,
+    "likes": 10,
+    "comments": 2,
+    "a_views": 1124,
+    "eng": 329,
+    "eng_ratio": 0.293,
+    "avp": 56.7,
+    "avd": 13.0,
+    "subs": 0
   },
   {
     "date": "2026-12-26T06:26:25+00:00",
@@ -2018,6 +2024,65 @@
       "hook": 0.15,
       "badge": "right",
       "bar": false
+    },
+    "views": 1005,
+    "likes": 0,
+    "comments": 1,
+    "a_views": 811,
+    "eng": 195,
+    "eng_ratio": 0.24,
+    "avp": 46.6,
+    "avd": 12.0,
+    "subs": 0
+  },
+  {
+    "date": "2026-12-28T07:25:14+00:00",
+    "video_id": "EI50aZBjsq4",
+    "format": "uncomfortable_truth",
+    "ending": "next_part",
+    "title": "Why Replying to Late Night Texts Ruins Your Healing (Part 2)",
+    "hook": "Their 2 a.m.",
+    "script": "Their 2 a.m. text lights up your bedroom. text lights up your bedroom. Replying instantly hands them your peace. When you answer late night hoovering dr ramani notes you feed their control. Silence preserves your timeline. Part 3 reveals total indifference.",
+    "next_teaser": "The Stoic rule for extreme self-respect",
+    "setting": "aftermath",
+    "lens": "stoic",
+    "stance": "storyteller",
+    "title_shape": "question",
+    "searches": [
+      "hoovering dr ramani"
+    ],
+    "target_search": "hoovering dr ramani",
+    "hook_type": "scene",
+    "trend_tags": [
+      "hoovering",
+      "narcissist",
+      "manipulation"
+    ],
+    "len_mode": "std",
+    "banner": "THEY TEXT AT 2 AM",
+    "series_id": "s20261226062112717",
+    "series_name": "Neutralizing Hoovering After Discard",
+    "series_part": 2,
+    "series_of": 4,
+    "voice": "en-US-GuyNeural",
+    "theme": "red",
+    "duration": 17.1,
+    "clips": [
+      "pb233390",
+      "pb154835",
+      "pb224421",
+      "pb272632",
+      "pb263962",
+      "pb130647"
+    ],
+    "style": {
+      "grade": "cool",
+      "cap": "mid",
+      "zoom": 1.3,
+      "pace": 1.2,
+      "hook": 0.15,
+      "badge": "left",
+      "bar": true
     }
   }
 ]

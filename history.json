@@ -663,7 +663,7 @@
       "pb81162",
       "pb160975"
     ],
-    "views": 813,
+    "views": 814,
     "likes": 11,
     "comments": 2,
     "a_views": 811,
@@ -1258,12 +1258,12 @@
     "views": 170,
     "likes": 0,
     "comments": 0,
-    "a_views": 168,
-    "avp": 85.5,
-    "avd": 12.0,
+    "a_views": 170,
+    "avp": 87.0,
+    "avd": 13.0,
     "subs": 0,
-    "eng": 48,
-    "eng_ratio": 0.286
+    "eng": 49,
+    "eng_ratio": 0.288
   },
   {
     "date": "2026-12-15T13:16:23+00:00",
@@ -1361,8 +1361,8 @@
       "badge": "left",
       "bar": false
     },
-    "views": 78,
-    "likes": 1,
+    "views": 80,
+    "likes": 2,
     "comments": 0,
     "a_views": 77,
     "avp": 96.4,
@@ -1797,10 +1797,10 @@
     "views": 1010,
     "likes": 6,
     "comments": 2,
-    "a_views": 1008,
-    "eng": 308,
+    "a_views": 1009,
+    "eng": 309,
     "eng_ratio": 0.306,
-    "avp": 50.7,
+    "avp": 50.9,
     "avd": 10.0,
     "subs": 1
   },
@@ -1846,7 +1846,7 @@
       "badge": "left",
       "bar": true
     },
-    "views": 391,
+    "views": 392,
     "likes": 1,
     "comments": 2,
     "a_views": 389,
@@ -1966,10 +1966,10 @@
     "views": 1128,
     "likes": 10,
     "comments": 2,
-    "a_views": 1124,
-    "eng": 329,
-    "eng_ratio": 0.293,
-    "avp": 56.7,
+    "a_views": 1128,
+    "eng": 334,
+    "eng_ratio": 0.296,
+    "avp": 57.4,
     "avd": 13.0,
     "subs": 0
   },
@@ -2027,11 +2027,11 @@
     },
     "views": 1005,
     "likes": 0,
-    "comments": 1,
-    "a_views": 811,
-    "eng": 195,
-    "eng_ratio": 0.24,
-    "avp": 46.6,
+    "comments": 2,
+    "a_views": 825,
+    "eng": 201,
+    "eng_ratio": 0.244,
+    "avp": 46.3,
     "avd": 12.0,
     "subs": 0
   },
@@ -2083,6 +2083,61 @@
       "hook": 0.15,
       "badge": "left",
       "bar": true
+    },
+    "views": 917,
+    "likes": 3,
+    "comments": 1
+  },
+  {
+    "date": "2026-12-29T07:52:15+00:00",
+    "video_id": "8UqddmBjYVs",
+    "format": "stoic_rule",
+    "ending": "next_part",
+    "title": "Why Explaining Yourself To A Narcissist Destroys You (Part 3)",
+    "hook": "The second you explain yourself, you lose.",
+    "script": "The second you explain yourself, you lose. No contact with a narcissist works only when their opinions carry zero weight. Marcus Aurelius taught that external judgments cannot touch your inner citadel. Now watch what happens next. Part four covers three signs you are ready.",
+    "next_teaser": "3 signs you are ready for no contact",
+    "setting": "family",
+    "lens": "motive",
+    "stance": "mentor",
+    "title_shape": "challenge",
+    "searches": [
+      "no contact with a narcissist"
+    ],
+    "target_search": "no contact with a narcissist",
+    "hook_type": "truth",
+    "trend_tags": [
+      "narcissist",
+      "narcissisticabuse",
+      "nocontact"
+    ],
+    "len_mode": "std",
+    "banner": "WHEN THEY DEMAND AN EXPLANATION",
+    "series_id": "s20261226062112717",
+    "series_name": "Neutralizing Hoovering After Discard",
+    "series_part": 3,
+    "series_of": 4,
+    "voice": "en-US-GuyNeural",
+    "theme": "green",
+    "duration": 17.2,
+    "clips": [
+      "pb88687",
+      "pb263962",
+      "pb272632",
+      "pb153507",
+      "pb336603",
+      "pb258794",
+      "pb95608",
+      "pb234920"
+    ],
+    "style": {
+      "grade": "cool",
+      "cap": "high",
+      "zoom": 1.2,
+      "pace": 0.85,
+      "hook": 0.11,
+      "badge": "right",
+      "bar": false
     }
   }
 ]

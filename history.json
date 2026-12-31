@@ -187,7 +187,7 @@
     "voice": "en-US-ChristopherNeural",
     "theme": "gold",
     "duration": 20.4,
-    "views": 681,
+    "views": 683,
     "likes": 14,
     "comments": 0,
     "a_views": 681,
@@ -267,7 +267,7 @@
     "voice": "en-US-BrianNeural",
     "theme": "gold",
     "duration": 15.7,
-    "views": 1138,
+    "views": 1139,
     "likes": 25,
     "comments": 0,
     "a_views": 1138,
@@ -603,7 +603,7 @@
       "pb4852",
       "pb160972"
     ],
-    "views": 561,
+    "views": 562,
     "likes": 8,
     "comments": 0,
     "a_views": 561,
@@ -666,11 +666,11 @@
     "views": 814,
     "likes": 11,
     "comments": 2,
-    "a_views": 811,
-    "avp": 117.1,
+    "a_views": 814,
+    "avp": 116.9,
     "avd": 11.0,
     "subs": 2,
-    "eng": 215,
+    "eng": 216,
     "eng_ratio": 0.265
   },
   {
@@ -1312,12 +1312,12 @@
     "views": 107,
     "likes": 1,
     "comments": 0,
-    "a_views": 106,
-    "avp": 64.5,
-    "avd": 10.0,
+    "a_views": 107,
+    "avp": 65.3,
+    "avd": 11.0,
     "subs": 0,
-    "eng": 25,
-    "eng_ratio": 0.236
+    "eng": 26,
+    "eng_ratio": 0.243
   },
   {
     "date": "2026-12-15T19:45:45+00:00",
@@ -1361,15 +1361,15 @@
       "badge": "left",
       "bar": false
     },
-    "views": 80,
+    "views": 83,
     "likes": 2,
     "comments": 0,
-    "a_views": 77,
-    "avp": 96.4,
+    "a_views": 80,
+    "avp": 98.8,
     "avd": 14.0,
     "subs": 0,
-    "eng": 21,
-    "eng_ratio": 0.273
+    "eng": 22,
+    "eng_ratio": 0.275
   },
   {
     "date": "2026-12-16T08:03:58+00:00",
@@ -1419,7 +1419,7 @@
     "views": 21,
     "likes": 0,
     "comments": 0,
-    "a_views": 20,
+    "a_views": 21,
     "avp": 47.9,
     "avd": 10.0,
     "subs": 0
@@ -1472,12 +1472,12 @@
     "views": 266,
     "likes": 1,
     "comments": 0,
-    "a_views": 265,
+    "a_views": 266,
     "avp": 67.4,
     "avd": 15.0,
     "subs": 0,
     "eng": 113,
-    "eng_ratio": 0.426
+    "eng_ratio": 0.425
   },
   {
     "date": "2026-12-16T23:28:42+00:00",
@@ -1523,15 +1523,15 @@
       "badge": "left",
       "bar": true
     },
-    "views": 377,
+    "views": 378,
     "likes": 1,
     "comments": 1,
-    "a_views": 375,
+    "a_views": 377,
     "avp": 60.6,
     "avd": 12.0,
     "subs": 0,
     "eng": 87,
-    "eng_ratio": 0.232
+    "eng_ratio": 0.231
   },
   {
     "date": "2026-12-17T06:23:27+00:00",
@@ -1582,12 +1582,12 @@
     "views": 439,
     "likes": 4,
     "comments": 1,
-    "a_views": 434,
-    "avp": 66.5,
+    "a_views": 439,
+    "avp": 67.9,
     "avd": 17.0,
     "subs": 0,
-    "eng": 157,
-    "eng_ratio": 0.362
+    "eng": 158,
+    "eng_ratio": 0.36
   },
   {
     "date": "2026-12-17T21:03:29+00:00",
@@ -1635,12 +1635,12 @@
     "views": 408,
     "likes": 1,
     "comments": 1,
-    "a_views": 407,
-    "avp": 73.1,
+    "a_views": 408,
+    "avp": 73.2,
     "avd": 13.0,
     "subs": 0,
-    "eng": 88,
-    "eng_ratio": 0.216
+    "eng": 89,
+    "eng_ratio": 0.218
   },
   {
     "date": "2026-12-18T05:51:39+00:00",
@@ -1687,14 +1687,14 @@
       "badge": "left",
       "bar": true
     },
-    "views": 1257,
+    "views": 1259,
     "likes": 25,
     "comments": 0,
-    "a_views": 1256,
+    "a_views": 1257,
     "avp": 87.1,
     "avd": 48.0,
     "subs": 1,
-    "eng": 653,
+    "eng": 654,
     "eng_ratio": 0.52
   },
   {
@@ -1742,12 +1742,12 @@
     },
     "views": 1023,
     "likes": 2,
-    "comments": 2,
-    "a_views": 1021,
-    "avp": 53.3,
+    "comments": 3,
+    "a_views": 1023,
+    "avp": 53.2,
     "avd": 8.0,
     "subs": 0,
-    "eng": 360,
+    "eng": 361,
     "eng_ratio": 0.353
   },
   {
@@ -1796,8 +1796,8 @@
     },
     "views": 1010,
     "likes": 6,
-    "comments": 2,
-    "a_views": 1009,
+    "comments": 3,
+    "a_views": 1010,
     "eng": 309,
     "eng_ratio": 0.306,
     "avp": 50.9,
@@ -1846,12 +1846,12 @@
       "badge": "left",
       "bar": true
     },
-    "views": 392,
+    "views": 395,
     "likes": 1,
-    "comments": 2,
-    "a_views": 389,
+    "comments": 3,
+    "a_views": 395,
     "eng": 87,
-    "eng_ratio": 0.224,
+    "eng_ratio": 0.22,
     "avp": 57.6,
     "avd": 9.0,
     "subs": 0
@@ -1905,11 +1905,11 @@
     },
     "views": 308,
     "likes": 1,
-    "comments": 1,
-    "a_views": 307,
-    "eng": 59,
-    "eng_ratio": 0.192,
-    "avp": 70.1,
+    "comments": 2,
+    "a_views": 308,
+    "eng": 60,
+    "eng_ratio": 0.195,
+    "avp": 69.5,
     "avd": 10.0,
     "subs": 1
   },
@@ -1963,13 +1963,13 @@
       "badge": "right",
       "bar": true
     },
-    "views": 1128,
+    "views": 1132,
     "likes": 10,
     "comments": 2,
     "a_views": 1128,
-    "eng": 334,
-    "eng_ratio": 0.296,
-    "avp": 57.4,
+    "eng": 336,
+    "eng_ratio": 0.298,
+    "avp": 57.2,
     "avd": 13.0,
     "subs": 0
   },
@@ -2028,12 +2028,12 @@
     "views": 1005,
     "likes": 0,
     "comments": 2,
-    "a_views": 825,
-    "eng": 201,
-    "eng_ratio": 0.244,
-    "avp": 46.3,
-    "avd": 12.0,
-    "subs": 0
+    "a_views": 1005,
+    "eng": 290,
+    "eng_ratio": 0.289,
+    "avp": 51.7,
+    "avd": 13.0,
+    "subs": 1
   },
   {
     "date": "2026-12-28T07:25:14+00:00",
@@ -2084,9 +2084,15 @@
       "badge": "left",
       "bar": true
     },
-    "views": 917,
+    "views": 1008,
     "likes": 3,
-    "comments": 1
+    "comments": 2,
+    "a_views": 921,
+    "eng": 355,
+    "eng_ratio": 0.385,
+    "avp": 54.4,
+    "avd": 9.0,
+    "subs": 0
   },
   {
     "date": "2026-12-29T07:52:15+00:00",
@@ -2138,6 +2144,69 @@
       "hook": 0.11,
       "badge": "right",
       "bar": false
+    },
+    "views": 332,
+    "likes": 1,
+    "comments": 1,
+    "a_views": 0,
+    "avp": 0.0,
+    "avd": 0.0,
+    "subs": 0
+  },
+  {
+    "date": "2026-12-31T07:14:46+00:00",
+    "video_id": "fl2r_wQuvi0",
+    "format": "numbered_list",
+    "ending": "comment",
+    "title": "The 4 Signs No Contact With An Avoidant Works (Part 4)",
+    "hook": "Laughing with friends, four signs prove you walked away.",
+    "script": "Laughing with friends, four signs prove you walked away. Starting no contact with an avoidant isn't about revenge, it is about peace. The last sign is the one nobody warns you about. Number one. Indifference to rumors. When Marcus brings them up at dinner, you just ignore it. You stop translating their coldness into your own failure. Number two. Decoded messages. When a late text arrives, you hear what they mean, not what they say. You recognize a control attempt, not affection. Number three. Silence without anger. You feel no urge to explain your choices to the group. True emotional detachment leaves zero room for cheap defense. And this final sign changes everything. Number four. Zero mental space. They become a distant memory instead of a daily project. Today, archive their chat without reading old messages. Which sign hit home for you? Comment below.",
+    "next_teaser": "",
+    "setting": "friends",
+    "lens": "translate",
+    "stance": "friend",
+    "title_shape": "the_number",
+    "searches": [
+      "no contact with an avoidant"
+    ],
+    "target_search": "no contact with an avoidant",
+    "hook_type": "scene",
+    "trend_tags": [
+      "nocontact",
+      "avoidant",
+      "avoidantattachment"
+    ],
+    "len_mode": "list",
+    "banner": "4 SIGNS YOU ARE READY FOR NO CONTACT",
+    "series_id": "s20261226062112717",
+    "series_name": "Neutralizing Hoovering After Discard",
+    "series_part": 4,
+    "series_of": 4,
+    "voice": "en-US-ChristopherNeural",
+    "theme": "red",
+    "duration": 63.3,
+    "clips": [
+      "pb370568",
+      "pb258796",
+      "pb42854",
+      "pb189575",
+      "pb1110",
+      "pb204985",
+      "pb307864",
+      "pb149453",
+      "pb214736",
+      "pb167329",
+      "pb202770",
+      "pb154401"
+    ],
+    "style": {
+      "grade": "dusk",
+      "cap": "mid",
+      "zoom": 1.2,
+      "pace": 1.0,
+      "hook": 0.15,
+      "badge": "left",
+      "bar": true
     }
   }
 ]

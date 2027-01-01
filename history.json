@@ -50,12 +50,12 @@
     "views": 1498,
     "likes": 30,
     "comments": 0,
-    "a_views": 1498,
+    "a_views": 1501,
     "avp": 76.5,
     "avd": 12.0,
     "subs": 2,
     "eng": 738,
-    "eng_ratio": 0.493
+    "eng_ratio": 0.492
   },
   {
     "date": "2026-11-19T23:28:35+00:00",
@@ -130,11 +130,11 @@
     "views": 1193,
     "likes": 32,
     "comments": 0,
-    "a_views": 1193,
+    "a_views": 1195,
     "avp": 123.5,
     "avd": 25.0,
     "subs": 6,
-    "eng": 569,
+    "eng": 570,
     "eng_ratio": 0.477
   },
   {
@@ -270,12 +270,12 @@
     "views": 1139,
     "likes": 25,
     "comments": 0,
-    "a_views": 1138,
+    "a_views": 1139,
     "avp": 84.6,
     "avd": 13.0,
     "subs": 4,
     "eng": 531,
-    "eng_ratio": 0.467
+    "eng_ratio": 0.466
   },
   {
     "date": "2026-11-26T00:55:16+00:00",
@@ -606,12 +606,12 @@
     "views": 562,
     "likes": 8,
     "comments": 0,
-    "a_views": 561,
+    "a_views": 562,
     "avp": 63.0,
     "avd": 11.0,
     "subs": 1,
     "eng": 175,
-    "eng_ratio": 0.312
+    "eng_ratio": 0.311
   },
   {
     "date": "2026-12-04T23:42:47+00:00",
@@ -1255,7 +1255,7 @@
       "badge": "left",
       "bar": true
     },
-    "views": 170,
+    "views": 171,
     "likes": 0,
     "comments": 0,
     "a_views": 170,
@@ -1361,15 +1361,15 @@
       "badge": "left",
       "bar": false
     },
-    "views": 83,
+    "views": 88,
     "likes": 2,
     "comments": 0,
-    "a_views": 80,
-    "avp": 98.8,
+    "a_views": 83,
+    "avp": 98.9,
     "avd": 14.0,
     "subs": 0,
-    "eng": 22,
-    "eng_ratio": 0.275
+    "eng": 23,
+    "eng_ratio": 0.277
   },
   {
     "date": "2026-12-16T08:03:58+00:00",
@@ -1526,12 +1526,12 @@
     "views": 378,
     "likes": 1,
     "comments": 1,
-    "a_views": 377,
+    "a_views": 378,
     "avp": 60.6,
     "avd": 12.0,
     "subs": 0,
     "eng": 87,
-    "eng_ratio": 0.231
+    "eng_ratio": 0.23
   },
   {
     "date": "2026-12-17T06:23:27+00:00",
@@ -1690,11 +1690,11 @@
     "views": 1259,
     "likes": 25,
     "comments": 0,
-    "a_views": 1257,
-    "avp": 87.1,
+    "a_views": 1259,
+    "avp": 86.9,
     "avd": 48.0,
     "subs": 1,
-    "eng": 654,
+    "eng": 655,
     "eng_ratio": 0.52
   },
   {
@@ -1846,7 +1846,7 @@
       "badge": "left",
       "bar": true
     },
-    "views": 395,
+    "views": 396,
     "likes": 1,
     "comments": 3,
     "a_views": 395,
@@ -1966,12 +1966,12 @@
     "views": 1132,
     "likes": 10,
     "comments": 2,
-    "a_views": 1128,
-    "eng": 336,
+    "a_views": 1132,
+    "eng": 337,
     "eng_ratio": 0.298,
-    "avp": 57.2,
+    "avp": 58.1,
     "avd": 13.0,
-    "subs": 0
+    "subs": 1
   },
   {
     "date": "2026-12-26T06:26:25+00:00",
@@ -2084,14 +2084,14 @@
       "badge": "left",
       "bar": true
     },
-    "views": 1008,
+    "views": 1009,
     "likes": 3,
     "comments": 2,
-    "a_views": 921,
-    "eng": 355,
-    "eng_ratio": 0.385,
-    "avp": 54.4,
-    "avd": 9.0,
+    "a_views": 1014,
+    "eng": 380,
+    "eng_ratio": 0.375,
+    "avp": 57.1,
+    "avd": 10.0,
     "subs": 0
   },
   {
@@ -2145,13 +2145,15 @@
       "badge": "right",
       "bar": false
     },
-    "views": 332,
+    "views": 333,
     "likes": 1,
-    "comments": 1,
-    "a_views": 0,
-    "avp": 0.0,
-    "avd": 0.0,
-    "subs": 0
+    "comments": 2,
+    "a_views": 333,
+    "avp": 62.5,
+    "avd": 11.0,
+    "subs": 1,
+    "eng": 69,
+    "eng_ratio": 0.207
   },
   {
     "date": "2026-12-31T07:14:46+00:00",
@@ -2207,6 +2209,64 @@
       "hook": 0.15,
       "badge": "left",
       "bar": true
+    },
+    "views": 1239,
+    "likes": 10,
+    "comments": 3
+  },
+  {
+    "date": "2027-01-01T07:38:11+00:00",
+    "video_id": "GA6_kTNTxf8",
+    "format": "decode_tactic",
+    "ending": "comment",
+    "title": "How to Set Boundaries With Mom Without Arguing",
+    "hook": "She whispered you are stealing her son.",
+    "script": "She whispered you are stealing her son. Setting boundaries with mom often uncovers triangulation. Picture a tense dinner at your partner's family home. Your mother-in-law leans over the dinner table. She tells the room you changed him completely. You feel the urge to defend your intentions right away. But that reaction gives her full control. Now watch what happens next. Look her in the eyes with zero anger. Say calmly, That sounds like a conversation for you two. Triangulation fails when you step out of the middle. You hand responsibility back without raising your voice. Today, pause three seconds before answering any accusation. Has an in-law ever done this to you? Comment below.",
+    "next_teaser": "The two word reply to hoovering",
+    "setting": "inlaws",
+    "lens": "reply",
+    "stance": "coach",
+    "title_shape": "how",
+    "searches": [
+      "boundaries with kids",
+      "trauma bonding explained",
+      "boundaries with adult children",
+      "trauma bonding nardy",
+      "trauma bonding dr ramani",
+      "boundaries with mom"
+    ],
+    "target_search": "boundaries with mom",
+    "hook_type": "scene",
+    "trend_tags": [
+      "boundaries",
+      "narcissist",
+      "familydrama"
+    ],
+    "len_mode": "deep",
+    "banner": "WHEN IN-LAWS ACCUSE YOU AT DINNER",
+    "voice": "en-US-BrianNeural",
+    "theme": "green",
+    "duration": 36.3,
+    "clips": [
+      "pb202135",
+      "pb81661",
+      "pb131159",
+      "pb135877",
+      "pb4852",
+      "pb167329",
+      "pb4926",
+      "pb220350",
+      "pb186245",
+      "pb10822"
+    ],
+    "style": {
+      "grade": "warm",
+      "cap": "low",
+      "zoom": 1.2,
+      "pace": 1.2,
+      "hook": 0.15,
+      "badge": "left",
+      "bar": false
     }
   }
 ]

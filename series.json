@@ -1,5 +1,49 @@
 {
-  "active": null,
+  "active": {
+    "id": "s20270102070029319",
+    "name": "Shutting Down Narcissistic Hoover Attempts",
+    "started": "2027-01-02T07:00:29+00:00",
+    "target_search": "how to respond to hoovering text",
+    "playlist_id": "PLNhwRPweCrnA",
+    "parts": [
+      {
+        "n": 1,
+        "topic": "Teaches the exact two word phrase that shuts down a hoover text without giving them emotional reaction.",
+        "promise": "The two word reply to hoovering",
+        "search": "how to respond to hoovering text",
+        "format": "exact_words",
+        "video_id": "XmRz6VcvJfw",
+        "title": "Say This Two Word Text to Stop Hoovering (Part 1)"
+      },
+      {
+        "n": 2,
+        "topic": "Explains why emotional neutrality causes toxic partners to panic when their hoover attempt fails.",
+        "promise": "Why your calmness triggers their anger",
+        "search": "narcissist reaction to gray rock method",
+        "format": "decode_tactic",
+        "video_id": null,
+        "title": null
+      },
+      {
+        "n": 3,
+        "topic": "Applies Marcus Aurelius's rule on controlling judgment to protect your emotional peace from guilt trips.",
+        "promise": "The Marcus Aurelius rule for hoovering",
+        "search": "stoic rule for dealing with toxic ex",
+        "format": "stoic_rule",
+        "video_id": null,
+        "title": null
+      },
+      {
+        "n": 4,
+        "topic": "Reveals the fatal impulse to check on them three days after blocking a hoover attempt.",
+        "promise": "The biggest day three no contact mistake",
+        "search": "no contact rule after hoover attempt",
+        "format": "after_mistake",
+        "video_id": null,
+        "title": null
+      }
+    ]
+  },
   "finished": [
     {
       "id": "s20261214144319109",
